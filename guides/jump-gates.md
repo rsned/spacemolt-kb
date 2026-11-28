@@ -123,7 +123,7 @@ steps:
       - {label: Labor per end, value: "about 11.95M cr over 600 cycles (about 7 days); a whole gate about 23.9M", basis: "computed from the phase figures"}
       - {label: One pair at a time, value: "a faction can build only one gate pair at once", basis: "player-reported (build_failed error)"}
       - {label: Under attack, value: "a fresh site in a lawless system was attacked by another player 1 h 48 min after founding and reported destroyed (base_destroyed); station info afterward still showed the site at phase 1 with its gate block intact", basis: "measured 2026-11-28"}
-      - {label: After the attack, value: "outpost wrecked: hull 2,280 of 12,000; repair target 6,000 hull; the Faction Lockbox needs 60 steel plate + 15 circuit board in faction storage at the site; hull 6,000 and repairs done about 9 h 15 min after the first reading, still wrecked until the next station repair cycle", basis: "measured 2026-11-28 (get_base)"}
+      - {label: After the attack, value: "outpost wrecked: hull 2,280 of 12,000; repair target 6,000 hull; the Faction Lockbox needs 60 steel plate + 15 circuit board in faction storage at the site; hull 6,000 and repairs done about 9 h 15 min after the first reading, back online (station_repaired push) on the next station repair cycle, under two minutes later", basis: "measured 2026-11-28 (get_base)"}
       - {label: Visibility, value: "listed in get_system as a station POI (base type outpost) for anyone in the system, even with public access off", basis: "measured"}
       - {label: Achievement, value: "The Gatekeeper (industry, 40 points): found one end of a jump gate", basis: "measured"}
     notes: |
@@ -157,8 +157,9 @@ steps:
       on its own while wrecked: 2,280 to 5,520 in eight hours before any repair started,
       about **400 hull an hour** (*measured*). From the bottom of a wreck to the 6,000
       repair target takes roughly ten hours. When the hull reaches 6,000 and every repair is
-      done, the site still reads `wrecked: true`; the server says it "will return online on
-      the next station repair cycle" (*measured*). Found the site
+      done, the site still reads `wrecked: true` until the next station repair cycle; ours
+      came back online under two minutes later, and the server sent a `station_repaired`
+      push (*measured*). Found the site
       with an escort already in the system, or pick an end where you can keep ships on
       station for the whole build, about a week. Hold the construction materials elsewhere
       until the site is guarded: what a destroyed outpost does to faction storage deposited
@@ -221,7 +222,7 @@ steps:
 - The name of phase 4.
 - Whether a cycle with no materials in storage still charges labor.
 - Whether a wrecked site keeps building, and what happens to faction storage already deposited there.
-- How long a station repair cycle is, how long after the repairs finish the site comes back online, and whether the hull then climbs back to 12,000.
+- How long a station repair cycle is, and whether a repaired site's hull climbs back to 12,000.
 - Whether a site's hull can be repaired or raised during construction.
 - Our own measurement of open-gate upkeep (the rates above are player-reported), and what happens when a gate end runs out.
 - What crossing a gate costs, who may cross (the public access setting), and how fast it is.
