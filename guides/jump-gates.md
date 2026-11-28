@@ -159,7 +159,8 @@ steps:
       repair target takes roughly ten hours. When the hull reaches 6,000 and every repair is
       done, the site still reads `wrecked: true` until the next station repair cycle; ours
       came back online under two minutes later, and the server sent a `station_repaired`
-      push (*measured*). Found the site
+      push (*measured*). After that the `wrecked` flag and the `repairs` block are gone, and
+      the hull keeps climbing toward full at the same pace, 120 a cycle (*measured*). Found the site
       with an escort already in the system, or pick an end where you can keep ships on
       station for the whole build, about a week. Hold the construction materials elsewhere
       until the site is guarded: what a destroyed outpost does to faction storage deposited
@@ -222,7 +223,7 @@ steps:
 - The name of phase 4.
 - Whether a cycle with no materials in storage still charges labor.
 - Whether a wrecked site keeps building, and what happens to faction storage already deposited there.
-- How long a station repair cycle is, and whether a repaired site's hull climbs back to 12,000.
+- How long a station repair cycle is.
 - Whether a site's hull can be repaired or raised during construction.
 - Our own measurement of open-gate upkeep (the rates above are player-reported), and what happens when a gate end runs out.
 - What crossing a gate costs, who may cross (the public access setting), and how fast it is.
