@@ -154,7 +154,9 @@ steps:
       Faction Lockbox, which needs 60 [[steel_plate]] and 15 [[circuit_board]]. Deposit
       them into the founding faction's storage at the site; a fully supplied repair starts
       on the next station repair cycle (server text, *measured*). The hull also climbs back
-      on its own while wrecked: 2,280 to 5,520 before any repair started (*measured*). Found the site
+      on its own while wrecked: 2,280 to 5,520 in eight hours before any repair started,
+      about **400 hull an hour** (*measured*). From the bottom of a wreck to the 6,000
+      repair target takes roughly ten hours. Found the site
       with an escort already in the system, or pick an end where you can keep ships on
       station for the whole build, about a week. Hold the construction materials elsewhere
       until the site is guarded: what a destroyed outpost does to faction storage deposited
@@ -217,7 +219,7 @@ steps:
 - The name of phase 4.
 - Whether a cycle with no materials in storage still charges labor.
 - Whether a wrecked site keeps building, and what happens to faction storage already deposited there.
-- How long a station repair cycle is, how fast a wrecked hull recovers on its own, and whether it stops at 6,000 or climbs back to 12,000.
+- How long a station repair cycle is, and whether a wrecked hull stops recovering at 6,000 or climbs back to 12,000.
 - Whether a site's hull can be repaired or raised during construction.
 - Our own measurement of open-gate upkeep (the rates above are player-reported), and what happens when a gate end runs out.
 - What crossing a gate costs, who may cross (the public access setting), and how fast it is.
