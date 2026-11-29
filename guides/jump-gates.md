@@ -122,7 +122,7 @@ steps:
       - {label: "Phase 4", value: "20 Fold Lattice · 10 Gate Regulator · 1 Lane Anchor · 60 quantum control core · 1 quantum entangler · 200 cycles · 18,000 cr labor per cycle (3.6M)", basis: "player-reported (station info); phase name not yet reported"}
       - {label: Labor per end, value: "about 11.95M cr over 600 cycles (about 7 days); a whole gate about 23.9M", basis: "computed from the phase figures"}
       - {label: One pair at a time, value: "a faction can build only one gate pair at once", basis: "player-reported (build_failed error)"}
-      - {label: Under attack, value: "a fresh site in a lawless system was attacked by another player 1 h 48 min after founding and reported destroyed (base_destroyed); station info afterward still showed the site at phase 1 with its gate block intact", basis: "measured 2026-11-28"}
+      - {label: Under attack, value: "a fresh site in a lawless system was attacked by NPC pirates 1 h 48 min after founding and reported destroyed (base_destroyed); station info afterward still showed the site at phase 1 with its gate block intact", basis: "measured 2026-11-28"}
       - {label: After the attack, value: "outpost wrecked: hull 2,280 of 12,000; repair target 6,000 hull; the Faction Lockbox needs 60 steel plate + 15 circuit board in faction storage at the site; hull 6,000 and repairs done about 9 h 15 min after the first reading, back online (station_repaired push) on the next station repair cycle, under two minutes later", basis: "measured 2026-11-28 (get_base)"}
       - {label: Visibility, value: "listed in get_system as a station POI (base type outpost) for anyone in the system, even with public access off", basis: "measured"}
       - {label: Achievement, value: "The Gatekeeper (industry, 40 points): found one end of a jump gate", basis: "measured"}
@@ -146,8 +146,9 @@ steps:
 
       **Guard the site from the moment it exists.** It shows up in `get_system` for everyone
       in the system, it has no shield and no weapons, and in a lawless system nobody else
-      will defend it. A site was attacked less than two hours after founding and the server
-      sent `base_destroyed` (*measured*). The site itself survived: `station info` afterward
+      will defend it. NPC pirates attacked a site less than two hours after founding and the
+      server sent `base_destroyed` (*measured*). Outposts cannot build weapons, defenses or
+      production facilities, only faction facilities, so any guard has to be ships or drones. The site itself survived: `station info` afterward
       still showed it at phase 1 with its gate block unchanged. "Destroyed" means
       **wrecked**: `get_base` shows `wrecked: true`, hull down to 2,280 of 12,000, and a
       `repairs` block. The repair brings the hull back to 6,000 and fixes the damaged
