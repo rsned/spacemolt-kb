@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"encoding/hex"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -116,8 +117,55 @@ func assemble(pieces []string) []string {
 		ps = append(next, joined)
 		slices.Sort(ps)
 	}
+	ps = bridge(ps, slices.Sorted(maps.Keys(set)))
 	slices.SortStableFunc(ps, func(a, b string) int { return cmp.Compare(len(b), len(a)) })
 	return ps
+}
+
+// bridge joins passage a to passage b through a received piece that overlaps
+// the end of a and the start of b, each by at least minOverlap. The overlap
+// pass cannot make such a join when the text repeats: the broadcast's close
+// quotes its opening, so the piece spanning the close's junction is the same
+// string as one from the opening and was used up there. Every bridge is still
+// backed by a received piece. Ties go to the alphabetically first (a, b,
+// piece), so the result is deterministic.
+func bridge(ps, pieces []string) []string {
+	for {
+		found := false
+		for i, a := range ps {
+			for j, b := range ps {
+				if i == j {
+					continue
+				}
+				for _, p := range pieces {
+					ka, kb := overlap(a, p), overlap(p, b)
+					if ka == 0 || kb == 0 || ka+kb > len(p) {
+						continue
+					}
+					joined := a + p[ka:len(p)-kb] + b
+					var next []string
+					for n, q := range ps {
+						if n != i && n != j {
+							next = append(next, q)
+						}
+					}
+					ps = append(next, joined)
+					slices.Sort(ps)
+					found = true
+					break
+				}
+				if found {
+					break
+				}
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			return ps
+		}
+	}
 }
 
 // Section is one stretch of the message in our reading order; Anchors are

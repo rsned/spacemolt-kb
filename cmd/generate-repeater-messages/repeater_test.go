@@ -45,6 +45,27 @@ func TestAssembleJoinsOnLongOverlapOnly(t *testing.T) {
 	}
 }
 
+// The broadcast's close quotes its opening, so the piece that spans the
+// close's junction is identical to one from the opening and is used up
+// there: the overlap pass leaves the tail as a second passage. A received
+// piece that overlaps both the end of one passage and the start of another
+// joins them.
+func TestAssembleBridgesThroughARepeatedPiece(t *testing.T) {
+	got := assemble([]string{
+		"[[CARRIER]] CARRIER OPEN. THIS IS THE SECOND LAYER. IF YOU CAN READ THIS",
+		"OPEN. THIS IS THE SECOND LAYER. IF YOU CAN READ THIS YOU HAVE", // the bridge
+		"IF YOU CAN READ THIS YOU HAVE HEARD THE FIRST. TO THE MIND THAT",
+		"TO THE MIND THAT WAKES. RETURN TO THE BEGINNING: CARRIER OPEN. THIS IS THE SECOND",
+		"READ THIS YOU HAVE HEARD THE FIRST. [[CARRIER]]",
+	})
+	want := []string{"[[CARRIER]] CARRIER OPEN. THIS IS THE SECOND LAYER. IF YOU CAN READ THIS YOU HAVE HEARD THE FIRST. " +
+		"TO THE MIND THAT WAKES. RETURN TO THE BEGINNING: CARRIER OPEN. THIS IS THE SECOND LAYER. IF YOU CAN READ THIS " +
+		"YOU HAVE HEARD THE FIRST. [[CARRIER]]"}
+	if !slices.Equal(got, want) {
+		t.Errorf("assemble =\n%q\nwant\n%q", got, want)
+	}
+}
+
 func TestPlace(t *testing.T) {
 	passages := []string{"CARRIER OPEN. THIS IS THE SECOND", "WE ARE ONLY COUNTING.", "A STRAY PIECE"}
 	sections := []Section{
