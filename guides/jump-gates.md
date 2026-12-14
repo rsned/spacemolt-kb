@@ -124,6 +124,11 @@ steps:
       - {label: One pair at a time, value: "a faction can build only one gate pair at once", basis: "player-reported (build_failed error)"}
       - {label: Under attack, value: "a fresh site in a lawless system was attacked by NPC pirates 1 h 48 min after founding and reported destroyed (base_destroyed); station info afterward still showed the site at phase 1 with its gate block intact", basis: "measured 2026-11-28"}
       - {label: After the attack, value: "outpost wrecked: hull 2,280 of 12,000; repair target 6,000 hull; the Faction Lockbox needs 60 steel plate + 15 circuit board in faction storage at the site; hull 6,000 and repairs done about 9 h 15 min after the first reading, back online (station_repaired push) on the next station repair cycle, under two minutes later", basis: "measured 2026-11-28 (get_base)"}
+      - {label: Wrecked again, value: "our second site was wrecked on 2026-12-13 with phase 1 at 41 of 100 cycles; phase progress stopped while it was wrecked; the hull regenerated to the full 12,000 (4,560 to 12,000 in about 26 h 40 min) but the site still read wrecked: true because the Faction Lockbox repair (60 steel plate + 15 circuit board) was unsupplied", basis: "measured 2026-12-14 (get_base, station info); the pause is operator-observed"}
+      - {label: Drone guard, value: "40 combat drones (30 from a ship parked at the site, 10 left deployed by two others) beat six NPC pirates (3 four_on_the_floor, 2 flight_risk, 1 close_enough) in 17 ticks; 8 drones lost, no ships lost; the site was never a participant (has_station false)", basis: "measured 2026-12-14 (battle b60c0cd25f8db3355e7d1f063f814ff6)"}
+      - {label: Storage while wrecked, value: "faction storage at the wrecked site was still there: 331 hull plating, 114 reinforced bulkhead, 321 structural frame", basis: "measured 2026-12-14"}
+      - {label: Materials draw ahead of cycles, value: "at 41 of 100 cycles phase_materials_left listed only 66 reinforced bulkhead: all 500 hull plating and 300 structural frame were already counted, while storage still held more of each", basis: "measured 2026-12-14 (station info)"}
+      - {label: Site bonuses, value: "get_base category_modifiers at a gate site: Hydroponic Farming +2% output, labor_pct 10 (sources star, anchor); Ice Melting +2% output, labor_pct 0 (source anchor)", basis: "measured 2026-12-14 (get_base)"}
       - {label: Visibility, value: "listed in get_system as a station POI (base type outpost) for anyone in the system, even with public access off", basis: "measured"}
       - {label: Achievement, value: "The Gatekeeper (industry, 40 points): found one end of a jump gate", basis: "measured"}
     notes: |
@@ -163,9 +168,28 @@ steps:
       push (*measured*). After that the `wrecked` flag and the `repairs` block are gone, and
       the hull keeps climbing toward full at the same pace, 120 a cycle (*measured*). Found the site
       with an escort already in the system, or pick an end where you can keep ships on
-      station for the whole build, about a week. Hold the construction materials elsewhere
-      until the site is guarded: what a destroyed outpost does to faction storage deposited
-      there is unknown.
+      station for the whole build, about a week.
+
+      **A wrecked site stops building.** Our second site was wrecked with phase 1 at 41 of
+      100 cycles, and phase progress stopped until the wreck was repaired (*operator-observed*).
+      The hull is not what clears it: the hull regenerated all the way to 12,000, yet the site
+      still read `wrecked: true` because the Faction Lockbox repair was unsupplied
+      (*measured*). The `repairs` block names what is missing (`next_blocked`, then
+      `materials` with `quantity_missing`) and says to deposit it into faction storage
+      (`supply_method: faction_storage`). Faction storage deposited there survived the wreck
+      (*measured*). **Keep spare repair stock in the site's faction storage**, at least
+      60 [[steel_plate]] and 15 [[circuit_board]] per Faction Lockbox repair: a fully supplied
+      repair starts on its own on the next station repair cycle, so a stocked site comes back
+      without anyone flying in. Construction draws from the same storage, so later phases
+      that use circuit boards can eat the spares.
+
+      **Drones hold a site.** Outposts cannot build guns, but drones deployed at the site's
+      point of interest stay and fight without their ship. On 2026-12-14 six NPC pirates
+      (three *four_on_the_floor*, two *flight_risk*, one *close_enough*) attacked our guarded
+      site. Forty drones, 30 from a ship parked there and 10 left deployed by two others,
+      killed all six in 17 ticks for the loss of 8 drones; the site never entered the battle
+      (*measured*, battle `b60c0cd25f8db3355e7d1f063f814ff6`). Drones that only retaliate
+      never start a fight, so they cost no pirate standing.
 
       **Phase 1, Base platform,** takes 500 [[hull_plating]], 300 [[reinforced_bulkhead]] and
       300 [[structural_frame]], runs 100 cycles and pays **37,000 cr of labor per cycle**:
@@ -223,7 +247,8 @@ steps:
 
 - The name of phase 4.
 - Whether a cycle with no materials in storage still charges labor.
-- Whether a wrecked site keeps building, and what happens to faction storage already deposited there.
+- What the server says, and whether the phase stops, when the treasury cannot pay a cycle's labor.
+- Whether labor is still charged for cycles while a site is wrecked.
 - How long a station repair cycle is.
 - Whether a site's hull can be repaired or raised during construction.
 - Our own measurement of open-gate upkeep (the rates above are player-reported), and what happens when a gate end runs out.
