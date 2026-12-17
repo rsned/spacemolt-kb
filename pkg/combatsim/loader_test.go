@@ -7,7 +7,7 @@ import (
 
 func catalogDir(t *testing.T) string {
 	t.Helper()
-	return filepath.Join("..", "..", "data", "combat-sim", "catalog")
+	return filepath.Join("..", "..", "data", "combat-sim", "catalogs", "2026-08-27")
 }
 
 func TestLoadCatalog(t *testing.T) {

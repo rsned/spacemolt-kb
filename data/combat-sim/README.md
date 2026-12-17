@@ -7,7 +7,7 @@ Hermetic 1v1 combat Monte Carlo over the log-verified damage model
     bin/combat-sim --a data/combat-sim/fits/molten_broadaxe.json \
                    --b data/combat-sim/fits/artis_survey.json --runs 10000
 
-Inputs: a vendored, pinned catalog snapshot (data/combat-sim/catalog/, copied
+Inputs: a vendored, pinned catalog snapshot (data/combat-sim/catalogs/2026-08-27/, copied
 from snapshot 20260827) + two fitting-spec JSONs + calibration.json. No
 databases, no network, no credentials. The spec's `data/snapshots/latest`
 default was changed to the vendored copy for hermeticity — `data/snapshots/`
@@ -36,3 +36,13 @@ the real per-type skill mapping is unknown. Typed hardener resists are
 omitted: no fixture or example fit carries one, so the model is unverified for
 them. The spec's `--hit-chance` sweep flag is deferred to phase B; edit
 hit_chance_a/hit_chance_b in calibration.json directly instead.
+
+## Dated rules, catalogs and runs
+
+`rules/<date>.json` holds every combat number for one point in time, with the
+game version and a source for each rule. `catalogs/<date>/` holds the matching
+ships and items. `runs/<date>.json` holds Last Stand results. The refresh steps
+are in `docs/LAST_STAND_REFRESH.md`.
+
+`cmd/combat-sim` (the 1v1 table) still uses the September engine, its
+`catalogs/2026-08-27` catalog and `calibration.json`.

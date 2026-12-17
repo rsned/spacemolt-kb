@@ -8,7 +8,7 @@ import (
 
 func loadForTest(t *testing.T) (*combatsim.Catalog, *combatsim.Calibration) {
 	t.Helper()
-	cat, err := combatsim.LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := combatsim.LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -531,7 +531,7 @@ func run(catalogDir, calPath, out, page string, runs, nMax, limit int) error {
 }
 
 func main() {
-	catalog := flag.String("catalog", "data/combat-sim/catalog", "catalog snapshot dir")
+	catalog := flag.String("catalog", "data/combat-sim/catalogs/2026-08-27", "catalog snapshot dir")
 	calPath := flag.String("calibration", "data/combat-sim/calibration.json", "calibration file (missing = built-in defaults)")
 	runs := flag.Int("runs", 300, "battles per probed swarm size")
 	nMax := flag.Int("n-max", 25000, "largest swarm size probed before reporting ∞")

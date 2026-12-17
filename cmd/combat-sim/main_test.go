@@ -14,7 +14,7 @@ func testCal() *combatsim.Calibration {
 }
 
 func TestRunSwarmCLI(t *testing.T) {
-	cat, err := combatsim.LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := combatsim.LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}

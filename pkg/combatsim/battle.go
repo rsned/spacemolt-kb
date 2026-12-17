@@ -48,16 +48,23 @@ func LoadCalibration(path string) (*Calibration, error) {
 	if err := json.Unmarshal(raw, c); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	if c.RegenHitDivisor <= 0 {
-		return nil, fmt.Errorf("%s: regen_hit_divisor must be > 0, got %d", path, c.RegenHitDivisor)
-	}
-	if c.FleeTicksRequired <= 0 {
-		return nil, fmt.Errorf("%s: flee_ticks_required must be > 0, got %d", path, c.FleeTicksRequired)
-	}
-	if c.StalemateTicks <= 0 {
-		return nil, fmt.Errorf("%s: stalemate_ticks must be > 0, got %d", path, c.StalemateTicks)
+	if err := c.validate(); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return c, nil
+}
+
+func (c *Calibration) validate() error {
+	if c.RegenHitDivisor <= 0 {
+		return fmt.Errorf("regen_hit_divisor must be > 0, got %d", c.RegenHitDivisor)
+	}
+	if c.FleeTicksRequired <= 0 {
+		return fmt.Errorf("flee_ticks_required must be > 0, got %d", c.FleeTicksRequired)
+	}
+	if c.StalemateTicks <= 0 {
+		return fmt.Errorf("stalemate_ticks must be > 0, got %d", c.StalemateTicks)
+	}
+	return nil
 }
 
 type Outcome string

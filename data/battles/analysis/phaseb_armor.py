@@ -27,7 +27,7 @@ def entries(dirpath="data/battles/duels"):
             pass
 
 
-def load_ship_base_armor(catalog_path="data/combat-sim/catalog/catalog_ships.json"):
+def load_ship_base_armor(catalog_path="data/combat-sim/catalogs/2026-08-27/catalog_ships.json"):
     """Load base_armor per ship from catalog."""
     armor = {}
     try:

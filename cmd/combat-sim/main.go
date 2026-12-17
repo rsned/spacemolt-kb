@@ -27,7 +27,7 @@ func run() error {
 	fitB := flag.String("b", "", "fitting spec JSON for side B (required)")
 	runs := flag.Int("runs", 10000, "battles per stance-pair cell (default 300 in --swarm mode, unless set)")
 	seed := flag.Uint64("seed", 42, "RNG seed (deterministic output per seed)")
-	catalog := flag.String("catalog", "data/combat-sim/catalog", "catalog snapshot dir")
+	catalog := flag.String("catalog", "data/combat-sim/catalogs/2026-08-27", "catalog snapshot dir")
 	calPath := flag.String("calibration", "data/combat-sim/calibration.json", "calibration file (missing = built-in defaults)")
 	maxTicks := flag.Int("max-ticks", 0, "override calibration max_ticks (0 = keep)")
 	jsonOut := flag.String("json", "", "write full per-cell outcome distributions to this file")

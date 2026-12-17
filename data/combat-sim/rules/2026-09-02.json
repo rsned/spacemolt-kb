@@ -1,0 +1,158 @@
+{
+  "id": "2026-09-02",
+  "game_version": "v0.575.0",
+  "catalog_id": "2026-08-27",
+  "hit_chance_a": 0.9,
+  "hit_chance_b": 0.9,
+  "hit_chance_by_distance": [
+    0.9,
+    0.8,
+    0.65,
+    0.5,
+    0.35,
+    0.22,
+    0.12
+  ],
+  "brace_in_mult": 0.25,
+  "brace_regen_mult": 2.5,
+  "evade_in_mult": 0.5,
+  "evade_accuracy_debuff": 0.2,
+  "flee_ticks_required": 3,
+  "flee_speed_coeff": 2,
+  "flee_ticks_min": 1,
+  "regen_hit_divisor": 3,
+  "regen_from_zero": false,
+  "armor_law": "auto",
+  "armor_law_crossover": 12,
+  "stalemate_ticks": 30,
+  "max_ticks": 500,
+  "assumed": [],
+  "resist_cap_pct": 75,
+  "weapon_skill_cap_pct": 0,
+  "crit_cap_pct": 0,
+  "speed_hit_pct_per_point": 0,
+  "speed_hit_cap_pct": 30,
+  "mechanics": {
+    "shield_bypass": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "armor_bypass": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "vs_shield_bonus": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "vs_hull_bonus": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "energy_bonus": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "ignore_resistance": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "reflection": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog, v0.722.1"
+    },
+    "shock": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "hull_repair": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "hull_bonus": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "phase_dodge": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "accuracy": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog"
+    },
+    "tracking_penalty": {
+      "on": true,
+      "status": "documented",
+      "source": "item catalog, v0.754.0"
+    },
+    "speed_hit": {
+      "on": false,
+      "status": "documented",
+      "source": "server docs skill.md"
+    }
+  },
+  "not_modelled": {
+    "splash": "splash damage to nearby ships",
+    "lifesteal": "lifesteal",
+    "disable": "EM disruption (speed and damage loss)",
+    "burn": "damage over time",
+    "rage": "damage that grows as the ship is hurt",
+    "chain": "chain lightning to nearby ships",
+    "drain": "shield drain and transfer",
+    "variance": "random damage variance",
+    "anger": "damage that grows with each hit taken",
+    "anti_missile": "anti-missile defense",
+    "ewar": "jammers, dampeners, painters and webs"
+  },
+  "changes": [],
+  "corrections": [],
+  "hit_roll": "ship",
+  "flat_stacking": "sum",
+  "reflect_basis": "final",
+  "damage_types": {
+    "energy": {
+      "shield_eff": 0.75,
+      "armor_mult": 0.75,
+      "damage_mult": 1
+    },
+    "kinetic": {
+      "shield_eff": 1,
+      "armor_mult": 1.5,
+      "damage_mult": 1
+    },
+    "void": {
+      "shield_eff": 0,
+      "armor_mult": 1.5,
+      "damage_mult": 1
+    },
+    "explosive": {
+      "shield_eff": 1,
+      "armor_mult": 1,
+      "damage_mult": 1.5
+    },
+    "em": {
+      "shield_eff": 1,
+      "armor_mult": 1,
+      "damage_mult": 1
+    },
+    "thermal": {
+      "shield_eff": 1,
+      "armor_mult": 0.25,
+      "damage_mult": 1
+    }
+  },
+  "empire_bonus": {}
+}

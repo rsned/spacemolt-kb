@@ -12,7 +12,7 @@ three committed battle fixtures (`data/battles/509e1ef4*`, `b7847bbc*`,
 `7c044558*`). If a code change breaks the model, the golden tests fail.
 
 Fully hermetic: reads only files committed to this repo (a pinned catalog
-under `data/combat-sim/catalog/`, snapshot 20260827). No database, no
+under `data/combat-sim/catalogs/2026-08-27/`, snapshot 20260827). No database, no
 network, no credentials, no live agents.
 
 The reusable combat model — catalog loading, fit resolution, the tick
@@ -47,7 +47,7 @@ below. `--json out.json` dumps the full per-cell distributions.
 | `--a`, `--b` | (required) | fitting-spec JSON for each side |
 | `--runs` | 10000 | battles per stance-pair cell (~±1pp at 10k) |
 | `--seed` | 42 | RNG seed; same seed → identical table |
-| `--catalog` | `data/combat-sim/catalog` | catalog snapshot dir |
+| `--catalog` | `data/combat-sim/catalogs/2026-08-27` | catalog snapshot dir |
 | `--calibration` | `data/combat-sim/calibration.json` | tunables; missing file → built-in defaults |
 | `--max-ticks` | 0 | override the calibration's hard tick cap (0 = keep; the 30-tick no-kill stalemate rule usually ends battles first) |
 | `--json` | | write full outcome distributions to this file |
@@ -211,7 +211,7 @@ each of the 5 empire-starter hulls (as attacker), using the same
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--catalog` | `data/combat-sim/catalog` | catalog snapshot dir |
+| `--catalog` | `data/combat-sim/catalogs/2026-08-27` | catalog snapshot dir |
 | `--calibration` | `data/combat-sim/calibration.json` | tunables; missing file → built-in defaults |
 | `--runs` | 300 | battles per probed swarm size |
 | `--n-max` | 25000 | largest swarm size probed before reporting ∞ |

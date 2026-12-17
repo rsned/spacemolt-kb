@@ -54,7 +54,7 @@ func TestVolleyReachGate(t *testing.T) {
 // this, the sampler that actually runs in the matrix at scale has zero
 // accuracy coverage against the RunMultiShip reference.
 func TestSwarmAgreesWithMultiShipLargeN(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestSwarmAgreesWithMultiShipLargeN(t *testing.T) {
 // past that knife-edge with both win rates still meaningfully non-trivial
 // (neither saturated at 0 nor 1) and stable across run counts.
 func TestSwarmAgreesWithMultiShipLowFiring(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,7 +189,7 @@ func starter(t *testing.T, cat *Catalog, id string) *StatBlock {
 }
 
 func TestMultiShipFocusFireWins(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -212,7 +212,7 @@ func TestMultiShipFocusFireWins(t *testing.T) {
 }
 
 func TestMultiShipSoloDuel(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -401,7 +401,7 @@ func swarmWinRate(attacker, defender *StatBlock, n, runs int, cal *Calibration) 
 }
 
 func TestSwarmMonotonicAndFloor(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,7 +432,7 @@ func TestSwarmMonotonicAndFloor(t *testing.T) {
 }
 
 func TestSwarmAgreesWithMultiShip(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -481,7 +481,7 @@ func TestReloadCycle(t *testing.T) {
 }
 
 func TestCrossoverGallopBisect(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -507,7 +507,7 @@ func TestCrossoverGallopBisect(t *testing.T) {
 }
 
 func TestCrossoverInfinite(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -536,7 +536,7 @@ func TestCrossoverInfinite(t *testing.T) {
 // check; for this matchup/seed C==41, which lands in the (32, 64] window
 // and exercises the overflow-probe branch.
 func TestCrossoverNMaxNotPowerOfTwo(t *testing.T) {
-	cat, err := LoadCatalog("../../data/combat-sim/catalog")
+	cat, err := LoadCatalog("../../data/combat-sim/catalogs/2026-08-27")
 	if err != nil {
 		t.Fatal(err)
 	}
