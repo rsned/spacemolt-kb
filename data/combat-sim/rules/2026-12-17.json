@@ -107,7 +107,7 @@
   "not_modelled": {
     "splash": "splash damage to nearby ships",
     "lifesteal": "lifesteal",
-    "disable": "EM disruption (speed and damage loss)",
+    "disable": "EMP weapons that shut a ship down completely",
     "burn": "damage over time",
     "rage": "damage that grows as the ship is hurt",
     "chain": "chain lightning to nearby ships",
@@ -198,6 +198,11 @@
       "text": "Speed changes hit chance: 6 points for each point of speed difference, up to 30. The September simulator ignored speed.",
       "source": "battles 4af13bdd, 4748f672",
       "status": "measured"
+    },
+    {
+      "text": "A ship hit by EM damage, reflected damage included, deals 20% less damage and loses 30% speed for two ticks. The September simulator left this out.",
+      "source": "battle 4af13bdd",
+      "status": "measured"
     }
   ],
   "hit_roll": "gun",
@@ -250,5 +255,10 @@
     }
   },
   "regen_quiet_ticks": 2,
-  "armor_k": 200
+  "armor_k": 200,
+  "em_disruption": {
+    "ticks": 2,
+    "damage_pct": 20,
+    "speed_pct": 30
+  }
 }

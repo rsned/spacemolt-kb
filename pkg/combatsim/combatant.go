@@ -46,6 +46,7 @@ type Combatant struct {
 	CritPct            int
 	AccuracyPct        int
 	DodgePct           int
+	SpeedLossPct       int // from EM disruption
 	ReflectPct         int
 	ShockDamage        int
 	Guns               []Gun

@@ -19,11 +19,17 @@ const (
 // HitChance is the chance that one gun lands at the given distance. Every
 // modifier adds points; none multiply.
 func (r *Rules) HitChance(att *Combatant, g *Gun, def *Combatant, dist int) float64 {
-	pct := float64(att.AccuracyPct - def.DodgePct - g.TrackingPenaltyPct*def.Speed)
+	attSpeed, defSpeed := att.effectiveSpeed(), def.effectiveSpeed()
+	pct := float64(att.AccuracyPct-def.DodgePct) - float64(g.TrackingPenaltyPct)*defSpeed
 	if r.On(MechSpeedHit) {
-		pct += max(-r.SpeedHitCapPct, min(r.SpeedHitCapPct, r.SpeedHitPctPerPoint*float64(att.Speed-def.Speed)))
+		pct += max(-r.SpeedHitCapPct, min(r.SpeedHitCapPct, r.SpeedHitPctPerPoint*(attSpeed-defSpeed)))
 	}
 	return max(minHitChance, min(maxHitChance, hitChanceAt(dist, &r.Calibration)+pct/100))
+}
+
+// effectiveSpeed is speed after EM disruption.
+func (c *Combatant) effectiveSpeed() float64 {
+	return float64(c.Speed) * float64(100-c.SpeedLossPct) / 100
 }
 
 // Backlash is what def sends back at an attacker whose volley connected:

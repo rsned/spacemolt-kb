@@ -100,6 +100,8 @@ type Rules struct {
 	// its shield starts recharging again on the next one.
 	RegenQuietTicks int `json:"regen_quiet_ticks"`
 
+	EMDisruption EMDisruption `json:"em_disruption"`
+
 	DamageTypes map[string]DamageType  `json:"damage_types"`
 	EmpireBonus map[string]EmpireBonus `json:"empire_bonus"`
 	Mechanics   map[string]Mechanic    `json:"mechanics"`
@@ -120,6 +122,13 @@ type Rules struct {
 
 // On reports whether mechanic name is switched on.
 func (r *Rules) On(name string) bool { return r.Mechanics[name].On }
+
+// EMDisruption is what any EM hit does to its victim, starting the next tick.
+type EMDisruption struct {
+	Ticks     int `json:"ticks"`
+	DamagePct int `json:"damage_pct"`
+	SpeedPct  int `json:"speed_pct"`
+}
 
 // LoadRules reads and validates one rules file.
 func LoadRules(path string) (*Rules, error) {

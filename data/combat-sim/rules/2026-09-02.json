@@ -107,7 +107,7 @@
   "not_modelled": {
     "splash": "splash damage to nearby ships",
     "lifesteal": "lifesteal",
-    "disable": "EM disruption (speed and damage loss)",
+    "disable": "EMP weapons that shut a ship down completely",
     "burn": "damage over time",
     "rage": "damage that grows as the ship is hurt",
     "chain": "chain lightning to nearby ships",
@@ -155,5 +155,10 @@
   },
   "empire_bonus": {},
   "regen_quiet_ticks": 2,
-  "armor_k": 200
+  "armor_k": 200,
+  "em_disruption": {
+    "ticks": 2,
+    "damage_pct": 20,
+    "speed_pct": 30
+  }
 }
