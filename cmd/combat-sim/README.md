@@ -200,68 +200,11 @@ since the swarm attackers are always non-capital hulls.
 
 ## generate-last-stand
 
-`cmd/generate-last-stand` builds the full "swarm threshold matrix": for
-every hull in the catalog (as defender), the crossover swarm size against
-each of the 5 empire-starter hulls (as attacker), using the same
-`pkg/combatsim.Crossover`/`RunSwarm` machinery as `--swarm` mode above.
-
-    go build -o bin/generate-last-stand ./cmd/generate-last-stand
-    bin/generate-last-stand --out data/combat-sim/last_stand_matrix.json \
-                            --page kb/did_you_know/last_stand.html
-
-| Flag | Default | Meaning |
-|---|---|---|
-| `--catalog` | `data/combat-sim/catalogs/2026-08-27` | catalog snapshot dir |
-| `--calibration` | `data/combat-sim/calibration.json` | tunables; missing file → built-in defaults |
-| `--runs` | 300 | battles per probed swarm size |
-| `--n-max` | 25000 | largest swarm size probed before reporting ∞ |
-| `--out` | `data/combat-sim/last_stand_matrix.json` | matrix JSON output path |
-| `--page` | | matrix HTML page output path (empty = skip) |
-| `--limit` | 0 | limit to the first N defenders in catalog-id order (0 = all; for smoke runs) |
-
-The 5 attacker columns are fixed: `shard` (Crimson), `prospect` (Nebula),
-`cobble` (Outer-Rim), `theoria` (Solarian), `threshold` (Voidborn) — one
-stock starter per empire. (The catalog's `ShipDef` doesn't expose faction
-as a field, so the id→empire mapping is a small hardcoded table in the
-generator, not derived from catalog data.) Every other hull in the
-catalog is a defender row. Defenders resolve through the capital-allowed
-path, so a titan like `opus_magna` can appear as a row; attacker columns
-always resolve through the non-capital path.
-
-Rows are computed by a worker pool (bounded by `GOMAXPROCS`); each cell's
-RNG seed is derived deterministically from the `(defender, attacker)` id
-pair (an FNV hash), so the matrix is reproducible regardless of
-scheduling order.
-
-**Matrix JSON schema:**
-
-```json
-{
-  "generated_utc": "2026-09-02T16:00:00Z",
-  "assumptions": ["attackers use the stock (default_modules) fitting...", "..."],
-  "columns": [{"id": "shard", "name": "...", "empire": "crimson", "weapon": "2× Autocannon I", "damage_type": "kinetic"}, ...],
-  "rows": [
-    {
-      "ship_id": "opus_magna", "name": "...", "tier": 5, "class": "...",
-      "cells": {
-        "shard": {"n": 32, "p_win": 0.51, "median_kills": 31, "curve": [{"n": 1, "p_win": 0.0, "median_kills": 0}, ...]}
-      }
-    }
-  ],
-  "notes": ["skipped defender \"annihilation\": mixed-damage-type fits unsupported in v1 (got energy and em)", "..."]
-}
-```
-
-A defender row's `cells` map is keyed by attacker column id. **A missing
-key means that attacker column failed to resolve entirely** (see
-`notes`); it is not a per-cell outcome and consumers should not confuse
-it with a measured result. Within a present cell, `n == 0` means the
-measured crossover exceeded `--n-max` — treat it as ∞, not "zero
-attackers needed." As of the snapshot in this repo, 30 of 335 catalog
-hulls are skipped as defenders entirely (not just individual cells),
-all for the same reason: the v1 fit resolver doesn't support a hull whose
-`default_modules` mix more than one weapon damage type. That's recorded
-per-hull in `notes`; the other 305 defenders resolve and get a full row.
+`cmd/generate-last-stand` builds the Last Stand page: for every hull, the
+swarm size at which each of the 5 empire starters beats it. It no longer uses
+the engine described above. It runs the newer, rules-driven one
+(`pkg/combatsim/gun.go`, `guns_battle.go`) on the newest file in
+`data/combat-sim/rules/`. See `docs/LAST_STAND_REFRESH.md`.
 
 ## The model (measured)
 
@@ -362,5 +305,5 @@ skill levels (≤ 10) these fits use.
     pkg/combatsim/swarm.go        RunMultiShip, RunSwarm, Crossover — the swarm engines
     pkg/combatsim/extract.go      --extract-fits: battle log → FitSpec
     cmd/combat-sim/main.go        thin CLI: table mode, --extract-fits, --swarm/--vs
-    cmd/generate-last-stand/      matrix builder (main.go) + HTML page renderer (render.go)
-    data/combat-sim/              calibration.json, example fits, vendored catalog, last_stand_matrix.json
+    cmd/generate-last-stand/      the Last Stand page: simulate, save a dated run, render
+    data/combat-sim/              calibration.json, example fits, dated catalogs, rules and runs
