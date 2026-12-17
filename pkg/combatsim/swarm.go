@@ -444,13 +444,13 @@ type Crossing struct {
 // exponential doubling then bisection. Win-rate is monotonic in n, so this
 // visits ~2·log2(N*) sizes.
 func Crossover(attacker, defender *StatBlock, cal *Calibration, nMax, runs, maxTicks int, seed uint64) Crossing {
-	return searchCrossover(nMax, runs, seed, func(n int, rng *rand.Rand) SwarmResult {
+	return SearchCrossover(nMax, runs, seed, func(n int, rng *rand.Rand) SwarmResult {
 		return RunSwarm(attacker, defender, n, cal, maxTicks, rng)
 	})
 }
 
-// searchCrossover is the search behind Crossover, for any swarm fight.
-func searchCrossover(nMax, runs int, seed uint64, fight func(n int, rng *rand.Rand) SwarmResult) Crossing {
+// SearchCrossover is the search behind Crossover, for any swarm fight.
+func SearchCrossover(nMax, runs int, seed uint64, fight func(n int, rng *rand.Rand) SwarmResult) Crossing {
 	curve := map[int]CrossPoint{}
 	probe := func(n int) CrossPoint {
 		if p, ok := curve[n]; ok {

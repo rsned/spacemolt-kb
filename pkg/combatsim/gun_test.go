@@ -163,3 +163,19 @@ func TestHitChance(t *testing.T) {
 		}
 	}
 }
+
+func TestGunAlwaysDoesAtLeastOne(t *testing.T) {
+	r := mustRules(t, "2026-12-17")
+	wall := &Combatant{ShieldEnergyPct: 80, FlatPct: 35}
+	laser := &Gun{Type: "energy", Damage: 10} // 10 -> 2 -> 1 -> 0.6
+	if got := r.ResolveGun(&Combatant{}, laser, false, Target{Shield: 100, Hull: 100, C: wall}); got.Shield != 1 || got.Hull != 0 {
+		t.Errorf("shields up: %+v, want 1 shield", got)
+	}
+	beam := &Gun{Type: "energy", Damage: 1, ShieldBypassPct: 60}
+	if got := r.ResolveGun(&Combatant{}, beam, false, Target{Shield: 100, Hull: 100, C: wall}); got.Shield != 0 || got.Hull != 1 {
+		t.Errorf("full bypass: %+v, want 1 hull", got)
+	}
+	if got := r.ResolveGun(&Combatant{}, &Gun{Type: "energy"}, false, Target{Hull: 100, C: wall}); got.Hull != 0 {
+		t.Errorf("a gun with no damage: %+v, want nothing", got)
+	}
+}

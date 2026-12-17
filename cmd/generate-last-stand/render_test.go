@@ -1,124 +1,147 @@
 package main
 
 import (
-	"path/filepath"
+	"fmt"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/rsned/spacemolt-kb/pkg/combatsim"
 )
 
+// testPage renders the September run against a small run under today's rules.
+func testPage(t *testing.T) (string, []*Run, map[string]*combatsim.Rules) {
+	t.Helper()
+	old, _ := testRules(t, "2026-09-02")
+	r, cat := testRules(t, "2026-12-17")
+	base := septemberRun(t)
+	cur := &Run{ID: r.ID, RulesID: r.ID, CatalogID: r.CatalogID, GameVersion: r.GameVersion, Battles: quick.Battles, NMax: quick.NMax}
+	var fresh string // a hull September did not have
+	for _, id := range allHullIDs(cat) {
+		if base.Matrix.row(id) == nil && base.Unrated[id] == "" {
+			if _, err := combatsim.StockCombatant(id, cat, r); err == nil {
+				fresh = id
+				break
+			}
+		}
+	}
+	var err error
+	if cur.Matrix, cur.Unrated, err = BuildMatrix(cat, r, append(starterColumnIDs(), opusMagnaID, "counterexample", fresh), quick); err != nil {
+		t.Fatal(err)
+	}
+	if cur.HighEnd, err = highEndResults(cat, r, testData+"/fits", quick); err != nil {
+		t.Fatal(err)
+	}
+	cur.MultiOpus = &MultiOpusData{N1: 50, Rows: []MultiOpusRow{{2, 75, 85}}}
+	runs, rules := []*Run{base, cur}, map[string]*combatsim.Rules{old.ID: old, r.ID: r}
+	html, err := RenderPage(runs, rules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return html, runs, rules
+}
+
 func TestRenderPage(t *testing.T) {
-	cat, cal := loadForTest(t)
-	// Attackers = all 5 starters (matches production's columns, and what
-	// buildHighEndData needs present to read m.cell(opus_magna, starterID)
-	// for every starter); defenders = the 5 starters plus opus_magna, so
-	// both buildOpusView and the Tier-0 rows in buildLowEndView have real
-	// data to work with.
-	defenders := append(append([]string{}, starterColumnIDs()...), opusMagnaID)
-	m := BuildMatrix(cat, cal, starterColumnIDs(), defenders, 25000, 20, 4000)
-	// High-End/Multi-Opus resolve straight from cat (see buildHighEndData,
-	// buildMultiOpusData), independent of m's defender subset — small
-	// runs/maxTicks here just keep the test fast, not because the subset
-	// constrains them.
-	fitPath := filepath.Join("..", "..", "data", "combat-sim", "fits", "high_end_opus_drone.json")
-	highEnd := buildHighEndData(cat, cal, m, fitPath, 15, 4000, 2000)
-	multiOpus := buildMultiOpusData(cat, cal, 15, 2000)
-	html, err := RenderPage(m, highEnd, multiOpus)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{
-		"<title", "smui.css", "Opus Magna", "no capital weapon bonus", "id=\"matrix\"",
-		"High-End Setup", "Combat Drone", "damage reduction",
-		"Multi-Opus Effect", "dreadnoughts", "Dogpile", "Spread",
-		"how easily most hulls fall", "id=\"ls-low-end\"",
-		"Analysis Notes", "Data Source",
-	} {
-		if !strings.Contains(html, want) {
-			t.Fatalf("page missing %q", want)
+	html, runs, rules := testPage(t)
+
+	t.Run("sections", func(t *testing.T) {
+		for _, want := range []string{
+			"<title", "smui.css", "v0.801.1", `id="matrix"`, `id="ls-high-end"`, `id="ls-multi-opus"`,
+			`id="ls-low-end"`, `id="ls-assumptions"`, "Counterexample", "1.5 to 1.7 times",
+		} {
+			if !strings.Contains(html, want) {
+				t.Errorf("page lacks %q", want)
+			}
 		}
-	}
-	// The interactive data must be embedded for client-side sort/filter.
-	if !strings.Contains(html, "MATRIX_DATA") {
-		t.Fatal("embedded matrix JSON missing")
-	}
+	})
+
+	t.Run("no stale claims", func(t *testing.T) {
+		for _, old := range []string{"Only 75%", "two-autocannon", "335 hulls", "1.3&ndash;2", "no capital weapon bonus", "ZgotmplZ", "<no value>"} {
+			if strings.Contains(html, old) {
+				t.Errorf("page still says %q", old)
+			}
+		}
+	})
+
+	t.Run("comparison is last", func(t *testing.T) {
+		changes := strings.Index(html, `id="ls-changes"`)
+		for _, before := range []string{`id="matrix"`, `id="ls-notes"`, `id="ls-assumptions"`} {
+			if i := strings.Index(html, before); i < 0 || i > changes {
+				t.Errorf("%s does not come before the comparison", before)
+			}
+		}
+		now, _ := runs[1].Matrix.cell(opusMagnaID, "shard")
+		steps := html[changes:]
+		for _, want := range []string{"September 2026, as published", `<td class="ls-num">32</td>`, fmt.Sprintf(`<td class="ls-num">%d</td>`, now), `"state":"new"`, `"state":"gone"`} {
+			if !strings.Contains(steps, want) {
+				t.Errorf("comparison lacks %q", want)
+			}
+		}
+	})
+
+	t.Run("deterministic", func(t *testing.T) {
+		again, err := RenderPage(runs, rules)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again != html {
+			t.Error("two renders of the same runs differ")
+		}
+	})
+
+	t.Run("first run alone has no comparison", func(t *testing.T) {
+		alone, err := RenderPage(runs[1:], rules)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(alone, `id="ls-changes"`) || strings.Contains(alone, `href="#ls-changes"`) {
+			t.Error("comparison shown with nothing to compare")
+		}
+	})
+
+	t.Run("run picker only with three runs", func(t *testing.T) {
+		option := regexp.MustCompile(`<option value="2026-\d\d-\d\d">`)
+		if option.MatchString(html) {
+			t.Error("picker shown with two runs")
+		}
+		mid := *runs[0]
+		mid.ID = "2026-10-01"
+		three, err := RenderPage([]*Run{runs[0], &mid, runs[1]}, rules)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := len(option.FindAllString(three, -1)); n != 2 {
+			t.Errorf("picker has %d runs, want 2", n)
+		}
+	})
 }
 
-// TestRenderPageNoHighEndOrMultiOpus asserts the page still renders (without
-// crashing, and without the two callouts) when highEnd/multiOpus are nil —
-// e.g. buildHighEndData/buildMultiOpusData returning nil for a hull that
-// failed to resolve, or the fit file being unavailable.
-func TestRenderPageNoHighEndOrMultiOpus(t *testing.T) {
-	cat, cal := loadForTest(t)
-	m := BuildMatrix(cat, cal, []string{"prospect", "opus_magna"}, starterColumnIDs(), 25000, 20, 4000)
-	html, err := RenderPage(m, nil, nil)
-	if err != nil {
-		t.Fatal(err)
+func TestDamageTypesFromRules(t *testing.T) {
+	r, _ := testRules(t, "2026-12-17")
+	cards := buildDamageTypes(r)
+	if len(cards) != 6 {
+		t.Fatalf("got %d cards, want 6", len(cards))
 	}
-	for _, unwanted := range []string{"id=\"ls-high-end\"", "id=\"ls-multi-opus\""} {
-		if strings.Contains(html, unwanted) {
-			t.Fatalf("page has %q with nil highEnd/multiOpus data", unwanted)
+	energy := r.DamageTypes["energy"]
+	energy.ShieldEff = 0.42
+	r.DamageTypes["energy"] = energy
+	for _, c := range buildDamageTypes(r) {
+		if c.Name == "Energy" && !strings.Contains(c.Text, "42% to shields") {
+			t.Errorf("energy card ignores the rules: %q", c.Text)
 		}
-	}
-	if !strings.Contains(html, "id=\"ls-low-end\"") {
-		t.Fatal("page missing low-end callout, which doesn't depend on highEnd/multiOpus")
-	}
-}
-
-// TestLowEndTier0MirrorAxesAligned asserts the Tier-0 mirror table's row
-// axis (Tier0Rows) and column axis (Tier0Cols) both follow
-// tier0MirrorOrder — cobble, prospect, shard, theoria, threshold — so the
-// self-vs-self diagonal lines up. This is independent of the main matrix
-// table's own column order (starterColumnIDs' shard/prospect/cobble/
-// theoria/threshold), which buildColViews still preserves unchanged.
-func TestLowEndTier0MirrorAxesAligned(t *testing.T) {
-	cat, cal := loadForTest(t)
-	defenders := append(append([]string{}, starterColumnIDs()...), opusMagnaID)
-	m := BuildMatrix(cat, cal, starterColumnIDs(), defenders, 25000, 20, 4000)
-	cols := buildColViews(m.Columns)
-
-	// The main table's column order is untouched by this change.
-	wantMainOrder := []string{"shard", "prospect", "cobble", "theoria", "threshold"}
-	for i, c := range cols {
-		if c.ID != wantMainOrder[i] {
-			t.Fatalf("main table column %d = %q, want %q (unchanged order)", i, c.ID, wantMainOrder[i])
-		}
-	}
-
-	lowEnd := buildLowEndView(m, cols)
-	if lowEnd == nil {
-		t.Fatal("buildLowEndView = nil")
-	}
-	if len(lowEnd.Tier0Cols) != len(tier0MirrorOrder) {
-		t.Fatalf("Tier0Cols = %d entries, want %d", len(lowEnd.Tier0Cols), len(tier0MirrorOrder))
-	}
-	for i, c := range lowEnd.Tier0Cols {
-		if c.ID != tier0MirrorOrder[i] {
-			t.Errorf("Tier0Cols[%d].ID = %q, want %q", i, c.ID, tier0MirrorOrder[i])
-		}
-	}
-	if len(lowEnd.Tier0Rows) != len(tier0MirrorOrder) {
-		t.Fatalf("Tier0Rows = %d entries, want %d", len(lowEnd.Tier0Rows), len(tier0MirrorOrder))
-	}
-	for i, r := range lowEnd.Tier0Rows {
-		wantName := capitalize(tier0MirrorOrder[i]) // hull display names are the capitalized ids here
-		if r.Name != wantName {
-			t.Errorf("Tier0Rows[%d].Name = %q, want %q", i, r.Name, wantName)
-		}
-		if len(r.Cells) != len(tier0MirrorOrder) {
-			t.Errorf("Tier0Rows[%d].Cells = %d entries, want %d", i, len(r.Cells), len(tier0MirrorOrder))
+		if c.Name == "EM" && !strings.Contains(c.Text, "20% damage and 30% speed for 2 ticks") {
+			t.Errorf("EM card lacks disruption: %q", c.Text)
 		}
 	}
 }
 
-// TestBuildHighEndDataMissingOpusRow asserts the actual guard buildHighEndData
-// documents: given a matrix subset whose defenders don't include opus_magna
-// (so it has no row to source the stock crossover from), it returns nil
-// rather than crashing or reading a zero-value stock N.
-func TestBuildHighEndDataMissingOpusRow(t *testing.T) {
-	cat, cal := loadForTest(t)
-	m := BuildMatrix(cat, cal, []string{"prospect", "opus_magna"}, starterColumnIDs(), 25000, 20, 4000)
-	fitPath := filepath.Join("..", "..", "data", "combat-sim", "fits", "high_end_opus_drone.json")
-	if got := buildHighEndData(cat, cal, m, fitPath, 15, 4000, 2000); got != nil {
-		t.Fatalf("buildHighEndData = %+v, want nil (m has no opus_magna row)", got)
+func TestSmallHelpers(t *testing.T) {
+	for in, want := range map[int]string{0: "0", 999: "999", 25000: "25,000", 1234567: "1,234,567"} {
+		if got := thousands(in); got != want {
+			t.Errorf("thousands(%d) = %q, want %q", in, got, want)
+		}
+	}
+	if got := joinNames([]string{"a", "b", "c"}); got != "a, b and c" {
+		t.Errorf("joinNames = %q", got)
 	}
 }

@@ -441,7 +441,7 @@ func (r *Rules) Swarm(att, def *Combatant, n int, o FightOpts, rng *rand.Rand) S
 // SwarmCrossover finds the smallest swarm of att that beats def more than
 // half the time.
 func (r *Rules) SwarmCrossover(att, def *Combatant, nMax, runs, maxTicks int, seed uint64) Crossing {
-	return searchCrossover(nMax, runs, seed, func(n int, rng *rand.Rand) SwarmResult {
+	return SearchCrossover(nMax, runs, seed, func(n int, rng *rand.Rand) SwarmResult {
 		return r.Swarm(att, def, n, FightOpts{MaxTicks: maxTicks}, rng)
 	})
 }
