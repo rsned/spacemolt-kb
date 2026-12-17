@@ -30,18 +30,18 @@
   "resist_cap_pct": 75,
   "weapon_skill_cap_pct": 0,
   "crit_cap_pct": 0,
-  "speed_hit_pct_per_point": 0,
+  "speed_hit_pct_per_point": 6,
   "speed_hit_cap_pct": 30,
   "mechanics": {
     "shield_bypass": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog"
+      "status": "measured",
+      "source": "battles 65cfc829, 9d805a6b, f48be554"
     },
     "armor_bypass": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog"
+      "status": "measured",
+      "source": "fitted to 12 railgun and mass driver hits in battle logs"
     },
     "vs_shield_bonus": {
       "on": true,
@@ -65,8 +65,8 @@
     },
     "reflection": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog, v0.722.1"
+      "status": "measured",
+      "source": "battle 4af13bdd (208 volleys)"
     },
     "shock": {
       "on": true,
@@ -90,18 +90,18 @@
     },
     "accuracy": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog"
+      "status": "measured",
+      "source": "battle 65cfc829"
     },
     "tracking_penalty": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog, v0.754.0"
+      "status": "measured",
+      "source": "battle 65cfc829"
     },
     "speed_hit": {
-      "on": false,
-      "status": "documented",
-      "source": "server docs skill.md"
+      "on": true,
+      "status": "measured",
+      "source": "battles 4af13bdd, 4748f672: exact logged hit chances"
     }
   },
   "not_modelled": {
@@ -178,6 +178,26 @@
       "text": "Typed resistance, energy reflection, phase dodge and accuracy modules now count.",
       "source": "item catalog",
       "status": "documented"
+    },
+    {
+      "text": "Shields stop recharging while a ship is taking damage, and resume only after two quiet ticks. The September simulator let them recharge at a third of the normal rate.",
+      "source": "battles 509e1ef4, 4748f672 and others",
+      "status": "measured"
+    },
+    {
+      "text": "Armor now cuts hull damage by armor / (armor + 200), at any armor value. The September simulator used 150, plus a separate formula for light armor, so it overrated heavy armor.",
+      "source": "battles from ticks 2388272-2661876",
+      "status": "measured"
+    },
+    {
+      "text": "Void weapons deal 70% of their listed damage and EM weapons 50% before defenses. The September simulator gave them full damage.",
+      "source": "server docs skill.md; battles 65cfc829, 27c37d70",
+      "status": "measured"
+    },
+    {
+      "text": "Speed changes hit chance: 6 points for each point of speed difference, up to 30. The September simulator ignored speed.",
+      "source": "battles 4af13bdd, 4748f672",
+      "status": "measured"
     }
   ],
   "hit_roll": "gun",
@@ -197,7 +217,7 @@
     "void": {
       "shield_eff": 0,
       "armor_mult": 1.5,
-      "damage_mult": 1
+      "damage_mult": 0.7
     },
     "explosive": {
       "shield_eff": 1,
@@ -207,7 +227,7 @@
     "em": {
       "shield_eff": 1,
       "armor_mult": 1,
-      "damage_mult": 1
+      "damage_mult": 0.5
     },
     "thermal": {
       "shield_eff": 1,
@@ -228,5 +248,7 @@
       "damage_pct": 3,
       "shield_pct": 3
     }
-  }
+  },
+  "regen_quiet_ticks": 2,
+  "armor_k": 200
 }

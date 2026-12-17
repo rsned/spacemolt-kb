@@ -67,6 +67,17 @@ type ItemDef struct {
 	WebifyStrength     float64        `json:"webify_strength"`
 	SignatureBonus     float64        `json:"signature_bonus"`
 	TargetingReduction float64        `json:"targeting_reduction"`
+	Effect             ItemEffect     `json:"effect"`
+}
+
+// ItemEffect is what a consumable does; only ammunition matters here.
+type ItemEffect struct {
+	Ammo AmmoEffect `json:"ammo"`
+}
+
+// AmmoEffect changes the weapon that fires the ammunition.
+type AmmoEffect struct {
+	ArmorBypass float64 `json:"armor_bypass"`
 }
 
 type Catalog struct {

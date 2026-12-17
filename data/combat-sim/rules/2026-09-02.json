@@ -30,18 +30,18 @@
   "resist_cap_pct": 75,
   "weapon_skill_cap_pct": 0,
   "crit_cap_pct": 0,
-  "speed_hit_pct_per_point": 0,
+  "speed_hit_pct_per_point": 6,
   "speed_hit_cap_pct": 30,
   "mechanics": {
     "shield_bypass": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog"
+      "status": "measured",
+      "source": "battles 65cfc829, 9d805a6b, f48be554"
     },
     "armor_bypass": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog"
+      "status": "measured",
+      "source": "fitted to 12 railgun and mass driver hits in battle logs"
     },
     "vs_shield_bonus": {
       "on": true,
@@ -65,8 +65,8 @@
     },
     "reflection": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog, v0.722.1"
+      "status": "measured",
+      "source": "battle 4af13bdd (208 volleys)"
     },
     "shock": {
       "on": true,
@@ -90,18 +90,18 @@
     },
     "accuracy": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog"
+      "status": "measured",
+      "source": "battle 65cfc829"
     },
     "tracking_penalty": {
       "on": true,
-      "status": "documented",
-      "source": "item catalog, v0.754.0"
+      "status": "measured",
+      "source": "battle 65cfc829"
     },
     "speed_hit": {
-      "on": false,
-      "status": "documented",
-      "source": "server docs skill.md"
+      "on": true,
+      "status": "measured",
+      "source": "battles 4af13bdd, 4748f672: exact logged hit chances"
     }
   },
   "not_modelled": {
@@ -135,7 +135,7 @@
     "void": {
       "shield_eff": 0,
       "armor_mult": 1.5,
-      "damage_mult": 1
+      "damage_mult": 0.7
     },
     "explosive": {
       "shield_eff": 1,
@@ -145,7 +145,7 @@
     "em": {
       "shield_eff": 1,
       "armor_mult": 1,
-      "damage_mult": 1
+      "damage_mult": 0.5
     },
     "thermal": {
       "shield_eff": 1,
@@ -153,5 +153,7 @@
       "damage_mult": 1
     }
   },
-  "empire_bonus": {}
+  "empire_bonus": {},
+  "regen_quiet_ticks": 2,
+  "armor_k": 200
 }

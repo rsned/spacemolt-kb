@@ -60,6 +60,7 @@ var ignoredEffects = map[string]bool{
 	"bio_repair":         true, // passive_repair carries the number
 	"cargo_shielding":    true, "crystal_bonus": true, "gas_harvesting": true,
 	"emergency_warp_at_20_hull": true, // everyone fights to the end
+	"pirate_radio":              true,
 	"hazmat_cargo":              true, "ice_harvesting": true, "low_cpu_requirement": true,
 	"ore_quality_detection": true, "pathfinder_drive": true, "rare_ore_detection": true,
 	"reactive_resistance":      true, // numeric field carries it

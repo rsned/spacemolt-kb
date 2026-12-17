@@ -88,13 +88,21 @@ type Rules struct {
 
 	Calibration
 
-	HitRoll      string                 `json:"hit_roll"`
-	FlatStacking string                 `json:"flat_stacking"`
-	ReflectBasis string                 `json:"reflect_basis"`
-	ResistCapPct int                    `json:"resist_cap_pct"`
-	DamageTypes  map[string]DamageType  `json:"damage_types"`
-	EmpireBonus  map[string]EmpireBonus `json:"empire_bonus"`
-	Mechanics    map[string]Mechanic    `json:"mechanics"`
+	HitRoll      string `json:"hit_roll"`
+	FlatStacking string `json:"flat_stacking"`
+	ReflectBasis string `json:"reflect_basis"`
+	ResistCapPct int    `json:"resist_cap_pct"`
+
+	// ArmorK is the armor value that halves hull damage.
+	ArmorK float64 `json:"armor_k"`
+
+	// RegenQuietTicks is how many ticks without damage a ship needs before
+	// its shield starts recharging again on the next one.
+	RegenQuietTicks int `json:"regen_quiet_ticks"`
+
+	DamageTypes map[string]DamageType  `json:"damage_types"`
+	EmpireBonus map[string]EmpireBonus `json:"empire_bonus"`
+	Mechanics   map[string]Mechanic    `json:"mechanics"`
 
 	// Zero means the cap exists but its value is unknown, so none is applied.
 	WeaponSkillCapPct int `json:"weapon_skill_cap_pct"`
@@ -156,6 +164,9 @@ func (r *Rules) validate() error {
 		if v == "" {
 			return fmt.Errorf("%s is empty", field)
 		}
+	}
+	if r.ArmorK <= 0 {
+		return fmt.Errorf("rules %s: armor_k must be positive, got %v", r.ID, r.ArmorK)
 	}
 	if err := r.Calibration.validate(); err != nil {
 		return err
