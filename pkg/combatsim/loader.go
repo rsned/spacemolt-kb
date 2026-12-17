@@ -26,6 +26,12 @@ type ShipDef struct {
 	DefenseSlots         int          `json:"defense_slots"`
 	UtilitySlots         int          `json:"utility_slots"`
 	InherentCapabilities []Capability `json:"inherent_capabilities"`
+	MobileBase           *MobileBase  `json:"mobile_base"`
+}
+
+// MobileBase marks a hull that is a flying station.
+type MobileBase struct {
+	CombatModel string `json:"combat_model"`
 }
 
 // Capability is one built-in hull trait.
@@ -60,6 +66,8 @@ type ItemDef struct {
 	AccuracyBonus      int            `json:"accuracy_bonus"`
 	SpeedBonus         int            `json:"speed_bonus"`
 	SpeedPenalty       int            `json:"speed_penalty"`
+	DroneCapacity      int            `json:"drone_capacity"`
+	TrackingBonus      int            `json:"tracking_bonus"`
 	RoundsPerShot      int            `json:"rounds_per_shot"`
 	CPUUsage           int            `json:"cpu_usage"`
 	PowerUsage         int            `json:"power_usage"`

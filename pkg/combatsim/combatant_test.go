@@ -1,6 +1,7 @@
 package combatsim
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -149,5 +150,26 @@ func TestAuditEffects(t *testing.T) {
 	cat.Ships["shard"].InherentCapabilities = []Capability{{Type: "hull_of_glass", Value: 5}}
 	if err := AuditEffects(cat, r); err == nil || !strings.Contains(err.Error(), "hull_of_glass") {
 		t.Errorf("err = %v, want hull_of_glass", err)
+	}
+}
+
+func TestStationsAreNotShips(t *testing.T) {
+	r := mustRules(t, "2026-12-17")
+	cat := mustCatalog(t, r.CatalogID)
+	for _, id := range []string{"civitas", "emanation", "foundation", "here_to_stay", "siege_foundry"} {
+		if _, err := StockCombatant(id, cat, r); !errors.Is(err, ErrStation) {
+			t.Errorf("%s: err = %v, want ErrStation", id, err)
+		}
+	}
+}
+
+func TestDroneBaysAreMarkedUnmodelled(t *testing.T) {
+	r := mustRules(t, "2026-12-17")
+	c, err := StockCombatant("superposition", mustCatalog(t, r.CatalogID), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(c.Unmodelled, "drones") {
+		t.Errorf("unmodelled = %v, want drones listed", c.Unmodelled)
 	}
 }

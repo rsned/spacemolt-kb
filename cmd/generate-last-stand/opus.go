@@ -17,7 +17,7 @@ var highEndCases = []struct{ ID, Name, Note string }{
 	{"high_end_opus_drone", "September's high-end fit",
 		"A real Combat Drone gunline Opus Magna rebuilt from a played battle. It leaned on stacking flat damage reduction to the 75% cap, which no longer works."},
 	{"energy_wall_opus", "Energy wall",
-		"Same guns and pilot skills, new defenses: an Energy Shield Hardener and an Adaptive Shield III cut a starter laser to 1 damage a hit while shields are up, the least a hit can do. The other slots go to dodging, reflecting and repairing."},
+		"Same guns and pilot skills, new defenses: an Energy Shield Hardener and an Adaptive Shield III cut a starter laser to 1 damage a hit while shields are up. The other slots go to dodging, reflecting and repairing."},
 	{"energy_wall_opus_veteran", "Energy wall, veteran pilot",
 		"The same ship with Shields 20 and Armor 20 added."},
 }

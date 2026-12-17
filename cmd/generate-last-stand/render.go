@@ -96,7 +96,9 @@ func buildOpus(m *Matrix, cols []Column) *opusView {
 type toughView struct {
 	Rows     []tableRow // Note is "‡" for hulls resting on the untested rule
 	OpusRank int        // 0 = not rated
-	Shock    *shockNote
+	// OpusRankWithout is its rank if retaliation did nothing; 0 = the same.
+	OpusRankWithout int
+	Shock           *shockNote
 }
 
 // shockNote says what the toughest retaliating hull would need if its
@@ -107,27 +109,47 @@ type shockNote struct {
 
 const toughCount = 5
 
-func buildTough(m *Matrix, cols []Column) *toughView {
-	type ranked struct {
-		row *Row
-		avg float64
-	}
+type ranked struct {
+	row *Row
+	sum float64
+}
+
+// rankHulls orders hulls by the swarms they need, toughest first.
+func rankHulls(m *Matrix, ns func(*Row) map[string]int) []ranked {
 	var rs []ranked
 	for i := range m.Rows {
 		sum := 0.0
-		for _, c := range m.Rows[i].Cells {
-			if c.N == 0 {
+		for _, n := range ns(&m.Rows[i]) {
+			if n == 0 {
 				sum = math.Inf(1)
 				break
 			}
-			sum += float64(c.N)
+			sum += float64(n)
 		}
 		rs = append(rs, ranked{&m.Rows[i], sum})
 	}
 	slices.SortFunc(rs, func(a, b ranked) int {
-		return cmp.Or(cmp.Compare(b.avg, a.avg), strings.Compare(a.row.Name, b.row.Name))
+		return cmp.Or(cmp.Compare(b.sum, a.sum), strings.Compare(a.row.Name, b.row.Name))
 	})
-	v := &toughView{OpusRank: 1 + slices.IndexFunc(rs, func(r ranked) bool { return r.row.ShipID == opusMagnaID })}
+	return rs
+}
+
+// opusRank is Opus Magna's place in rs, or 0.
+func opusRank(rs []ranked) int {
+	return 1 + slices.IndexFunc(rs, func(r ranked) bool { return r.row.ShipID == opusMagnaID })
+}
+
+func buildTough(m *Matrix, cols []Column) *toughView {
+	rs := rankHulls(m, cellNs)
+	v := &toughView{OpusRank: opusRank(rs)}
+	if alt := opusRank(rankHulls(m, func(r *Row) map[string]int {
+		if r.WithoutShock != nil {
+			return r.WithoutShock
+		}
+		return cellNs(r)
+	})); alt != v.OpusRank {
+		v.OpusRankWithout = alt
+	}
 	for _, r := range rs[:min(toughCount, len(rs))] {
 		row := nRow(r.row.Name, "", cellNs(r.row), cols)
 		if r.row.WithoutShock != nil {
@@ -393,7 +415,8 @@ func assumptions(r *combatsim.Rules) []string {
 		"Every ship flies its stock fit with an unskilled pilot, apart from the High-End ships.",
 		"Every pilot is from their ship's own empire and gets that empire's bonus" + bonusText(r) + ". The game ties the bonus to the pilot, so a ship flown by someone else will differ a little.",
 		"Ships start 6 steps apart and close one step a tick to point-blank. A gun fires once its target is within reach.",
-		"Every ship shoots at one target per tick and stays in fire stance.",
+		"Every ship shoots at one target per tick and stays in fire stance. The swarm shoots first each tick, so an even match leans its way.",
+		"A hit always does at least 1 damage. We have seen one logged hit that should have done nothing and did 1, so this is a guess.",
 		"Standard ammo, unlimited, with one idle tick to reload an empty magazine.",
 	}
 	if r.RegenQuietTicks > 0 {

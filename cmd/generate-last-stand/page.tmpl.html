@@ -136,7 +136,7 @@
             {{with .Shock}}<p class="text-muted mt-1">
                 ‡ Carries a module that damages every ship that hits it, which is brutal against a swarm of small
                 hulls. We only have the item description for that, with no battle log to check it against. If it did
-                nothing, the {{.Name}} would need {{.Without}} starters, not {{.With}}.
+                nothing, the {{.Name}} would need {{.Without}} starters, not {{.With}}{{if $.Tough.OpusRankWithout}}, and Opus Magna would rank #{{$.Tough.OpusRankWithout}}{{end}}.
             </p>{{end}}
         </div>
         {{end}}
@@ -159,7 +159,7 @@
                 The best of these needs {{.Best}} times the swarm of the stock ship. That undersells it: the number
                 of attackers grows with roughly the square root of how much punishment the ship can take.
             </p>{{end}}
-            <p class="ls-src">Pilot skills: Weapons 20 and Gunnery 5, plus Shields 20 and Armor 20 for the veteran. Tactics is not simulated.</p>
+            <p class="ls-src">Pilot skills: Weapons 20 and Gunnery 5, plus Shields 20 and Armor 20 for the veteran. Tactics is left at zero.</p>
         </div>
         {{end}}
 
@@ -221,8 +221,9 @@
                 </table>
             </div>
             {{if .BonusLost}}<p class="text-muted mt-1">
-                The empire damage bonus does nothing for {{.BonusLost}}: the game drops fractions, and a few percent
-                of a 10-damage laser is less than 1.
+                In the simulator the empire damage bonus does nothing for {{.BonusLost}}: the server docs say damage
+                drops fractions at each step, and a few percent of a 10-damage laser is less than 1. The few logged
+                shots that could confirm this mostly do, but not all.
             </p>{{end}}
             {{with .Spread}}<p class="text-muted mt-1">
                 The Opus Magna falls fastest to {{.Low}} (N={{.LowN}}) and holds out longest against {{.High}} (N={{.HighN}}).
@@ -278,7 +279,7 @@
         <div class="ls-section" id="ls-notes">
             <h3>Analysis notes</h3>
             <ul class="ls-list">
-                <li><strong>Why so few?</strong> A ship shoots at one target per tick, so a lone dreadnought kills at most one attacker per tick however many guns it has. Meanwhile every attacker alive keeps shooting. Doubling a ship's toughness therefore takes only about 1.4 times the swarm.</li>
+                <li><strong>Why so few?</strong> A ship shoots at one target per tick, so a lone dreadnought kills at most one attacker per tick however many guns it has. Meanwhile every attacker alive keeps shooting. Doubling a ship's toughness therefore usually takes only about 1.4 times the swarm. Ships that hit back at everyone (‡) are the exception.</li>
                 {{if .TwoOpusX}}<li><strong>Two dreadnoughts are not twice as hard.</strong> Two Opus Magnas need {{.TwoOpusX}} times the swarm of one.</li>{{end}}
                 <li><strong>Computer-controlled swarms do worse.</strong> In our arena test, 30 NPC Shards stayed three steps from the target, where about 3 shots in 10 hit, and lost. These numbers assume pilots who close in, where 9 in 10 hit.</li>
                 <li><strong>How N is found.</strong> Each number is the smallest swarm that won more than half of {{.Battles}} simulated battles.</li>
@@ -287,7 +288,7 @@
             <p class="text-muted ls-lede">
                 Ships and modules come from the game's own catalog. The combat rules come from patch notes, the server docs
                 and real battle logs: in seven battles fought under the current damage rules, the simulator was within 1 point
-                of the server on 96% of the 762 volleys it could check. The code is <code>pkg/combatsim</code> and
+                of the server on 96% of the 762 volleys it could check, and it reproduced all 1,704 hit chances it could check. The code is <code>pkg/combatsim</code> and
                 <code>cmd/generate-last-stand</code>; the steps to redo all this are in <code>docs/LAST_STAND_REFRESH.md</code>.
             </p>
         </div>
@@ -301,13 +302,15 @@
             </p>
 
             <h3>What changed in the game</h3>
-            <ul class="ls-list">{{range .Game}}<li>{{.Text}} <span class="ls-src">{{.Evidence}}</span></li>
-                {{end}}</ul>
-
-            {{if .Ours}}<h3>What we got wrong the first time</h3>
-            <p class="text-muted ls-lede">These were already true in {{.BaseDate}}. Our first simulator missed them, so part of the difference below is our correction and not a balance change.</p>
-            <ul class="ls-list">{{range .Ours}}<li>{{.Text}} <span class="ls-src">{{.Evidence}}</span></li>
+            {{range .Game}}{{if gt (len $.Changes.Game) 1}}<h4 class="mt-2">By {{.Date}}</h4>{{end}}
+            <ul class="ls-list">{{range .Lines}}<li>{{.Text}} <span class="ls-src">{{.Evidence}}</span></li>
                 {{end}}</ul>{{end}}
+
+            {{if .Ours}}<h3>What we got wrong</h3>
+            <p class="text-muted ls-lede">The game already worked this way when we published earlier numbers, and our simulator missed it. So part of the difference below is our correction and not a balance change.</p>
+            {{range .Ours}}<h4 class="mt-2">Fixed in {{.Date}}</h4>
+            <ul class="ls-list">{{range .Lines}}<li>{{.Text}} <span class="ls-src">{{.Evidence}}</span></li>
+                {{end}}</ul>{{end}}{{end}}
 
             {{if .Opus}}<h3>Opus Magna, step by step</h3>
             <div class="ls-table-wrap">
@@ -337,7 +340,7 @@
             <div class="ls-filters">
                 <div class="ls-field"><label for="c-search">Search</label><input type="text" id="c-search" placeholder="Ship name…"></div>
                 <div class="ls-field"><label for="c-show">Show</label>
-                    <select id="c-show"><option value="">All hulls</option><option value="up">Got tougher</option><option value="down">Got easier</option><option value="new">New hulls</option><option value="gone">No longer rated</option></select></div>
+                    <select id="c-show"><option value="">All hulls</option><option value="up">Got tougher</option><option value="down">Got easier</option><option value="new">New hulls</option><option value="unrated_then">Not rated then</option><option value="unrated_now">Not rated now</option><option value="gone">Removed hulls</option></select></div>
                 <div class="ls-field"{{if not .Picker}} style="display:none"{{end}}><label for="c-base">Compare with</label>
                     <select id="c-base">{{range .Picker}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
             </div>
@@ -638,6 +641,8 @@
                 cols.forEach(function (c) {
                     var td = el('td', 'ls-num');
                     if (h.state === 'new') { td.appendChild(el('span', 'ls-was', 'new → ')); td.appendChild(el('span', '', num(h.now[c.id]))); }
+                    else if (h.state === 'unrated_then') { td.appendChild(el('span', 'ls-was', 'n/a → ')); td.appendChild(el('span', '', num(h.now[c.id]))); }
+                    else if (h.state === 'unrated_now') { td.appendChild(el('span', '', num(h.was[c.id]))); td.appendChild(el('span', 'ls-was', ' → n/a')); }
                     else if (h.state === 'gone') { td.appendChild(el('span', '', num(h.was[c.id]))); td.appendChild(el('span', 'ls-was', ' → gone')); }
                     else {
                         var d = dir(h.was[c.id], h.now[c.id]);

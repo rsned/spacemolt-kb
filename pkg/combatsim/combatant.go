@@ -1,6 +1,7 @@
 package combatsim
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -45,6 +46,8 @@ type Combatant struct {
 	DamagePct          int // skills, capital gunnery and empire bonus, added together
 	CritPct            int
 	AccuracyPct        int
+	TrackingPct        int // cancels the hit penalty for being slower
+	TacticsPct         int // Tactics skill: accuracy, evasion and speed
 	DodgePct           int
 	SpeedLossPct       int // from EM disruption
 	ReflectPct         int
@@ -92,6 +95,10 @@ var ignoredCapabilities = map[string]bool{
 	"personnel_casualty_multiplier_pct": true, "remote_medical_treatment": true,
 	"scan_resistance": true, "ship_bay_capacity": true, "special_flag": true, "warp_disrupt": true,
 }
+
+// ErrStation means the hull fights by station rules, with station weapons the
+// ship catalog does not describe.
+var ErrStation = errors.New("a mobile station that fights by station rules, not ship rules")
 
 const capDamageResistance = "damage_resistance"
 
@@ -187,6 +194,7 @@ func (f *fitTotals) addModule(it *ItemDef) error {
 	c.MaxHull += f.pct(MechHullBonus, it.HullBonus)
 	c.Repair += f.pct(MechRepair, it.PassiveRepair)
 	c.AccuracyPct += f.pct(MechAccuracy, it.AccuracyBonus)
+	c.TrackingPct += f.pct(MechSpeedHit, it.TrackingBonus)
 	if it.DamageReduction > 0 {
 		f.flat = append(f.flat, it.DamageReduction)
 	}
@@ -198,6 +206,9 @@ func (f *fitTotals) addModule(it *ItemDef) error {
 	}
 	if it.JamStrength > 0 || it.WebifyStrength > 0 || it.SignatureBonus > 0 || it.TargetingReduction > 0 {
 		f.unmodelled["ewar"] = true
+	}
+	if it.DroneCapacity > 0 {
+		f.unmodelled["drones"] = true
 	}
 
 	var g *Gun
@@ -237,6 +248,9 @@ func BuildCombatant(fit *FitSpec, cat *Catalog, r *Rules) (*Combatant, error) {
 	hull, ok := cat.Ships[fit.Hull]
 	if !ok {
 		return nil, fmt.Errorf("unknown hull %q", fit.Hull)
+	}
+	if hull.MobileBase != nil && hull.MobileBase.CombatModel == "station" {
+		return nil, fmt.Errorf("hull %s: %w", hull.ID, ErrStation)
 	}
 	c := &Combatant{
 		ID: hull.ID, Name: fit.Name, Faction: hull.Faction,
@@ -293,6 +307,7 @@ func BuildCombatant(fit *FitSpec, cat *Catalog, r *Rules) (*Combatant, error) {
 	if r.CritCapPct > 0 {
 		c.CritPct = min(c.CritPct, r.CritCapPct)
 	}
+	c.TacticsPct = sk["tactics"]
 	c.ShieldSkillPct = sk["shields"]
 	c.MaxShield = c.MaxShield * (100 + sk["shields"] + empire.ShieldPct) / 100
 	c.Recharge = c.Recharge * (100 + sk["shields"]) / 100
@@ -312,6 +327,9 @@ func AuditEffects(cat *Catalog, r *Rules) error {
 			continue
 		}
 		c, err := StockCombatant(id, cat, r)
+		if errors.Is(err, ErrStation) {
+			continue
+		}
 		if err != nil {
 			return err
 		}

@@ -17,11 +17,28 @@ type ReplayReport struct {
 	ByMechanic map[string][2]int // mechanic -> {within 1, covered}
 	Excluded   map[string]int    // reason -> volleys
 	Misses     []string
+
+	// Checks are rules the damage comparison takes from the log instead of
+	// predicting, each compared on its own: rule -> {agree, checked}.
+	Checks map[string][2]int
 }
+
+// Rules checked apart from damage.
+const (
+	CheckHitChance = "hit chance"
+	CheckFlat      = "flat reduction stacking"
+	CheckTyped     = "typed resist stacking"
+	CheckDisrupt   = "EM damage penalty"
+	CheckRecharge  = "when shields recharge"
+)
+
+// CheckNames lists every separate check, so a report can name the ones its
+// logs never exercised.
+var CheckNames = []string{CheckHitChance, CheckFlat, CheckTyped, CheckDisrupt, CheckRecharge}
 
 // NewReplayReport returns an empty report.
 func NewReplayReport() *ReplayReport {
-	return &ReplayReport{ByMechanic: map[string][2]int{}, Excluded: map[string]int{}}
+	return &ReplayReport{ByMechanic: map[string][2]int{}, Excluded: map[string]int{}, Checks: map[string][2]int{}}
 }
 
 // Add folds o into p.
@@ -36,6 +53,9 @@ func (p *ReplayReport) Add(o *ReplayReport) {
 	}
 	for k, v := range o.Excluded {
 		p.Excluded[k] += v
+	}
+	for k, v := range o.Checks {
+		p.Checks[k] = [2]int{p.Checks[k][0] + v[0], p.Checks[k][1] + v[1]}
 	}
 	p.Misses = append(p.Misses, o.Misses...)
 }
@@ -59,6 +79,7 @@ type logSnapshot struct {
 	Hull      int         `json:"hull"`
 	MaxHull   int         `json:"max_hull"`
 	Shield    int         `json:"shield"`
+	MaxShield int         `json:"max_shield"`
 	Stance    string      `json:"stance"`
 	Modules   []logModule `json:"modules"`
 }
@@ -71,6 +92,7 @@ type logAttack struct {
 	AttackerID     string      `json:"attacker_id"`
 	TargetID       string      `json:"target_id"`
 	HitSuccess     bool        `json:"hit_success"`
+	Distance       int         `json:"zone_distance"`
 	DamageType     string      `json:"damage_type"`
 	RawDamage      int         `json:"raw_damage"`
 	LandedDamage   int         `json:"landed_damage"`
@@ -92,6 +114,10 @@ type logWeapon struct {
 	AmmoUsed   string `json:"ammo_used"`
 	Damage     int    `json:"damage"`
 	HitSuccess bool   `json:"hit_success"`
+
+	HitChance       float64 `json:"hit_chance"`
+	BaseDamage      int     `json:"base_damage"`
+	AfterDisruption *int    `json:"after_disruption"`
 }
 
 func readLog(path string) ([]logEntry, error) {
@@ -133,6 +159,10 @@ type replayer struct {
 	cat   *Catalog
 	items map[string]*ItemDef
 	rep   *ReplayReport
+
+	status  map[string]*shipStatus
+	aims    map[string][]aim // shots by each player at NPCs
+	aimedAt map[string][]aim // shots by NPCs at each player
 }
 
 // ReplayLog predicts the shield and hull damage of every logged volley from
@@ -143,7 +173,8 @@ func ReplayLog(path string, cat *Catalog, r *Rules) (*ReplayReport, error) {
 	if err != nil {
 		return nil, err
 	}
-	rp := &replayer{r: r, cat: cat, items: byName(cat), rep: NewReplayReport()}
+	rp := &replayer{r: r, cat: cat, items: byName(cat), rep: NewReplayReport(),
+		status: map[string]*shipStatus{}, aims: map[string][]aim{}, aimedAt: map[string][]aim{}}
 	fits := map[string]*Combatant{}
 	for _, e := range entries {
 		state := map[string]*logSnapshot{}
@@ -154,6 +185,7 @@ func ReplayLog(path string, cat *Catalog, r *Rules) (*ReplayReport, error) {
 				fits[s.PlayerID] = rp.fitted(s)
 			}
 		}
+		rp.checkRules(&e, state, fits)
 		for i := range e.Attacks {
 			if i > 0 {
 				rp.reflection(&e.Attacks[i-1], &e.Attacks[i], state, fits)
@@ -161,6 +193,7 @@ func ReplayLog(path string, cat *Catalog, r *Rules) (*ReplayReport, error) {
 			rp.attack(e.Tick, &e.Attacks[i], state, fits)
 		}
 	}
+	rp.checkHitChances()
 	return rp.rep, nil
 }
 

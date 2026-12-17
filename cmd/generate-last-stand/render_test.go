@@ -26,7 +26,7 @@ func testPage(t *testing.T) (string, []*Run, map[string]*combatsim.Rules) {
 		}
 	}
 	var err error
-	if cur.Matrix, cur.Unrated, err = BuildMatrix(cat, r, append(starterColumnIDs(), opusMagnaID, "counterexample", fresh), quick); err != nil {
+	if cur.Matrix, cur.Unrated, err = BuildMatrix(cat, r, append(starterColumnIDs(), opusMagnaID, "counterexample", "hegemon", "civitas", fresh), quick); err != nil {
 		t.Fatal(err)
 	}
 	if cur.HighEnd, err = highEndResults(cat, r, testData+"/fits", quick); err != nil {
@@ -72,7 +72,7 @@ func TestRenderPage(t *testing.T) {
 		}
 		now, _ := runs[1].Matrix.cell(opusMagnaID, "shard")
 		steps := html[changes:]
-		for _, want := range []string{"September 2026, as published", `<td class="ls-num">32</td>`, fmt.Sprintf(`<td class="ls-num">%d</td>`, now), `"state":"new"`, `"state":"gone"`} {
+		for _, want := range []string{"September 2026, as published", `<td class="ls-num">32</td>`, fmt.Sprintf(`<td class="ls-num">%d</td>`, now), `"state":"new"`, `"state":"gone"`, `"state":"unrated_then"`} {
 			if !strings.Contains(steps, want) {
 				t.Errorf("comparison lacks %q", want)
 			}
@@ -96,6 +96,12 @@ func TestRenderPage(t *testing.T) {
 		}
 		if strings.Contains(alone, `id="ls-changes"`) || strings.Contains(alone, `href="#ls-changes"`) {
 			t.Error("comparison shown with nothing to compare")
+		}
+	})
+
+	t.Run("stations are not rated", func(t *testing.T) {
+		if !strings.Contains(html, "Civitas (a mobile station") {
+			t.Error("Civitas is not listed as unrated with its reason")
 		}
 	})
 
@@ -128,7 +134,7 @@ func TestToughestMarksUntestedRule(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := buildTough(&m, m.Columns)
-	if v.Rows[0].Name != "Hegemon" || v.Rows[0].Note != "‡" || v.Shock == nil || v.Shock.Name != "Hegemon" || v.OpusRank != 2 {
+	if v.Rows[0].Name != "Hegemon" || v.Rows[0].Note != "‡" || v.Shock == nil || v.Shock.Name != "Hegemon" || v.OpusRank != 2 || v.OpusRankWithout != 1 {
 		t.Fatalf("got %+v", v)
 	}
 	if a, b := m.row("hegemon").WithoutShock["prospect"], m.row("hegemon").Cells["prospect"].N; a == 0 || a >= b {

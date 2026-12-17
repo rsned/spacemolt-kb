@@ -5,6 +5,10 @@ const (
 	StateBoth = "both"
 	StateNew  = "new"  // only in the current run
 	StateGone = "gone" // only in the earlier run
+
+	// The hull existed in both, but one run could not rate it.
+	StateUnratedThen = "unrated_then"
+	StateUnratedNow  = "unrated_now"
 )
 
 // HullChange compares one hull across two runs.
@@ -28,6 +32,8 @@ func CompareRuns(base, cur *Run) []HullChange {
 		c.Now = cellNs(r)
 		if was := base.Matrix.row(r.ShipID); was != nil {
 			c.State, c.Was, c.Steps = StateBoth, cellNs(was), steps[r.ShipID]
+		} else if _, ok := base.Unrated[r.ShipID]; ok {
+			c.State = StateUnratedThen
 		}
 		out = append(out, c)
 	}
@@ -35,6 +41,9 @@ func CompareRuns(base, cur *Run) []HullChange {
 		r := &base.Matrix.Rows[i]
 		if cur.Matrix.row(r.ShipID) == nil {
 			c := change(r, StateGone)
+			if _, ok := cur.Unrated[r.ShipID]; ok {
+				c.State = StateUnratedNow
+			}
 			c.Was = cellNs(r)
 			out = append(out, c)
 		}

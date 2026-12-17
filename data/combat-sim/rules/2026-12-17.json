@@ -101,10 +101,11 @@
     "speed_hit": {
       "on": true,
       "status": "measured",
-      "source": "battles 4af13bdd, 4748f672: exact logged hit chances"
+      "source": "five arena battles: all 1,704 logged hit chances match exactly"
     }
   },
   "not_modelled": {
+    "drones": "drones launched from drone bays",
     "splash": "splash damage to nearby ships",
     "lifesteal": "lifesteal",
     "disable": "EMP weapons that shut a ship down completely",
@@ -134,8 +135,8 @@
     },
     {
       "text": "Flat and adaptive damage reduction no longer add up. Only the strongest module counts.",
-      "source": "v0.677.2",
-      "status": "documented"
+      "source": "v0.677.2, battle 9d805a6b",
+      "status": "measured"
     },
     {
       "text": "Pilots get empire bonuses: Crimson +8% damage, Voidborn +12% shield, Solarian +3% to both.",
@@ -195,7 +196,7 @@
       "status": "measured"
     },
     {
-      "text": "Speed changes hit chance: 6 points for each point of speed difference, up to 30. The September simulator ignored speed.",
+      "text": "Speed changes hit chance: 6 points for each point of speed difference, up to 30. Tracking computers cancel the penalty for being slower. The September simulator ignored speed.",
       "source": "battles 4af13bdd, 4748f672",
       "status": "measured"
     },

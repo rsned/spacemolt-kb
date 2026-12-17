@@ -16,20 +16,28 @@ const (
 	maxHitChance = 0.95
 )
 
+// maxTacticsEvasion caps the evasion that the Tactics skill gives.
+const maxTacticsEvasion = 25
+
 // HitChance is the chance that one gun lands at the given distance. Every
-// modifier adds points; none multiply.
+// modifier adds points; none multiply. Tracking computers only cancel the
+// penalty for shooting at something faster.
 func (r *Rules) HitChance(att *Combatant, g *Gun, def *Combatant, dist int) float64 {
 	attSpeed, defSpeed := att.effectiveSpeed(), def.effectiveSpeed()
-	pct := float64(att.AccuracyPct-def.DodgePct) - float64(g.TrackingPenaltyPct)*defSpeed
+	pct := float64(att.AccuracyPct+att.TacticsPct-def.DodgePct-min(def.TacticsPct, maxTacticsEvasion)) - float64(g.TrackingPenaltyPct)*defSpeed
 	if r.On(MechSpeedHit) {
-		pct += max(-r.SpeedHitCapPct, min(r.SpeedHitCapPct, r.SpeedHitPctPerPoint*(attSpeed-defSpeed)))
+		speed := max(-r.SpeedHitCapPct, min(r.SpeedHitCapPct, r.SpeedHitPctPerPoint*(attSpeed-defSpeed)))
+		if speed < 0 {
+			speed = min(speed+float64(att.TrackingPct), 0)
+		}
+		pct += speed
 	}
 	return max(minHitChance, min(maxHitChance, hitChanceAt(dist, &r.Calibration)+pct/100))
 }
 
-// effectiveSpeed is speed after EM disruption.
+// effectiveSpeed is speed after the Tactics skill and EM disruption.
 func (c *Combatant) effectiveSpeed() float64 {
-	return float64(c.Speed) * float64(100-c.SpeedLossPct) / 100
+	return float64(c.Speed) * float64(100+c.TacticsPct) / 100 * float64(100-c.SpeedLossPct) / 100
 }
 
 // Backlash is what def sends back at an attacker whose volley connected:

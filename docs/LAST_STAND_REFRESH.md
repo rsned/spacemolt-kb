@@ -90,22 +90,35 @@ Then edit the copy:
   empty. The page prints these separately, so readers can tell our mistakes
   from the game's changes.
 
-Leave the old rules file alone.
+**If you corrected a mistake of ours, make the same correction in every older
+rules file it was already true for.** The page measures "our corrections" by
+rerunning the older rules, so a fix made only in the new file is blamed on the
+game. This is safe: saved runs never change, only the in-between step does. Leave
+the older files alone for anything the *game* changed.
 
 ### 5. Check the rules against real battles
 
 Get logs of battles fought **after** the last combat change, then:
 
 ```bash
-go run ./cmd/last-stand-refresh check-logs data/battles/arena/*.raw.json
+go run ./cmd/last-stand-refresh check-logs data/battles/arena/ID1.raw.json data/battles/arena/ID2.raw.json
 ```
+
+Name only logs from after the last combat change; a `*` would include old ones.
 
 It replays every volley, predicts the damage, and compares that with what the
 server recorded. **At least 95% of volleys must be within 1 point.** If not,
 the command fails: do not publish. The misses it prints usually show a pattern
-(one damage type, one module) that points at the wrong rule. "By mechanic"
-shows which rules the logs tested at all; a rule no log covers is `documented`,
-not `measured`.
+(one damage type, one module) that points at the wrong rule.
+
+The damage comparison takes the hits and the resist percentages from the log, so
+the report also checks hit chance, resist stacking, the EM penalty and shield
+recharge on their own. Those must reach 95% too. Hit chances are exact in the
+logs, so anything under 100% there is worth a look. The player's Tactics and
+accuracy skills are not logged and are worked out from the shots.
+
+The report names what these logs did not test, and what it can never test. Mark
+those rules `documented`, not `measured`.
 
 Judge the whole set, not one log: a small log can dip below 95% by itself.
 
@@ -160,12 +173,13 @@ Open `kb/did_you_know/last_stand.html` and look at:
 - **Biggest movers.** Explain each one from the "step by step" breakdown (click
   a ship in the last table). A jump nobody can explain is a bug until proven
   otherwise.
-- **New ∞ entries.** A hit always does at least 1 damage, so ∞ should only
+- **New ∞ entries.** The simulator gives every hit at least 1 damage (inferred from
+  one logged hit), so ∞ should only
   happen to hulls that repair faster than any swarm can hurt them.
 - **Analysis notes.** Most numbers in the text are computed, but a few
   sentences are written by hand in `cmd/generate-last-stand/page.tmpl.html`:
-  the 1.4 times figure, the NPC swarm note, and the 96% match rate with its battle
-  and volley counts (from step 5). Also check
+  the 1.4 times figure, the NPC swarm note, and the 96% match rate with its battle,
+  volley and hit-chance counts (from step 5). Also check
   the High-End fit notes in `opus.go`.
 - The assumptions box, in light and dark, on a wide and a narrow window.
 
@@ -186,8 +200,9 @@ and names it. Choose one:
 
 1. **It does not affect a battle** (cargo, mining, scanning): add it to the
    ignored list in `pkg/combatsim/combatant.go`.
-2. **It does, but it is rare or too complex:** add it to `not_modelled` in the
-   rules file with a short description. Ships that use it get a † on the page.
+2. **It does, but it is rare or too complex:** add the effect name and a short key
+   to `unmodelledEffects` in `pkg/combatsim/combatant.go`, then describe that key
+   under `not_modelled` in **every** rules file. Ships that use it get a † on the page.
 3. **It matters:** model it.
    - Add a name to the mechanics list in `pkg/combatsim/rules.go`, and an entry
      to `mechanics` in **every** rules file. Use `"on": false` in files from
@@ -213,8 +228,9 @@ them. `TestEnergyWallFitsAreLegal` checks slots, CPU and power.
   whether the 15 damage comes back once per volley or once per gun, and whether the
   EM half-damage rule and the 20% damage penalty apply. Then set `shock` to
   `measured` in the rules file and the marks go away.
-- Pilot skill is zero except on the High-End ships, and Tactics is not
-  simulated at all.
+- Pilot skill is zero except on the High-End ships. `tactics` works in a fit file,
+  but no published fit uses it.
+- Mobile stations are not rated, and drones are not simulated.
 - Nobody brakes, evades or flees, and everybody closes to point-blank.
 - Computer-controlled swarms hold at distance 3 and do much worse.
 - Caps on weapon skill and crit exist in the game, but their values are unknown.

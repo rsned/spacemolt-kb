@@ -12,6 +12,12 @@ import (
 
 type changeLine struct{ Text, Evidence string }
 
+// changeGroup is the changes one run brought.
+type changeGroup struct {
+	Date  string
+	Lines []changeLine
+}
+
 type thenNow struct{ Name, Was, Now string }
 
 type runOption struct{ ID, Name string }
@@ -20,7 +26,7 @@ type runOption struct{ ID, Name string }
 type changesView struct {
 	BaseDate, BaseVersion, CurDate string
 	Summary                        string
-	Game, Ours                     []changeLine
+	Game, Ours                     []changeGroup
 	Opus                           []tableRow
 	Special                        []thenNow
 	MoverMin                       int
@@ -61,8 +67,12 @@ func buildChanges(runs []*Run, rules map[string]*combatsim.Rules, cols []Column)
 	}
 	for _, run := range runs[1:] {
 		if r := rules[run.RulesID]; r != nil {
-			v.Game = append(v.Game, changeLines(r.Changes)...)
-			v.Ours = append(v.Ours, changeLines(r.Corrections)...)
+			if len(r.Changes) > 0 {
+				v.Game = append(v.Game, changeGroup{monthOf(run.ID), changeLines(r.Changes)})
+			}
+			if len(r.Corrections) > 0 {
+				v.Ours = append(v.Ours, changeGroup{monthOf(run.ID), changeLines(r.Corrections)})
+			}
 		}
 	}
 	hulls := CompareRuns(base, cur)
@@ -142,13 +152,17 @@ func trend(h HullChange) float64 {
 }
 
 func summarize(hulls []HullChange) string {
-	var up, down, same, added, gone int
+	var up, down, same, added, gone, unratedThen, unratedNow int
 	for _, h := range hulls {
 		switch h.State {
 		case StateNew:
 			added++
 		case StateGone:
 			gone++
+		case StateUnratedThen:
+			unratedThen++
+		case StateUnratedNow:
+			unratedNow++
 		default:
 			switch t := trend(h); {
 			case h.Was == nil || h.Now == nil || t == 0:
@@ -162,10 +176,16 @@ func summarize(hulls []HullChange) string {
 	}
 	s := fmt.Sprintf("Of %d hulls rated both times, %d now take a bigger swarm, %d a smaller one, and %d the same.", up+down+same, up, down, same)
 	if added > 0 {
-		s += fmt.Sprintf(" %d are newly rated.", added)
+		s += fmt.Sprintf(" %d are new to the game.", added)
+	}
+	if unratedThen > 0 {
+		s += fmt.Sprintf(" %d existed before but could not be rated then.", unratedThen)
+	}
+	if unratedNow > 0 {
+		s += fmt.Sprintf(" %d can no longer be rated.", unratedNow)
 	}
 	if gone > 0 {
-		s += fmt.Sprintf(" %d are no longer in the game or cannot be rated.", gone)
+		s += fmt.Sprintf(" %d are no longer in the game.", gone)
 	}
 	return s
 }

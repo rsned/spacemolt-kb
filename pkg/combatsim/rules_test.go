@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -64,12 +65,16 @@ func TestLoadRules(t *testing.T) {
 	if len(dec.Changes) == 0 || len(dec.Corrections) == 0 {
 		t.Error("December rules must list changes and corrections")
 	}
+	files, err := filepath.Glob(filepath.Join(testDataDir, "rules", "*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	latest, err := LatestRules(filepath.Join(testDataDir, "rules"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if latest.ID != "2026-12-17" {
-		t.Errorf("LatestRules = %s, want 2026-12-17", latest.ID)
+	if want := strings.TrimSuffix(filepath.Base(slices.Max(files)), ".json"); latest.ID != want {
+		t.Errorf("LatestRules = %s, want %s", latest.ID, want)
 	}
 }
 

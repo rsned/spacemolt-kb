@@ -122,4 +122,13 @@ func TestCheckLogs(t *testing.T) {
 	if err := checkLogs(r, cat, logs, 0); err == nil {
 		t.Error("out-of-date rules passed")
 	}
+
+	r, err = combatsim.LoadRules(testData + "/rules/2026-12-17.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.FlatStacking = combatsim.StackSum
+	if err := checkLogs(r, cat, logs, 0); err == nil || !strings.Contains(err.Error(), combatsim.CheckFlat) {
+		t.Errorf("wrong stacking rule gave %v", err)
+	}
 }
