@@ -17,6 +17,22 @@ type ShipDef struct {
 	BaseShieldRecharge int      `json:"base_shield_recharge"`
 	BaseArmor          int      `json:"base_armor"`
 	DefaultModules     []string `json:"default_modules"`
+
+	Faction              string       `json:"faction"`
+	BaseSpeed            int          `json:"base_speed"`
+	CPUCapacity          int          `json:"cpu_capacity"`
+	PowerCapacity        int          `json:"power_capacity"`
+	WeaponSlots          int          `json:"weapon_slots"`
+	DefenseSlots         int          `json:"defense_slots"`
+	UtilitySlots         int          `json:"utility_slots"`
+	InherentCapabilities []Capability `json:"inherent_capabilities"`
+}
+
+// Capability is one built-in hull trait.
+type Capability struct {
+	Type  string  `json:"type"`
+	Value float64 `json:"value"`
+	Flag  string  `json:"flag"`
 }
 
 type ItemDef struct {
@@ -34,6 +50,23 @@ type ItemDef struct {
 	DamageReduction     int            `json:"damage_reduction"`
 	ShieldRechargeBonus int            `json:"shield_recharge_bonus"`
 	RequiredSkills      map[string]int `json:"required_skills"`
+
+	Special            string         `json:"special"` // comma-separated effect tokens, e.g. "shield_bypass_60"
+	HullBonus          int            `json:"hull_bonus"`
+	HullPenalty        int            `json:"hull_penalty"`
+	PassiveRepair      int            `json:"passive_repair"`
+	ReactiveResistance int            `json:"reactive_resistance"`
+	ResistanceBonus    map[string]int `json:"resistance_bonus"`
+	AccuracyBonus      int            `json:"accuracy_bonus"`
+	SpeedBonus         int            `json:"speed_bonus"`
+	SpeedPenalty       int            `json:"speed_penalty"`
+	RoundsPerShot      int            `json:"rounds_per_shot"`
+	CPUUsage           int            `json:"cpu_usage"`
+	PowerUsage         int            `json:"power_usage"`
+	JamStrength        float64        `json:"jam_strength"`
+	WebifyStrength     float64        `json:"webify_strength"`
+	SignatureBonus     float64        `json:"signature_bonus"`
+	TargetingReduction float64        `json:"targeting_reduction"`
 }
 
 type Catalog struct {
