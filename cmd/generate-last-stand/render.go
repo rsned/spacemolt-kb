@@ -92,6 +92,76 @@ func buildOpus(m *Matrix, cols []Column) *opusView {
 	return v
 }
 
+// toughView lists the hulls that need the biggest swarms.
+type toughView struct {
+	Rows     []tableRow // Note is "‡" for hulls resting on the untested rule
+	OpusRank int        // 0 = not rated
+	Shock    *shockNote
+}
+
+// shockNote says what the toughest retaliating hull would need if its
+// retaliation did nothing.
+type shockNote struct {
+	Name, With, Without string
+}
+
+const toughCount = 5
+
+func buildTough(m *Matrix, cols []Column) *toughView {
+	type ranked struct {
+		row *Row
+		avg float64
+	}
+	var rs []ranked
+	for i := range m.Rows {
+		sum := 0.0
+		for _, c := range m.Rows[i].Cells {
+			if c.N == 0 {
+				sum = math.Inf(1)
+				break
+			}
+			sum += float64(c.N)
+		}
+		rs = append(rs, ranked{&m.Rows[i], sum})
+	}
+	slices.SortFunc(rs, func(a, b ranked) int {
+		return cmp.Or(cmp.Compare(b.avg, a.avg), strings.Compare(a.row.Name, b.row.Name))
+	})
+	v := &toughView{OpusRank: 1 + slices.IndexFunc(rs, func(r ranked) bool { return r.row.ShipID == opusMagnaID })}
+	for _, r := range rs[:min(toughCount, len(rs))] {
+		row := nRow(r.row.Name, "", cellNs(r.row), cols)
+		if r.row.WithoutShock != nil {
+			row.Note = "‡"
+			if v.Shock == nil {
+				v.Shock = &shockNote{r.row.Name, nRange(cellNs(r.row)), nRange(r.row.WithoutShock)}
+			}
+		}
+		v.Rows = append(v.Rows, row)
+	}
+	return v
+}
+
+// nRange shows the smallest and largest crossover, e.g. "27 to 39".
+func nRange(ns map[string]int) string {
+	lo, hi := math.MaxInt, 0
+	for _, n := range ns {
+		if n == 0 {
+			n = math.MaxInt
+		}
+		lo, hi = min(lo, n), max(hi, n)
+	}
+	text := func(n int) string {
+		if n == math.MaxInt {
+			return "∞"
+		}
+		return strconv.Itoa(n)
+	}
+	if lo == hi {
+		return text(lo)
+	}
+	return text(lo) + " to " + text(hi)
+}
+
 // spreadView names the swarms an Opus Magna falls to fastest and slowest.
 type spreadView struct {
 	Low, High   string
@@ -296,7 +366,7 @@ func buildDamageTypes(r *combatsim.Rules) []damageCard {
 		}
 		var parts []string
 		if dt.DamageMult != 1 {
-			parts = append(parts, fmt.Sprintf("Deals %s its listed damage.", percent(dt.DamageMult)))
+			parts = append(parts, fmt.Sprintf("Deals %s of its listed damage.", percent(dt.DamageMult)))
 		}
 		if dt.ShieldEff == 0 {
 			parts = append(parts, "Skips shields.")
@@ -358,7 +428,7 @@ type unratedHull struct{ Name, Why string }
 func buildUnrated(run *Run) []unratedHull {
 	var out []unratedHull
 	for _, id := range slices.Sorted(maps.Keys(run.Unrated)) {
-		out = append(out, unratedHull{hullTitle(id), run.Unrated[id]})
+		out = append(out, unratedHull{hullTitle(id), strings.TrimPrefix(run.Unrated[id], "hull "+id+": ")})
 	}
 	return out
 }
@@ -382,6 +452,7 @@ type pageData struct {
 	SiteHeader              template.HTML
 	Columns                 []Column
 	Opus                    *opusView
+	Tough                   *toughView
 	Spread                  *spreadView
 	HighEnd                 *highEndView
 	MultiOpus               *multiView
@@ -430,7 +501,7 @@ func RenderPage(runs []*Run, rules map[string]*combatsim.Rules) (string, error) 
 		Title: "Last Stand: Swarm vs Dreadnought", Version: cur.GameVersion, RunDate: monthOf(cur.ID),
 		RowCount: len(m.Rows), Battles: cur.Battles, NMax: thousands(cur.NMax),
 		SiteHeader: template.HTML(kbnav.Header("../")), //nolint:gosec // our own markup
-		Columns:    cols, Opus: buildOpus(m, cols), Spread: buildSpread(m, cols),
+		Columns:    cols, Opus: buildOpus(m, cols), Tough: buildTough(m, cols), Spread: buildSpread(m, cols),
 		HighEnd: buildHighEnd(cur, cols), MultiOpus: buildMulti(cur.MultiOpus), TwoOpusX: twoOpus(cur.MultiOpus),
 		LowEnd: buildLowEnd(m, cols), BonusLost: joinNames(lost), DamageTypes: buildDamageTypes(r),
 		Assumptions: assumptions(r), NotModelledBy: r.NotModelled, Unrated: buildUnrated(cur), Matrix: m,

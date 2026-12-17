@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} - Did You Know? - Spacemolt KB</title>
+    <link rel="stylesheet" href="../smui.css">
+    <style>
+        .ls-lede { max-width: 72ch; }
+        .ls-callout {
+            background: hsl(var(--card)); color: hsl(var(--card-foreground));
+            border: 1px solid hsl(var(--border)); border-left: 4px solid #6c5ce7;
+            border-radius: 8px; padding: 20px; margin: 20px 0;
+        }
+        .ls-callout h3 { margin: 0 0 4px 0; }
+        .ls-callout .ls-sub { color: hsl(var(--muted-foreground)); font-size: 0.9em; margin-bottom: 14px; }
+        .ls-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;
+        }
+        .ls-stat {
+            background: hsl(var(--accent)); border: 1px solid hsl(var(--border)); border-radius: 6px;
+            padding: 10px 12px;
+        }
+        .ls-stat .label { display: block; }
+        .ls-stat .n { font-size: var(--text-stat); font-weight: 500; display: block; margin: 2px 0; }
+        .ls-stat .kills { color: hsl(var(--muted-foreground)); font-size: 0.85em; }
+        .ls-section { margin: 28px 0; }
+        .ls-filters {
+            display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+            background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 8px;
+            padding: 14px; margin: 16px 0;
+        }
+        .ls-field { display: flex; flex-direction: column; gap: 4px; }
+        .ls-field label { font-size: 0.75em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+        .ls-field input, .ls-field select {
+            background: hsl(var(--secondary)); color: hsl(var(--foreground));
+            border: 1px solid hsl(var(--border)); border-radius: 6px; padding: 6px 8px; font-size: 0.9em;
+        }
+        .ls-field input[type="number"] { width: 7em; }
+        #f-search { min-width: 200px; }
+        .ls-table-wrap { overflow-x: auto; border: 1px solid hsl(var(--border)); border-radius: 8px; }
+        #matrix { min-width: 720px; }
+        #matrix th[data-key] { cursor: pointer; user-select: none; white-space: nowrap; }
+        #matrix th[data-key]:hover { color: hsl(var(--foreground)); }
+        #matrix td.ls-cell { cursor: pointer; text-align: right; font-variant-numeric: tabular-nums; }
+        #matrix td.ls-cell:hover { text-decoration: underline; }
+        #matrix td.ls-inf { color: hsl(var(--muted-foreground)); }
+        #matrix-empty { padding: 16px; color: hsl(var(--muted-foreground)); }
+        .ls-drawer {
+            position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 100%);
+            background: hsl(var(--card)); color: hsl(var(--card-foreground));
+            border-left: 1px solid hsl(var(--border)); box-shadow: -8px 0 24px rgba(0,0,0,0.25);
+            padding: 18px; overflow-y: auto; transform: translateX(100%);
+            transition: transform 0.2s ease; z-index: 50;
+        }
+        .ls-drawer.open { transform: translateX(0); }
+        .ls-drawer h4 { margin: 0 0 4px 0; padding-right: 24px; }
+        .ls-drawer .ls-drawer-sub { color: hsl(var(--muted-foreground)); font-size: 0.85em; margin-bottom: 12px; }
+        .ls-drawer-close {
+            position: absolute; top: 14px; right: 14px; background: none; border: 0;
+            color: hsl(var(--muted-foreground)); font-size: 1.2em; cursor: pointer; line-height: 1;
+        }
+        .ls-drawer-close:hover { color: hsl(var(--foreground)); }
+        .ls-drawer canvas { width: 100%; height: 220px; background: hsl(var(--secondary)); border-radius: 6px; }
+        .ls-drawer .ls-drawer-note { font-size: 0.85em; color: hsl(var(--muted-foreground)); margin-top: 10px; }
+        .ls-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 40;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+        }
+        .ls-backdrop.open { opacity: 1; pointer-events: auto; }
+        .ls-dmg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+        .ls-dmg-card { border: 1px solid hsl(var(--border)); border-radius: 6px; padding: 10px 12px; }
+        .ls-dmg-card h4 { margin: 0 0 6px 0; font-size: 1em; }
+        .ls-dmg-card p { margin: 0; font-size: 0.88em; color: hsl(var(--muted-foreground)); }
+        .ls-assumptions ul { margin: 8px 0 0 1.2em; padding: 0; }
+        .ls-assumptions li { margin: 4px 0; font-size: 0.92em; }
+        .ls-mark { color: hsl(var(--muted-foreground)); cursor: help; }
+        .ls-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ls-src { color: hsl(var(--muted-foreground)); font-size: 0.85em; }
+        .ls-was { color: hsl(var(--muted-foreground)); }
+        .ls-up { color: hsl(var(--smui-green)); }
+        .ls-down { color: hsl(var(--smui-red)); }
+        .ls-list li { margin: 6px 0; max-width: 80ch; }
+        .ls-movers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; margin: 12px 0; }
+        #changes { min-width: 720px; }
+        #changes tbody tr.ls-row { cursor: pointer; }
+        #changes tbody tr.ls-row:hover { background: hsl(var(--accent)); }
+        #changes tr.ls-detail td { background: hsl(var(--secondary)); }
+        .ls-detail table { margin: 4px 0; }
+        .ls-rowbtn { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+    </style>
+</head>
+<body>
+    {{.SiteHeader}}
+    <main class="container page-content">
+        <div class="breadcrumb"><a href="./">Did You Know?</a> / Last Stand: Swarm vs Dreadnought</div>
+        <h2>{{.Title}}</h2>
+        <p class="text-muted mt-1 ls-lede">
+            Picture facing a swarm of 1,000 fifth-graders. One of them can't lay a glove on you, but pile on
+            enough and even the toughest opponent goes down. This page runs that experiment for every hull in
+            the catalog: how many identical starter ships does it take to beat it more often than not? That
+            number is the <strong>crossover N</strong>, found by simulating {{.RowCount}} defenders against
+            swarms of all five empire starters under <a href="#ls-assumptions">the assumptions below</a>.
+        </p>
+        <p class="text-muted ls-lede">
+            Ships and combat rules are from game version <strong>{{.Version}}</strong> ({{.RunDate}}).
+            {{if .Changes}}The {{.Changes.BaseDate}} numbers are still here, in <a href="#ls-changes">How things have changed</a>.{{end}}
+        </p>
+
+        {{with .Opus}}
+        <div class="ls-callout">
+            <h3>Featured: {{.Name}}</h3>
+            <div class="ls-sub">Tier {{.Tier}} {{.Class}}. How big a swarm does it take?</div>
+            <div class="ls-grid">
+                {{range .Cells}}
+                <div class="ls-stat">
+                    <span class="label">{{.Ship}} ({{.Empire}})</span>
+                    <span class="n">{{.N}}</span>
+                    <span class="kills">{{if .Kills}}it kills {{.Kills}} of you first{{else}}no swarm we tried wins{{end}}</span>
+                </div>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        {{with .Tough}}
+        <div class="ls-callout" id="ls-toughest">
+            <h3>The toughest hulls</h3>
+            <div class="ls-sub">Stock ships that need the biggest swarms, by the average of the five.{{if .OpusRank}} Opus Magna ranks #{{.OpusRank}} of {{$.RowCount}}.{{end}}</div>
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Ship</th>{{range $.Columns}}<th class="ls-num">{{.Name}}</th>{{end}}</tr></thead>
+                    <tbody>{{range .Rows}}<tr><td>{{.Name}}{{if .Note}} {{.Note}}{{end}}</td>{{range .N}}<td class="ls-num">{{.}}</td>{{end}}</tr>{{end}}</tbody>
+                </table>
+            </div>
+            {{with .Shock}}<p class="text-muted mt-1">
+                ‡ Carries a module that damages every ship that hits it, which is brutal against a swarm of small
+                hulls. We only have the item description for that, with no battle log to check it against. If it did
+                nothing, the {{.Name}} would need {{.Without}} starters, not {{.With}}.
+            </p>{{end}}
+        </div>
+        {{end}}
+
+        {{with .HighEnd}}
+        <div class="ls-callout" id="ls-high-end">
+            <h3>High-End Setup: same hull, tricked out</h3>
+            <div class="ls-sub">Swarm needed against an Opus Magna with better modules and a skilled pilot.</div>
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Fit</th>{{range $.Columns}}<th class="ls-num">{{.Name}}</th>{{end}}</tr></thead>
+                    <tbody>
+                        {{range .Rows}}
+                        <tr><td><strong>{{.Name}}</strong><br><span class="ls-src">{{.Note}}</span></td>{{range .N}}<td class="ls-num">{{.}}</td>{{end}}</tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            {{if .Best}}<p class="text-muted mt-1">
+                The best of these needs {{.Best}} times the swarm of the stock ship. That undersells it: the number
+                of attackers grows with roughly the square root of how much punishment the ship can take.
+            </p>{{end}}
+            <p class="ls-src">Pilot skills: Weapons 20 and Gunnery 5, plus Shields 20 and Armor 20 for the veteran. Tactics is not simulated.</p>
+        </div>
+        {{end}}
+
+        {{with .MultiOpus}}
+        <div class="ls-callout" id="ls-multi-opus">
+            <h3>Multi-Opus Effect: facing more than one dreadnought</h3>
+            <div class="ls-sub">
+                Add more dreadnoughts and the answer depends on how they pick targets: all on one ship (dogpile),
+                or each on its own (spread). Prospect swarms, stock Opus Magnas.
+            </div>
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Dreadnoughts</th><th class="ls-num">Dogpile N</th><th class="ls-num">vs one</th><th class="ls-num">Spread N</th><th class="ls-num">vs one</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td class="ls-num">{{.N1}}</td><td class="ls-num">1.00×</td><td class="ls-num">{{.N1}}</td><td class="ls-num">1.00×</td></tr>
+                        {{range .Rows}}
+                        <tr><td>{{.D}}</td><td class="ls-num">{{.Dogpile}}</td><td class="ls-num">{{.DogpileX}}</td><td class="ls-num">{{.Spread}}</td><td class="ls-num">{{.SpreadX}}</td></tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mt-1">
+                A dreadnought has far more firepower than one starter can absorb. Dogpiling wastes most of it on a
+                ship that is already dying; spreading out kills several ships a tick.
+            </p>
+        </div>
+        {{end}}
+
+        {{with .LowEnd}}
+        <div class="ls-callout" id="ls-low-end">
+            <h3>The other end: how easily most hulls fall</h3>
+            <p class="text-muted">
+                <strong>{{.OneCount}}</strong> of the <strong>{{.FiniteCount}}</strong> matchups on this page fall to
+                a single starter, and <strong>{{.LeTwoCount}}</strong> fall to one or two.
+            </p>
+            {{if .FragileHulls}}<p class="text-muted">Among the hulls that lose to just one of any starter: {{.FragileHulls}}.</p>{{end}}
+            {{if .Mirror}}
+            <p class="text-muted mt-1">The mirror match: how many of each starter (columns) it takes to beat each starter (rows).</p>
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Defender</th>{{range .MirrorCols}}<th class="ls-num">{{.}}</th>{{end}}</tr></thead>
+                    <tbody>{{range .Mirror}}<tr><td>{{.Name}}</td>{{range .N}}<td class="ls-num">{{.}}</td>{{end}}</tr>{{end}}</tbody>
+                </table>
+            </div>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div class="ls-section" id="ls-starters">
+            <h3>What sets the swarms apart</h3>
+            {{if .OneType}}<p class="text-muted">
+                Every starter fires {{.OneType}} weapons, so damage type no longer decides which swarm does best.
+                Gun count, toughness, speed and empire bonus do.
+            </p>{{end}}
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Starter</th><th>Empire</th><th>Guns</th><th class="ls-num">Hull</th><th class="ls-num">Shield</th><th class="ls-num">Armor</th><th class="ls-num">Speed</th></tr></thead>
+                    <tbody>{{range .Columns}}<tr><td>{{.Name}}</td><td>{{.Empire}}</td><td>{{.Weapon}}</td><td class="ls-num">{{.Hull}}</td><td class="ls-num">{{.Shield}}</td><td class="ls-num">{{.Armor}}</td><td class="ls-num">{{.Speed}}</td></tr>{{end}}</tbody>
+                </table>
+            </div>
+            {{if .BonusLost}}<p class="text-muted mt-1">
+                The empire damage bonus does nothing for {{.BonusLost}}: the game drops fractions, and a few percent
+                of a 10-damage laser is less than 1.
+            </p>{{end}}
+            {{with .Spread}}<p class="text-muted mt-1">
+                The Opus Magna falls fastest to {{.Low}} (N={{.LowN}}) and holds out longest against {{.High}} (N={{.HighN}}).
+            </p>{{end}}
+
+            <h4 class="mt-2">Damage types</h4>
+            <p class="text-muted">How each type treats shields and armor. Bigger defenders carry a mix of them.</p>
+            <div class="ls-dmg-grid">
+                {{range .DamageTypes}}<div class="ls-dmg-card"><h4>{{.Name}}</h4><p>{{.Text}}</p></div>
+                {{end}}
+            </div>
+        </div>
+
+        <div class="ls-section ls-assumptions" id="ls-assumptions">
+            <h3>Assumptions</h3>
+            <ul>{{range .Assumptions}}<li>{{.}}</li>
+                {{end}}</ul>
+            {{if .NotModelled}}<p class="text-muted mt-1">
+                Not simulated: {{.NotModelled}}. Ships whose stock fit relies on one of these are marked † in the
+                table, and their real numbers may differ.
+            </p>{{end}}
+            {{if .Unrated}}<p class="text-muted mt-1">Not rated: {{range $i, $u := .Unrated}}{{if $i}}; {{end}}{{$u.Name}} ({{$u.Why}}){{end}}.</p>{{end}}
+        </div>
+
+        <div class="ls-section">
+            <h3>The full matrix</h3>
+            <p class="text-muted">Click a column header to sort, or a number to see its win-rate curve. ∞ means no swarm of up to {{.NMax}} ships won.</p>
+
+            <div class="ls-filters">
+                <div class="ls-field"><label for="f-search">Search</label><input type="text" id="f-search" placeholder="Ship name…"></div>
+                <div class="ls-field"><label for="f-tier">Tier</label><select id="f-tier"><option value="">Any</option></select></div>
+                <div class="ls-field"><label for="f-class">Class</label><select id="f-class"><option value="">Any</option></select></div>
+                <div class="ls-field"><label for="f-col">Starter column</label>
+                    <select id="f-col"><option value="">Any</option>{{range .Columns}}<option value="{{.ID}}">{{.Name}} ({{.Empire}})</option>{{end}}</select></div>
+                <div class="ls-field"><label for="f-min">Min N</label><input type="number" id="f-min" min="0"></div>
+                <div class="ls-field"><label for="f-max">Max N</label><input type="number" id="f-max" min="0"></div>
+            </div>
+
+            <div class="ls-table-wrap">
+                <table id="matrix">
+                    <thead>
+                        <tr>
+                            <th data-key="name">Ship</th><th data-key="tier">Tier</th><th data-key="class">Class</th>
+                            {{range .Columns}}<th data-key="col:{{.ID}}" title="{{.Weapon}}">{{.Name}}<br><span class="text-muted">{{.Empire}}</span></th>{{end}}
+                        </tr>
+                    </thead>
+                    <tbody id="matrix-body"></tbody>
+                </table>
+                <div id="matrix-empty" hidden>No ships match these filters.</div>
+            </div>
+        </div>
+
+        <div class="ls-section" id="ls-notes">
+            <h3>Analysis notes</h3>
+            <ul class="ls-list">
+                <li><strong>Why so few?</strong> A ship shoots at one target per tick, so a lone dreadnought kills at most one attacker per tick however many guns it has. Meanwhile every attacker alive keeps shooting. Doubling a ship's toughness therefore takes only about 1.4 times the swarm.</li>
+                {{if .TwoOpusX}}<li><strong>Two dreadnoughts are not twice as hard.</strong> Two Opus Magnas need {{.TwoOpusX}} times the swarm of one.</li>{{end}}
+                <li><strong>Computer-controlled swarms do worse.</strong> In our arena test, 30 NPC Shards stayed three steps from the target, where about 3 shots in 10 hit, and lost. These numbers assume pilots who close in, where 9 in 10 hit.</li>
+                <li><strong>How N is found.</strong> Each number is the smallest swarm that won more than half of {{.Battles}} simulated battles.</li>
+            </ul>
+            <h3 class="mt-3">Where the numbers come from</h3>
+            <p class="text-muted ls-lede">
+                Ships and modules come from the game's own catalog. The combat rules come from patch notes, the server docs
+                and real battle logs: in seven battles fought under the current damage rules, the simulator was within 1 point
+                of the server on 96% of the 762 volleys it could check. The code is <code>pkg/combatsim</code> and
+                <code>cmd/generate-last-stand</code>; the steps to redo all this are in <code>docs/LAST_STAND_REFRESH.md</code>.
+            </p>
+        </div>
+
+        {{with .Changes}}
+        <div class="ls-section" id="ls-changes">
+            <h2>How things have changed</h2>
+            <p class="text-muted ls-lede">
+                This page first ran in {{.BaseDate}} on game version {{.BaseVersion}}. Those numbers are kept here as
+                published, next to today's. {{.Summary}}
+            </p>
+
+            <h3>What changed in the game</h3>
+            <ul class="ls-list">{{range .Game}}<li>{{.Text}} <span class="ls-src">{{.Evidence}}</span></li>
+                {{end}}</ul>
+
+            {{if .Ours}}<h3>What we got wrong the first time</h3>
+            <p class="text-muted ls-lede">These were already true in {{.BaseDate}}. Our first simulator missed them, so part of the difference below is our correction and not a balance change.</p>
+            <ul class="ls-list">{{range .Ours}}<li>{{.Text}} <span class="ls-src">{{.Evidence}}</span></li>
+                {{end}}</ul>{{end}}
+
+            {{if .Opus}}<h3>Opus Magna, step by step</h3>
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Swarm needed</th>{{range $.Columns}}<th class="ls-num">{{.Name}}</th>{{end}}</tr></thead>
+                    <tbody>{{range .Opus}}<tr><td>{{.Name}}</td>{{range .N}}<td class="ls-num">{{.}}</td>{{end}}</tr>{{end}}</tbody>
+                </table>
+            </div>{{end}}
+
+            {{if .Special}}<h3 class="mt-2">The special cases</h3>
+            <div class="ls-table-wrap">
+                <table>
+                    <thead><tr><th>Case</th><th class="ls-num">{{.BaseDate}}</th><th class="ls-num">{{.CurDate}}</th></tr></thead>
+                    <tbody>{{range .Special}}<tr><td>{{.Name}}</td><td class="ls-num">{{.Was}}</td><td class="ls-num">{{.Now}}</td></tr>{{end}}</tbody>
+                </table>
+            </div>{{end}}
+
+            {{if or .Tougher .Easier}}<h3 class="mt-2">Biggest movers</h3>
+            <p class="text-muted ls-lede">Average swarm across the five starters, for hulls that needed at least {{.MoverMin}} ships then or now.</p>
+            <div class="ls-movers">
+                {{if .Tougher}}<div><h4>Got tougher</h4><table><tbody>{{range .Tougher}}<tr><td>{{.Name}}</td><td class="ls-num"><span class="ls-was">{{.Was}} →</span> <span class="ls-up">{{.Now}}</span></td></tr>{{end}}</tbody></table></div>{{end}}
+                {{if .Easier}}<div><h4>Got easier</h4><table><tbody>{{range .Easier}}<tr><td>{{.Name}}</td><td class="ls-num"><span class="ls-was">{{.Was}} →</span> <span class="ls-down">{{.Now}}</span></td></tr>{{end}}</tbody></table></div>{{end}}
+            </div>{{end}}
+
+            <h3 class="mt-2">Every hull, then and now</h3>
+            <p class="text-muted">Click a ship to see which part of the change came from our corrections, the ships, and the rules.</p>
+            <div class="ls-filters">
+                <div class="ls-field"><label for="c-search">Search</label><input type="text" id="c-search" placeholder="Ship name…"></div>
+                <div class="ls-field"><label for="c-show">Show</label>
+                    <select id="c-show"><option value="">All hulls</option><option value="up">Got tougher</option><option value="down">Got easier</option><option value="new">New hulls</option><option value="gone">No longer rated</option></select></div>
+                <div class="ls-field"{{if not .Picker}} hidden{{end}}><label for="c-base">Compare with</label>
+                    <select id="c-base">{{range .Picker}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
+            </div>
+            <div class="ls-table-wrap">
+                <table id="changes">
+                    <thead><tr><th>Ship</th><th>Tier</th>{{range $.Columns}}<th class="ls-num">{{.Name}}</th>{{end}}</tr></thead>
+                    <tbody id="changes-body"></tbody>
+                </table>
+                <div id="changes-empty" style="padding:16px" hidden>No ships match.</div>
+            </div>
+        </div>
+        {{end}}
+    </main>
+
+    <div class="ls-backdrop" id="ls-backdrop"></div>
+    <aside class="ls-drawer" id="ls-drawer" aria-hidden="true">
+        <button type="button" class="ls-drawer-close" id="ls-drawer-close" aria-label="Close">&times;</button>
+        <h4 id="ls-drawer-title"></h4>
+        <div class="ls-drawer-sub" id="ls-drawer-sub"></div>
+        <canvas id="ls-drawer-canvas" width="360" height="220"></canvas>
+        <div class="ls-drawer-note" id="ls-drawer-note"></div>
+    </aside>
+
+    <script>const MATRIX_DATA = {{.Matrix}};
+    const NOT_MODELLED = {{.NotModelledBy}};
+    const CHANGES = {{.ChangeData}};</script>
+    <script>
+    (function () {
+        var toggle = document.getElementById('theme-toggle');
+        var root = document.documentElement;
+        if (localStorage.getItem('theme') === 'dark') root.classList.add('dark');
+        toggle.addEventListener('click', function () {
+            root.classList.toggle('dark');
+            localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+        });
+    })();
+
+    (function () {
+        var data = MATRIX_DATA;
+        var rows = data.rows || [];
+        var cols = data.columns || [];
+        var colsById = {};
+        cols.forEach(function (c) { colsById[c.id] = c; });
+
+        // --- helpers -------------------------------------------------------
+        function cellOf(row, colID) { return row.cells ? row.cells[colID] : undefined; }
+        // A missing cell and N==0 (no crossover found) both sort as infinite.
+        function cellN(row, colID) {
+            var c = cellOf(row, colID);
+            if (!c || c.n === 0) return Infinity;
+            return c.n;
+        }
+        function cellDisplay(row, colID) {
+            var c = cellOf(row, colID);
+            if (!c) return '?';
+            if (c.n === 0) return '∞';
+            return String(c.n);
+        }
+
+        // --- filter controls -------------------------------------------------
+        var searchEl = document.getElementById('f-search');
+        var tierEl = document.getElementById('f-tier');
+        var classEl = document.getElementById('f-class');
+        var colEl = document.getElementById('f-col');
+        var minEl = document.getElementById('f-min');
+        var maxEl = document.getElementById('f-max');
+
+        function unique(vals) {
+            var seen = {}, out = [];
+            vals.forEach(function (v) { if (!(v in seen)) { seen[v] = true; out.push(v); } });
+            return out;
+        }
+        unique(rows.map(function (r) { return r.tier; })).sort(function (a, b) { return a - b; }).forEach(function (t) {
+            var o = document.createElement('option'); o.value = String(t); o.textContent = 'Tier ' + t; tierEl.appendChild(o);
+        });
+        unique(rows.map(function (r) { return r.class; })).sort().forEach(function (c) {
+            var o = document.createElement('option'); o.value = c; o.textContent = c; classEl.appendChild(o);
+        });
+
+        // --- sort state --------------------------------------------------
+        var sortKey = 'name', sortDir = 1;
+        document.querySelectorAll('#matrix th[data-key]').forEach(function (th) {
+            th.addEventListener('click', function () {
+                var key = th.getAttribute('data-key');
+                if (sortKey === key) { sortDir = -sortDir; } else { sortKey = key; sortDir = 1; }
+                render();
+            });
+        });
+
+        function compareRows(a, b) {
+            var va, vb;
+            if (sortKey === 'name' || sortKey === 'class') {
+                va = a[sortKey]; vb = b[sortKey];
+                return sortDir * va.localeCompare(vb);
+            }
+            if (sortKey === 'tier') {
+                return sortDir * (a.tier - b.tier);
+            }
+            var colID = sortKey.slice(4);
+            return sortDir * (cellN(a, colID) - cellN(b, colID));
+        }
+
+        // --- render --------------------------------------------------------
+        var tbody = document.getElementById('matrix-body');
+        var emptyEl = document.getElementById('matrix-empty');
+
+        function render() {
+            var q = searchEl.value.trim().toLowerCase();
+            var tier = tierEl.value, cls = classEl.value, col = colEl.value;
+            var min = minEl.value === '' ? -Infinity : parseFloat(minEl.value);
+            var max = maxEl.value === '' ? Infinity : parseFloat(maxEl.value);
+
+            var filtered = rows.filter(function (r) {
+                if (q && r.name.toLowerCase().indexOf(q) === -1) return false;
+                if (tier !== '' && String(r.tier) !== tier) return false;
+                if (cls !== '' && r.class !== cls) return false;
+                if (col !== '') {
+                    var n = cellN(r, col);
+                    if (n < min || n > max) return false;
+                }
+                return true;
+            });
+            filtered.sort(compareRows);
+
+            tbody.textContent = '';
+            filtered.forEach(function (r) {
+                var tr = document.createElement('tr');
+                var tdName = document.createElement('td'); tdName.textContent = r.name;
+                if (r.unmodelled && r.unmodelled.length) {
+                    var mark = document.createElement('span');
+                    mark.className = 'ls-mark'; mark.textContent = ' †';
+                    mark.title = 'Not simulated: ' + r.unmodelled.map(function (k) { return NOT_MODELLED[k] || k; }).join(', ');
+                    tdName.appendChild(mark);
+                }
+                tr.appendChild(tdName);
+                if (r.without_shock) {
+                    var dag = document.createElement('span');
+                    dag.className = 'ls-mark'; dag.textContent = ' ‡';
+                    dag.title = 'Hits back at every attacker. Not checked against a battle log. If it did nothing: ' +
+                        cols.map(function (c) { return c.name + ' ' + (r.without_shock[c.id] || '∞'); }).join(', ');
+                    tdName.appendChild(dag);
+                }
+                var tdTier = document.createElement('td'); tdTier.textContent = String(r.tier); tr.appendChild(tdTier);
+                var tdClass = document.createElement('td'); tdClass.textContent = r.class; tr.appendChild(tdClass);
+                cols.forEach(function (c) {
+                    var td = document.createElement('td');
+                    td.className = 'ls-cell';
+                    var disp = cellDisplay(r, c.id);
+                    td.textContent = disp;
+                    if (disp === '∞' || disp === '?') td.classList.add('ls-inf');
+                    td.addEventListener('click', function () { openDrawer(r, c.id); });
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            emptyEl.hidden = filtered.length > 0;
+        }
+        [searchEl, tierEl, classEl, colEl, minEl, maxEl].forEach(function (el) {
+            el.addEventListener('input', render);
+            el.addEventListener('change', render);
+        });
+        render();
+
+        // --- drawer ----------------------------------------------------
+        var drawer = document.getElementById('ls-drawer');
+        var backdrop = document.getElementById('ls-backdrop');
+        var drawerTitle = document.getElementById('ls-drawer-title');
+        var drawerSub = document.getElementById('ls-drawer-sub');
+        var drawerNote = document.getElementById('ls-drawer-note');
+        var canvas = document.getElementById('ls-drawer-canvas');
+
+        function closeDrawer() {
+            drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+            backdrop.classList.remove('open');
+        }
+        document.getElementById('ls-drawer-close').addEventListener('click', closeDrawer);
+        backdrop.addEventListener('click', closeDrawer);
+
+        function openDrawer(row, colID) {
+            var col = colsById[colID];
+            var cell = cellOf(row, colID);
+            drawerTitle.textContent = row.name + ' vs ' + (col ? col.name : colID);
+            drawerSub.textContent = col ? (col.weapon + ', ' + col.damage_type + ' damage') : '';
+
+            var ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!cell || !cell.curve || cell.curve.length === 0) {
+                drawerNote.textContent = 'No simulation data for this matchup.';
+            } else {
+                drawCurve(ctx, cell.curve, cell.n);
+                var nText = cell.n === 0 ? '∞ (no crossover found)' : String(cell.n);
+                drawerNote.textContent = cell.n === 0 ? 'No swarm size we tried wins more than half the time.' : 'Crossover N = ' + nText + '. At that size the defender typically kills ' + cell.median_kills + ' first.';
+            }
+            drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+            backdrop.classList.add('open');
+        }
+
+        // Plots win rate (y) against swarm size N (x, log scale) from a
+        // Crossover run's probed points, with a 50% threshold line and the
+        // crossover point (if any) marked.
+        function drawCurve(ctx, curve, crossoverN) {
+            var w = canvas.width, h = canvas.height, pad = 30;
+            var ns = curve.map(function (p) { return Math.max(p.n, 1); });
+            var logMin = Math.log10(Math.min.apply(null, ns));
+            var logMax = Math.log10(Math.max.apply(null, ns));
+            if (logMax === logMin) logMax = logMin + 1;
+            function x(n) { return pad + (Math.log10(Math.max(n, 1)) - logMin) / (logMax - logMin) * (w - pad * 2); }
+            function y(p) { return h - pad - p * (h - pad * 2); }
+
+            var muted = getComputedStyle(document.body).getPropertyValue('color') || '#888';
+            ctx.strokeStyle = 'rgba(128,128,128,0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(pad, y(0.5)); ctx.lineTo(w - pad, y(0.5)); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, h - pad); ctx.lineTo(w - pad, h - pad); ctx.stroke();
+
+            ctx.fillStyle = 'rgba(128,128,128,0.8)';
+            ctx.font = '10px monospace';
+            ctx.fillText('N=' + Math.round(Math.pow(10, logMin)), pad, h - pad + 12);
+            ctx.textAlign = 'right';
+            ctx.fillText('N=' + Math.round(Math.pow(10, logMax)), w - pad, h - pad + 12);
+            ctx.textAlign = 'left';
+            ctx.fillText('50%', pad + 2, y(0.5) - 3);
+
+            var sorted = curve.slice().sort(function (a, b) { return a.n - b.n; });
+            ctx.strokeStyle = '#6c5ce7'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            sorted.forEach(function (p, i) {
+                var px = x(p.n), py = y(p.p_win);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            ctx.fillStyle = '#6c5ce7';
+            sorted.forEach(function (p) {
+                ctx.beginPath(); ctx.arc(x(p.n), y(p.p_win), 2.5, 0, Math.PI * 2); ctx.fill();
+            });
+            if (crossoverN && crossoverN > 0) {
+                var cp = sorted.filter(function (p) { return p.n === crossoverN; })[0];
+                if (cp) {
+                    ctx.fillStyle = '#ff7a4d';
+                    ctx.beginPath(); ctx.arc(x(cp.n), y(cp.p_win), 5, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+        }
+    })();
+
+    (function () {
+        if (!CHANGES || !CHANGES.length) return;
+        var cols = MATRIX_DATA.columns;
+        var searchEl = document.getElementById('c-search'), showEl = document.getElementById('c-show'), baseEl = document.getElementById('c-base');
+        var body = document.getElementById('changes-body'), empty = document.getElementById('changes-empty');
+        function num(n) { return n === undefined || n === null ? 'n/a' : n === 0 ? '∞' : String(n); }
+        function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+        // +1 tougher, -1 easier, 0 the same, for one starter.
+        function dir(was, now) {
+            if (was === undefined || now === undefined) return 0;
+            var a = was === 0 ? Infinity : was, b = now === 0 ? Infinity : now;
+            return a === b ? 0 : b > a ? 1 : -1;
+        }
+        function base() { return CHANGES.filter(function (c) { return c.id === baseEl.value; })[0] || CHANGES[0]; }
+        function trend(h) {
+            // The same sign as the trend in the summary text: 1 tougher, -1 easier.
+            return h.trend || 0;
+        }
+        function detail(h, b) {
+            var tr = el('tr', 'ls-detail'), td = el('td'); td.colSpan = cols.length + 2;
+            var t = el('table'), tb = el('tbody');
+            [[b.name + ', as published', h.was], ['Our corrections', h.fixes], ['Plus today\u2019s ships', h.ships], ['Plus today\u2019s rules (now)', h.now]].forEach(function (line) {
+                var r = el('tr'); r.appendChild(el('td', '', line[0]));
+                cols.forEach(function (c) { r.appendChild(el('td', 'ls-num', c.name + ' ' + num((line[1] || {})[c.id]))); });
+                tb.appendChild(r);
+            });
+            t.appendChild(tb); td.appendChild(t); tr.appendChild(td); return tr;
+        }
+        function render() {
+            var b = base(), q = searchEl.value.trim().toLowerCase(), show = showEl.value;
+            var list = b.hulls.filter(function (h) {
+                if (q && h.name.toLowerCase().indexOf(q) === -1) return false;
+                if (show === 'up') return trend(h) > 0;
+                if (show === 'down') return trend(h) < 0;
+                return !show || h.state === show;
+            });
+            body.textContent = '';
+            list.forEach(function (h) {
+                var tr = el('tr', h.state === 'both' ? 'ls-row' : '');
+                var name = el('td');
+                if (h.state === 'both') {
+                    var btn = el('button', 'ls-rowbtn', h.name); btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+                    name.appendChild(btn);
+                    tr.addEventListener('click', function () {
+                        var next = tr.nextSibling, open = next && next.classList.contains('ls-detail');
+                        if (open) body.removeChild(next); else body.insertBefore(detail(h, b), next);
+                        btn.setAttribute('aria-expanded', String(!open));
+                    });
+                } else { name.textContent = h.name; }
+                tr.appendChild(name);
+                tr.appendChild(el('td', '', String(h.tier)));
+                cols.forEach(function (c) {
+                    var td = el('td', 'ls-num');
+                    if (h.state === 'new') { td.appendChild(el('span', 'ls-was', 'new → ')); td.appendChild(el('span', '', num(h.now[c.id]))); }
+                    else if (h.state === 'gone') { td.appendChild(el('span', '', num(h.was[c.id]))); td.appendChild(el('span', 'ls-was', ' → gone')); }
+                    else {
+                        var d = dir(h.was[c.id], h.now[c.id]);
+                        td.appendChild(el('span', 'ls-was', num(h.was[c.id]) + ' → '));
+                        td.appendChild(el('span', d > 0 ? 'ls-up' : d < 0 ? 'ls-down' : '', num(h.now[c.id])));
+                    }
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            });
+            empty.hidden = list.length > 0;
+        }
+        [searchEl, showEl, baseEl].forEach(function (e) { e.addEventListener('input', render); });
+        render();
+    })();
+    </script>
+</body>
+</html>

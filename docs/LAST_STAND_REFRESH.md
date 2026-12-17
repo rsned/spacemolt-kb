@@ -164,7 +164,8 @@ Open `kb/did_you_know/last_stand.html` and look at:
   happen to hulls that repair faster than any swarm can hurt them.
 - **Analysis notes.** Most numbers in the text are computed, but a few
   sentences are written by hand in `cmd/generate-last-stand/page.tmpl.html`:
-  the 1.4 times figure, the NPC swarm note and the 96% match rate. Also check
+  the 1.4 times figure, the NPC swarm note, and the 96% match rate with its battle
+  and volley counts (from step 5). Also check
   the High-End fit notes in `opus.go`.
 - The assumptions box, in light and dark, on a wide and a narrow window.
 
@@ -206,6 +207,12 @@ them. `TestEnergyWallFitsAreLegal` checks slots, CPU and power.
 
 ## Known gaps
 
+- **Retaliation damage (Nebula Storm Barrier) has never been seen in a log**,
+  and it roughly doubles the numbers for the Nebula capital ships. The page marks them
+  with ‡. One fight against a ship carrying a Storm Barrier would settle it: check
+  whether the 15 damage comes back once per volley or once per gun, and whether the
+  EM half-damage rule and the 20% damage penalty apply. Then set `shock` to
+  `measured` in the rules file and the marks go away.
 - Pilot skill is zero except on the High-End ships, and Tactics is not
   simulated at all.
 - Nobody brakes, evades or flees, and everybody closes to point-blank.

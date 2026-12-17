@@ -116,6 +116,33 @@ func TestRenderPage(t *testing.T) {
 	})
 }
 
+// TestToughestMarksUntestedRule: a hull that tops the list only because of
+// retaliation damage nobody has seen in a log must say so.
+func TestToughestMarksUntestedRule(t *testing.T) {
+	r, cat := testRules(t, "2026-12-17")
+	m, _, err := BuildMatrix(cat, r, []string{"hegemon", opusMagnaID, "shard"}, quick)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := buildTough(&m, m.Columns)
+	if v.Rows[0].Name != "Hegemon" || v.Rows[0].Note != "‡" || v.Shock == nil || v.Shock.Name != "Hegemon" || v.OpusRank != 2 {
+		t.Fatalf("got %+v", v)
+	}
+	if a, b := m.row("hegemon").WithoutShock["prospect"], m.row("hegemon").Cells["prospect"].N; a == 0 || a >= b {
+		t.Errorf("without retaliation N=%d, with %d; want fewer", a, b)
+	}
+
+	shock := r.Mechanics[combatsim.MechShock]
+	shock.Status = combatsim.StatusMeasured
+	r.Mechanics[combatsim.MechShock] = shock
+	if m, _, err = BuildMatrix(cat, r, []string{"hegemon"}, quick); err != nil {
+		t.Fatal(err)
+	}
+	if buildTough(&m, m.Columns).Shock != nil {
+		t.Error("still marked untested once a log has confirmed the rule")
+	}
+}
+
 func TestDamageTypesFromRules(t *testing.T) {
 	r, _ := testRules(t, "2026-12-17")
 	cards := buildDamageTypes(r)
