@@ -104,6 +104,9 @@ func TestRenderPage(t *testing.T) {
 		if option.MatchString(html) {
 			t.Error("picker shown with two runs")
 		}
+		if !strings.Contains(html, `<div class="ls-field" style="display:none"><label for="c-base">`) {
+			t.Error("empty picker is not hidden")
+		}
 		mid := *runs[0]
 		mid.ID = "2026-10-01"
 		three, err := RenderPage([]*Run{runs[0], &mid, runs[1]}, rules)

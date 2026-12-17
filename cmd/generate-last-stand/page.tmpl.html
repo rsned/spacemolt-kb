@@ -249,7 +249,7 @@
 
         <div class="ls-section">
             <h3>The full matrix</h3>
-            <p class="text-muted">Click a column header to sort, or a number to see its win-rate curve. ∞ means no swarm of up to {{.NMax}} ships won.</p>
+            <p class="text-muted">Click a column header to sort, or a number to see its win-rate curve. ∞ means no swarm of up to {{.NMax}} ships won. † marks ships with an effect we do not simulate, and ‡ ships whose number rests on an unchecked rule; hover either for details.</p>
 
             <div class="ls-filters">
                 <div class="ls-field"><label for="f-search">Search</label><input type="text" id="f-search" placeholder="Ship name…"></div>
@@ -338,7 +338,7 @@
                 <div class="ls-field"><label for="c-search">Search</label><input type="text" id="c-search" placeholder="Ship name…"></div>
                 <div class="ls-field"><label for="c-show">Show</label>
                     <select id="c-show"><option value="">All hulls</option><option value="up">Got tougher</option><option value="down">Got easier</option><option value="new">New hulls</option><option value="gone">No longer rated</option></select></div>
-                <div class="ls-field"{{if not .Picker}} hidden{{end}}><label for="c-base">Compare with</label>
+                <div class="ls-field"{{if not .Picker}} style="display:none"{{end}}><label for="c-base">Compare with</label>
                     <select id="c-base">{{range .Picker}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
             </div>
             <div class="ls-table-wrap">
