@@ -14,14 +14,15 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
 
 	humanize "github.com/dustin/go-humanize"
 	"github.com/rsned/spacemolt-kb/internal/frontier"
-	"github.com/rsned/spacemolt-kb/internal/kbnav"
 	"github.com/rsned/spacemolt-kb/internal/kblegacy"
+	"github.com/rsned/spacemolt-kb/internal/kbnav"
 	"github.com/rsned/spacemolt-kb/internal/kbpoi"
 	"github.com/rsned/spacemolt-kb/pkg/bom"
 	"github.com/rsned/spacemolt-kb/pkg/hyperjump"
@@ -85,14 +86,14 @@ type Item struct {
 	SurveyRange int
 
 	// Utility stats.
-	SpeedBonus     int
-	CargoBonus     int
-	ScannerPower   int
-	CPUBonus       int
-	DroneBandwidth int
-	DroneCapacity  int
-	FuelEfficiency float64
-	MaxFuelBonus   int
+	SpeedBonus      int
+	CargoBonus      int
+	ScannerPower    int
+	CPUBonus        int
+	DroneBandwidth  int
+	DroneCapacity   int
+	FuelEfficiency  float64
+	MaxFuelBonus    int
 	TowSpeedPenalty int
 
 	// Penalties.
@@ -110,8 +111,16 @@ type Item struct {
 	PassengerBusinessBerths int
 	PassengerFirstBerths    int
 
+	// Burst weapons and mine clearers.
+	RoundsPerItem  int
+	RoundsPerShot  int
+	MineClearPower int
+
 	// Consumable / ammo effect.
 	Effect *ItemEffect
+
+	// Catalog fields with no dedicated row (see extraStats).
+	Extra []ExtraStat
 
 	HasImage bool
 
@@ -120,7 +129,7 @@ type Item struct {
 	UsedInShips []ShipBuildRef
 	ConsumedBy  []UpkeepRef // facilities that burn this item as upkeep
 	BuiltBy     []BuiltByFacility
-	BoM *bom.BoMResult
+	BoM         *bom.BoMResult
 }
 
 // ItemEffect is the consumable/ammo effect block from the catalog. Ammo holds
@@ -133,6 +142,7 @@ type ItemEffect struct {
 	Amount   int            `json:"amount"`
 	Duration int            `json:"duration"`
 	Ammo     map[string]any `json:"ammo"`
+	Mine     map[string]any `json:"mine"`
 }
 
 // BuiltByFacility describes a facility whose recipe produces this item.
@@ -205,8 +215,13 @@ type Recipe struct {
 	FacilityOnly bool
 	NoRecycle    bool
 	FuelOutput   int
-	Inputs       []RecipeItem
-	Outputs      []RecipeItem
+	// RequiredStationRole and RequiredStationTier gate a line to stations
+	// running that specialization, supplied to at least that tier.
+	RequiredStationRole string
+	RequiredStationTier int
+	RequiresUnlock      bool
+	Inputs              []RecipeItem
+	Outputs             []RecipeItem
 }
 
 // HandCraftable reports whether the recipe can be crafted at the Station
@@ -313,16 +328,16 @@ type SystemConnection struct {
 
 // SystemPOI is a point of interest within a system.
 type SystemPOI struct {
-	ID          string
-	Name        string
-	Type        string
-	Class       string
-	Description string
-	PositionX   float64
-	PositionY   float64
-	Hidden      bool
+	ID               string
+	Name             string
+	Type             string
+	Class            string
+	Description      string
+	PositionX        float64
+	PositionY        float64
+	Hidden           bool
 	RevealDifficulty int
-	Resources   []POIResource
+	Resources        []POIResource
 	// WormholeTo / WormholeFrom name the system at the other end of an active
 	// wormhole entrance / exit (see linkWormholes).
 	WormholeTo   *WormholeEnd
@@ -389,9 +404,9 @@ type CondensedFacility struct {
 
 // EmpireGroup holds an empire's systems for the systems index page.
 type EmpireGroup struct {
-	Name    string       // Canonical empire name (title case)
-	ID      string       // Lowercase slug for anchor links
-	Color   string       // CSS hex color
+	Name    string // Canonical empire name (title case)
+	ID      string // Lowercase slug for anchor links
+	Color   string // CSS hex color
 	Systems []*System
 	MapSVG  htmltpl.HTML // Pre-rendered SVG map HTML
 }
@@ -438,11 +453,11 @@ var empireCapitals = map[string]string{
 
 // SystemsIndexData holds all data for the systems index template.
 type SystemsIndexData struct {
-	Systems            []*System
-	Empires           []EmpireGroup
-	TotalSystems      int
-	ExploredSystems   int
-	ExplorationPct    float64
+	Systems         []*System
+	Empires         []EmpireGroup
+	TotalSystems    int
+	ExploredSystems int
+	ExplorationPct  float64
 }
 
 // recipeCategoryDescriptions is keyed by the work-describing recipe categories
@@ -505,7 +520,7 @@ func loadBoMFromDB(db *sql.DB, items map[string]*Item, ships []*Ship, facilities
 			return err
 		}
 		itemMaterials[targetID] = append(itemMaterials[targetID], bom.MaterialRequirement{
-			ItemID:  itemID,
+			ItemID:   itemID,
 			Quantity: quantity,
 		})
 	}
@@ -538,7 +553,7 @@ func loadBoMFromDB(db *sql.DB, items map[string]*Item, ships []*Ship, facilities
 			return err
 		}
 		shipMaterials[targetID] = append(shipMaterials[targetID], bom.MaterialRequirement{
-			ItemID:  itemID,
+			ItemID:   itemID,
 			Quantity: quantity,
 		})
 	}
@@ -574,7 +589,7 @@ func loadBoMFromDB(db *sql.DB, items map[string]*Item, ships []*Ship, facilities
 			return err
 		}
 		facMaterials[targetID] = append(facMaterials[targetID], bom.MaterialRequirement{
-			ItemID:  itemID,
+			ItemID:   itemID,
 			Quantity: quantity,
 		})
 	}
@@ -1472,11 +1487,30 @@ func loadItemOverlay(catalogPath string, items map[string]*Item) error {
 			PassengerBusinessBerths int `json:"passenger_business_berths"`
 			PassengerFirstBerths    int `json:"passenger_first_berths"`
 
+			RoundsPerItem  int `json:"rounds_per_item"`
+			RoundsPerShot  int `json:"rounds_per_shot"`
+			MineClearPower int `json:"mine_clear_power"`
+
 			Effect *ItemEffect `json:"effect"`
 		} `json:"items"`
 	}
 	if err := json.Unmarshal(data, &catalog); err != nil {
 		return err
+	}
+	// Second pass over the same records as plain maps, for the fields the
+	// struct above does not name.
+	var rawCatalog struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(data, &rawCatalog); err != nil {
+		return err
+	}
+	known := jsonTags(reflect.TypeOf(catalog.Items).Elem())
+	for _, raw := range rawCatalog.Items {
+		id, _ := raw["id"].(string)
+		if it, ok := items[id]; ok {
+			it.Extra = extraStats(raw, known)
+		}
 	}
 
 	for _, ci := range catalog.Items {
@@ -1542,6 +1576,10 @@ func loadItemOverlay(catalogPath string, items map[string]*Item) error {
 		it.PassengerEconomyBerths = ci.PassengerEconomyBerths
 		it.PassengerBusinessBerths = ci.PassengerBusinessBerths
 		it.PassengerFirstBerths = ci.PassengerFirstBerths
+
+		it.RoundsPerItem = ci.RoundsPerItem
+		it.RoundsPerShot = ci.RoundsPerShot
+		it.MineClearPower = ci.MineClearPower
 
 		it.Effect = ci.Effect
 	}
@@ -1616,7 +1654,7 @@ func itemStatsHTML(it *Item) htmltpl.HTML {
 	section("Module",
 		str("Type", it.Type),
 		str("Slot", it.Slot),
-		str("Special", it.Special),
+		mapRow("Special", decodeSpecials(it.Special)),
 		num("CPU Usage", it.CPUUsage),
 		num("Power Usage", it.PowerUsage),
 	)
@@ -1637,6 +1675,8 @@ func itemStatsHTML(it *Item) htmltpl.HTML {
 		num("Cooldown", it.Cooldown),
 		str("Ammo Type", it.AmmoType),
 		num("Magazine Size", it.MagazineSize),
+		num("Rounds Per Ammo Item", it.RoundsPerItem),
+		num("Rounds Per Shot", it.RoundsPerShot),
 		bonus("Accuracy Bonus", it.AccuracyBonus),
 		bonus("Tracking Bonus", it.TrackingBonus),
 	)
@@ -1674,6 +1714,7 @@ func itemStatsHTML(it *Item) htmltpl.HTML {
 		num("Drone Capacity", it.DroneCapacity),
 		flt("Fuel Efficiency", it.FuelEfficiency),
 		bonus("Max Fuel Bonus", it.MaxFuelBonus),
+		num("Mine Clear Power", it.MineClearPower),
 		penalty("Tow Speed Penalty", it.TowSpeedPenalty),
 		penalty("Hull Penalty", it.HullPenalty),
 		penalty("Speed Penalty", it.SpeedPenalty),
@@ -1700,6 +1741,13 @@ func itemStatsHTML(it *Item) htmltpl.HTML {
 
 	// Consumable / ammo effect.
 	out.WriteString(itemEffectHTML(it.Effect))
+
+	// Everything else the catalog carries for this item.
+	extra := make([]string, 0, len(it.Extra))
+	for _, e := range it.Extra {
+		extra = append(extra, row(e.Label, esc(e.Value)))
+	}
+	section("Other Stats", extra...)
 
 	if out.Len() == 0 {
 		return ""
@@ -1814,10 +1862,11 @@ func itemEffectHTML(e *ItemEffect) string {
 		}
 		rows.WriteString(row(titleCase(k), val))
 	}
+	mine := mineStatsHTML(e.Mine, row)
 	if rows.Len() == 0 {
-		return ""
+		return mine
 	}
-	return `<div class="section-label">Effect</div><table>` + rows.String() + `</table>`
+	return `<div class="section-label">Effect</div><table>` + rows.String() + `</table>` + mine
 }
 
 func loadRecipeOverlay(catalogPath string, recipes map[string]*Recipe) error {
@@ -1833,6 +1882,10 @@ func loadRecipeOverlay(catalogPath string, recipes map[string]*Recipe) error {
 			FacilityOnly bool   `json:"facility_only"`
 			NoRecycle    bool   `json:"no_recycle"`
 			FuelOutput   int    `json:"fuel_output"`
+
+			RequiredStationRole string `json:"required_station_role"`
+			RequiredStationTier int    `json:"required_station_tier"`
+			RequiresUnlock      bool   `json:"requires_unlock"`
 		} `json:"items"`
 	}
 	if err := json.Unmarshal(data, &catalog); err != nil {
@@ -1845,6 +1898,9 @@ func loadRecipeOverlay(catalogPath string, recipes map[string]*Recipe) error {
 			r.FacilityOnly = cr.FacilityOnly
 			r.NoRecycle = cr.NoRecycle
 			r.FuelOutput = cr.FuelOutput
+			r.RequiredStationRole = cr.RequiredStationRole
+			r.RequiredStationTier = cr.RequiredStationTier
+			r.RequiresUnlock = cr.RequiresUnlock
 		}
 	}
 	return nil
@@ -2148,20 +2204,20 @@ func loadSystems(db *sql.DB) ([]*System, error) {
 // sysLookup must contain all systems for connection/map rendering.
 func systemTemplateFuncs(sysLookup map[string]*System) htmltpl.FuncMap {
 	return htmltpl.FuncMap{
-		"titleCase":     titleCase,
-		"securityClass": securityClass,
-		"securityLabel": securityLabel,
-		"fmtCoord":      func(f float64) string { return fmt.Sprintf("%.1f", f) },
-		"poiIcon":       poiIcon,
-		"hasResources":  func(pois []SystemPOI) bool { return poiHasResources(pois) },
-		"resourcePOIs":  func(pois []SystemPOI) []SystemPOI { return filterResourcePOIs(pois) },
-		"fmtRemaining":  fmtRemaining,
-		"fmtRichness":   func(r float64) string { return fmt.Sprintf("%.0f", r) },
+		"titleCase":          titleCase,
+		"securityClass":      securityClass,
+		"securityLabel":      securityLabel,
+		"fmtCoord":           func(f float64) string { return fmt.Sprintf("%.1f", f) },
+		"poiIcon":            poiIcon,
+		"hasResources":       func(pois []SystemPOI) bool { return poiHasResources(pois) },
+		"resourcePOIs":       func(pois []SystemPOI) []SystemPOI { return filterResourcePOIs(pois) },
+		"fmtRemaining":       fmtRemaining,
+		"fmtRichness":        func(r float64) string { return fmt.Sprintf("%.0f", r) },
 		"facilityBadge":      facilityBadge,
 		"condenseFacilities": condenseFacilities,
 		"conditionBadge":     conditionBadge,
-		"titleCaseID":   titleCaseID,
-		"hazardBadge":    hazardBadge,
+		"titleCaseID":        titleCaseID,
+		"hazardBadge":        hazardBadge,
 		"sortPOIsByDist": func(pois []SystemPOI) []SystemPOI {
 			sorted := make([]SystemPOI, len(pois))
 			copy(sorted, pois)
@@ -2317,7 +2373,7 @@ func writeSystemPages(outDir string, systems []*System) error {
 	}
 
 	indexData := SystemsIndexData{
-		Systems:          systems,
+		Systems:         systems,
 		Empires:         empires,
 		TotalSystems:    totalSystems,
 		ExploredSystems: exploredSystems,
@@ -2995,7 +3051,7 @@ func writeHTMLPages(outDir string, categories []CategoryInfo, items map[string]*
 			}
 			return nil
 		},
-		"statsHTML":      itemStatsHTML,
+		"statsHTML": itemStatsHTML,
 		"hasBoM": func(b *bom.BoMResult) bool {
 			return b != nil && len(b.BaseMaterials) > 0
 		},
@@ -3506,6 +3562,12 @@ var recipeDetailTemplate = `<!DOCTYPE html>
             <tr><td class="kv-label">Craft At</td><td>{{if .FacilityOnly}}<span class="badge badge-frost" title="Requires a production facility">Facility Only</span>{{else if .HandCraftable}}<span class="badge badge-green" title="Can be crafted by hand at the Station Workshop">Hand Craftable</span>{{else}}<span class="badge badge-frost" title="Runs automatically on ships with this capability; cannot be hand-crafted">Ship Passive</span>{{end}}</td></tr>
 {{- if gt .FuelOutput 0}}
             <tr><td class="kv-label">Fuel Output</td><td>{{.FuelOutput}}</td></tr>
+{{- end}}
+{{- if .RequiredStationRole}}
+            <tr><td class="kv-label">Station Role</td><td>{{titleCase .RequiredStationRole}}{{if gt .RequiredStationTier 0}}, supplied to tier {{.RequiredStationTier}} or higher{{end}}</td></tr>
+{{- end}}
+{{- if .RequiresUnlock}}
+            <tr><td class="kv-label">Requires Unlock</td><td>Yes</td></tr>
 {{- end}}
 {{- if .NoRecycle}}
             <tr><td class="kv-label">Recyclable</td><td>No</td></tr>

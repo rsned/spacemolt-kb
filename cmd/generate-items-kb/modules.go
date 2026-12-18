@@ -133,6 +133,7 @@ var specialLabels = map[string]string{
 	"mine_detection":         "Mine detection",
 	"mine_duration":          "Mine duration",
 	"mine_tracking_speed":    "Mine tracking",
+	"mines_per_use":          "Mines per use",
 	"module_disable":         "Module disable",
 	"phase_dodge":            "Phase dodge",
 	"phase_strike":           "Phase strike",
@@ -140,8 +141,10 @@ var specialLabels = map[string]string{
 	"reflect_energy":         "Reflect energy",
 	"shield_bypass":          "Shield bypass",
 	"shield_damage_bonus":    "Shield damage",
+	"shield_energy_resist":   "Shield energy resistance",
 	"shock_attackers":        "Shock attackers",
 	"system_disable":         "System disable",
+	"tracking_penalty":       "Tracking penalty",
 }
 
 // specialFlags are the valueless special tokens.

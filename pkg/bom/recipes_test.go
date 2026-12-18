@@ -345,3 +345,56 @@ func TestSelectRecipe_DeterministicTieBreak(t *testing.T) {
 		}
 	}
 }
+
+func TestSelectRecipe_UnpackFilter(t *testing.T) {
+	// The extract recipe returns far more units (60 fuel + the canister) than
+	// the craft recipe, but it only takes a packed cell apart again.
+	recipes := map[string]*Recipe{
+		"craft_pressure_canister": {
+			ID:      "craft_pressure_canister",
+			Inputs:  []RecipeItem{{ItemID: "pressure_seal", Quantity: 1}, {ItemID: "steel_plate", Quantity: 3}},
+			Outputs: []RecipeItem{{ItemID: "pressure_canister", Quantity: 1}},
+		},
+		"pack_premium_fuel_cell": {
+			ID:      "pack_premium_fuel_cell",
+			Inputs:  []RecipeItem{{ItemID: "fuel_reserve", Quantity: 60}, {ItemID: "pressure_canister", Quantity: 1}},
+			Outputs: []RecipeItem{{ItemID: "premium_fuel_cell", Quantity: 1}},
+		},
+		"extract_premium_fuel_cell": {
+			ID:      "extract_premium_fuel_cell",
+			Inputs:  []RecipeItem{{ItemID: "premium_fuel_cell", Quantity: 1}},
+			Outputs: []RecipeItem{{ItemID: "fuel_reserve", Quantity: 60}, {ItemID: "pressure_canister", Quantity: 1}},
+		},
+	}
+	itemToRecipes, err := BuildRecipeMaps(recipes)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !IsUnpackRecipe(itemToRecipes, recipes["extract_premium_fuel_cell"]) {
+		t.Error("extract_premium_fuel_cell should count as an unpack recipe")
+	}
+	for _, id := range []string{"craft_pressure_canister", "pack_premium_fuel_cell"} {
+		if IsUnpackRecipe(itemToRecipes, recipes[id]) {
+			t.Errorf("%s should not count as an unpack recipe", id)
+		}
+	}
+	// Once the packed item has an independent source, taking it apart is a
+	// real way to get its parts.
+	recipes["salvage_premium_fuel_cell"] = &Recipe{
+		ID:      "salvage_premium_fuel_cell",
+		Inputs:  []RecipeItem{{ItemID: "wreck_debris", Quantity: 1}},
+		Outputs: []RecipeItem{{ItemID: "premium_fuel_cell", Quantity: 1}},
+	}
+	withSource, err := BuildRecipeMaps(recipes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if IsUnpackRecipe(withSource, recipes["extract_premium_fuel_cell"]) {
+		t.Error("extract should not count as unpack when the cell has another source")
+	}
+
+	if got := SelectRecipe(itemToRecipes, "pressure_canister"); got == nil || got.ID != "craft_pressure_canister" {
+		t.Errorf("pressure_canister recipe = %v, want craft_pressure_canister", got)
+	}
+}

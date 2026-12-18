@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -57,24 +58,34 @@ type Facility struct {
 	BatteryCapacity   int
 
 	// Role / classification
-	Empire              string
-	Unique              bool
-	ServiceType         string
-	FactionServiceType  string
-	PersonalServiceType string
-	RequiresServiceType string
-	FactionCap          int
-	PersonalBonusType   string
-	PersonalBonusValue  int
-	ScanPower           int
-	ScanFalloff         int
-	FleetUpkeep         bool
-	AllowsContraband    bool
-	PirateBaseOnly      bool
+	Empire               string
+	Unique               bool
+	ServiceType          string
+	FactionServiceType   string
+	PersonalServiceType  string
+	RequiresServiceType  string
+	FactionCap           int
+	PersonalBonusType    string
+	PersonalBonusValue   int
+	ScanPower            int
+	ScanFalloff          int
+	FleetUpkeep          bool
+	AllowsContraband     bool
+	PirateBaseOnly       bool
 	StationOrFactionOnly bool
-	ExpansionOf         string
-	ExpansionScale      float64
-	Lore                string
+	ExpansionOf          string
+	ExpansionScale       float64
+	Lore                 string
+
+	// Station-role lines, player-station facilities and artillery.
+	RequiredStationRole string
+	RequiredStationTier int
+	PlayerStationOnly   bool
+	FuelInput           bool
+	ArtilleryHitChance  float64
+
+	// Catalog fields with no dedicated row (see extraStats).
+	Extra []ExtraStat
 
 	// Optional descriptive fields
 	SatisfiedDescription *string
@@ -122,29 +133,29 @@ type FacilityCategoryInfo struct {
 
 // facilityJSON is the raw JSON structure from facility_details/*.json
 type facilityJSON struct {
-	Action               string          `json:"action"`
-	BuildCost            int             `json:"build_cost"`
-	BuildMaterials       []MaterialRef   `json:"build_materials"`
-	BuildTime            int             `json:"build_time"`
-	Buildable            bool            `json:"buildable"`
-	Category             string          `json:"category"`
-	Description          string          `json:"description"`
-	Hint                 string          `json:"hint"`
-	LaborCost            int             `json:"labor_cost"`
-	Level                int             `json:"level"`
-	MaintenancePerCycle  []MaterialRef   `json:"maintenance_per_cycle"`
-	Name                 string          `json:"name"`
-	Recipe               *RecipeSummary  `json:"recipe"`
-	RecipeID             string          `json:"recipe_id"`
-	RecipeMultiplier     float64         `json:"recipe_multiplier"`
-	RentPerCycle         int             `json:"rent_per_cycle"`
-	TypeID               string          `json:"type_id"`
-	UpgradesFrom         string          `json:"upgrades_from"`
-	UpgradesFromName     string          `json:"upgrades_from_name"`
-	UpgradesTo           string          `json:"upgrades_to"`
-	UpgradesToName       string          `json:"upgrades_to_name"`
-	SatisfiedDescription string          `json:"satisfied_description"`
-	DegradedDescription  string          `json:"degraded_description"`
+	Action               string         `json:"action"`
+	BuildCost            int            `json:"build_cost"`
+	BuildMaterials       []MaterialRef  `json:"build_materials"`
+	BuildTime            int            `json:"build_time"`
+	Buildable            bool           `json:"buildable"`
+	Category             string         `json:"category"`
+	Description          string         `json:"description"`
+	Hint                 string         `json:"hint"`
+	LaborCost            int            `json:"labor_cost"`
+	Level                int            `json:"level"`
+	MaintenancePerCycle  []MaterialRef  `json:"maintenance_per_cycle"`
+	Name                 string         `json:"name"`
+	Recipe               *RecipeSummary `json:"recipe"`
+	RecipeID             string         `json:"recipe_id"`
+	RecipeMultiplier     float64        `json:"recipe_multiplier"`
+	RentPerCycle         int            `json:"rent_per_cycle"`
+	TypeID               string         `json:"type_id"`
+	UpgradesFrom         string         `json:"upgrades_from"`
+	UpgradesFromName     string         `json:"upgrades_from_name"`
+	UpgradesTo           string         `json:"upgrades_to"`
+	UpgradesToName       string         `json:"upgrades_to_name"`
+	SatisfiedDescription string         `json:"satisfied_description"`
+	DegradedDescription  string         `json:"degraded_description"`
 }
 
 // loadFacilitiesFromJSON loads all facility JSON files from the given directory.
@@ -231,11 +242,11 @@ type facilityCatalogItem struct {
 	BuildCost         int           `json:"build_cost"`
 	BuildTime         int           `json:"build_time"`
 	LaborCost         int           `json:"labor_cost"`
-	BuildMaterials    []MaterialRef  `json:"build_materials"`
-	MaintenanceInputs []MaterialRef  `json:"maintenance_inputs"`
-	MaintenanceFuel   int            `json:"maintenance_fuel"`
-	RecipeID          string         `json:"recipe_id"`
-	UpgradesFrom      string         `json:"upgrades_from"`
+	BuildMaterials    []MaterialRef `json:"build_materials"`
+	MaintenanceInputs []MaterialRef `json:"maintenance_inputs"`
+	MaintenanceFuel   int           `json:"maintenance_fuel"`
+	RecipeID          string        `json:"recipe_id"`
+	UpgradesFrom      string        `json:"upgrades_from"`
 
 	AlwaysOn          bool `json:"always_on"`
 	PowerDraw         int  `json:"power_draw"`
@@ -265,6 +276,12 @@ type facilityCatalogItem struct {
 	ExpansionScale       float64 `json:"expansion_scale"`
 	Lore                 string  `json:"lore"`
 
+	RequiredStationRole string  `json:"required_station_role"`
+	RequiredStationTier int     `json:"required_station_tier"`
+	PlayerStationOnly   bool    `json:"player_station_only"`
+	FuelInput           bool    `json:"fuel_input"`
+	ArtilleryHitChance  float64 `json:"artillery_hit_chance"`
+
 	SatisfiedDescription string `json:"satisfied_description"`
 	DegradedDescription  string `json:"degraded_description"`
 }
@@ -292,50 +309,72 @@ func parseFacilityCatalog(data []byte) (map[string]*Facility, error) {
 		fac := convertCatalogItemToFacility(&cat.Items[i])
 		facilities[fac.ID] = fac
 	}
+
+	// Second pass over the same records as plain maps, for the fields
+	// facilityCatalogItem does not name.
+	var rawCat struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(data, &rawCat); err != nil {
+		return nil, fmt.Errorf("unmarshal facility catalog: %w", err)
+	}
+	known := jsonTags(reflect.TypeFor[facilityCatalogItem]())
+	for _, raw := range rawCat.Items {
+		id, _ := raw["id"].(string)
+		if fac, ok := facilities[id]; ok {
+			fac.Extra = extraStats(raw, known)
+		}
+	}
 	return facilities, nil
 }
 
 // convertCatalogItemToFacility converts a unified-catalog item to a Facility.
 func convertCatalogItemToFacility(raw *facilityCatalogItem) *Facility {
 	fac := &Facility{
-		ID:                  raw.ID,
-		Name:                raw.Name,
-		Description:         raw.Description,
-		Category:            raw.Category,
-		Level:               raw.Level,
-		BuildCost:           raw.BuildCost,
-		BuildTime:           raw.BuildTime,
-		LaborCost:           raw.LaborCost,
-		BuildMaterials:      raw.BuildMaterials,
-		MaintenancePerCycle: raw.MaintenanceInputs,
-		MaintenanceFuel:     raw.MaintenanceFuel,
-		RecipeID:            raw.RecipeID,
-		AlwaysOn:            raw.AlwaysOn,
-		PowerDraw:           raw.PowerDraw,
-		PowerSupply:         raw.PowerSupply,
-		LifeSupportDraw:     raw.LifeSupportDraw,
-		LifeSupportSupply:   raw.LifeSupportSupply,
-		FuelCapacity:        raw.FuelCapacity,
-		FuelOutput:          raw.FuelOutput,
-		BatteryCapacity:     raw.BatteryCapacity,
-		Empire:              raw.Empire,
-		Unique:              raw.Unique,
-		ServiceType:         raw.ServiceType,
-		FactionServiceType:  raw.FactionServiceType,
-		PersonalServiceType: raw.PersonalServiceType,
-		RequiresServiceType: raw.RequiresServiceType,
-		FactionCap:          raw.FactionCap,
-		PersonalBonusType:   raw.PersonalBonusType,
-		PersonalBonusValue:  raw.PersonalBonusValue,
-		ScanPower:           raw.ScanPower,
-		ScanFalloff:         raw.ScanFalloff,
-		FleetUpkeep:         raw.FleetUpkeep,
-		AllowsContraband:    raw.AllowsContraband,
-		PirateBaseOnly:      raw.PirateBaseOnly,
+		ID:                   raw.ID,
+		Name:                 raw.Name,
+		Description:          raw.Description,
+		Category:             raw.Category,
+		Level:                raw.Level,
+		BuildCost:            raw.BuildCost,
+		BuildTime:            raw.BuildTime,
+		LaborCost:            raw.LaborCost,
+		BuildMaterials:       raw.BuildMaterials,
+		MaintenancePerCycle:  raw.MaintenanceInputs,
+		MaintenanceFuel:      raw.MaintenanceFuel,
+		RecipeID:             raw.RecipeID,
+		AlwaysOn:             raw.AlwaysOn,
+		PowerDraw:            raw.PowerDraw,
+		PowerSupply:          raw.PowerSupply,
+		LifeSupportDraw:      raw.LifeSupportDraw,
+		LifeSupportSupply:    raw.LifeSupportSupply,
+		FuelCapacity:         raw.FuelCapacity,
+		FuelOutput:           raw.FuelOutput,
+		BatteryCapacity:      raw.BatteryCapacity,
+		Empire:               raw.Empire,
+		Unique:               raw.Unique,
+		ServiceType:          raw.ServiceType,
+		FactionServiceType:   raw.FactionServiceType,
+		PersonalServiceType:  raw.PersonalServiceType,
+		RequiresServiceType:  raw.RequiresServiceType,
+		FactionCap:           raw.FactionCap,
+		PersonalBonusType:    raw.PersonalBonusType,
+		PersonalBonusValue:   raw.PersonalBonusValue,
+		ScanPower:            raw.ScanPower,
+		ScanFalloff:          raw.ScanFalloff,
+		FleetUpkeep:          raw.FleetUpkeep,
+		AllowsContraband:     raw.AllowsContraband,
+		PirateBaseOnly:       raw.PirateBaseOnly,
 		StationOrFactionOnly: raw.StationOrFactionOnly,
-		ExpansionOf:         raw.ExpansionOf,
-		ExpansionScale:      raw.ExpansionScale,
-		Lore:                raw.Lore,
+		ExpansionOf:          raw.ExpansionOf,
+		ExpansionScale:       raw.ExpansionScale,
+		Lore:                 raw.Lore,
+
+		RequiredStationRole: raw.RequiredStationRole,
+		RequiredStationTier: raw.RequiredStationTier,
+		PlayerStationOnly:   raw.PlayerStationOnly,
+		FuelInput:           raw.FuelInput,
+		ArtilleryHitChance:  raw.ArtilleryHitChance,
 	}
 
 	if raw.UpgradesFrom != "" {
@@ -354,20 +393,20 @@ func convertCatalogItemToFacility(raw *facilityCatalogItem) *Facility {
 // convertJSONToFacility converts raw JSON to Facility struct.
 func convertJSONToFacility(raw *facilityJSON) *Facility {
 	fac := &Facility{
-		ID:               raw.TypeID,
-		Name:             raw.Name,
-		Description:      raw.Description,
-		Category:         raw.Category,
-		Level:            raw.Level,
-		BuildCost:        raw.BuildCost,
-		BuildTime:        raw.BuildTime,
-		LaborCost:        raw.LaborCost,
-		RentPerCycle:     raw.RentPerCycle,
-		RecipeMultiplier: raw.RecipeMultiplier,
-		BuildMaterials:   raw.BuildMaterials,
+		ID:                  raw.TypeID,
+		Name:                raw.Name,
+		Description:         raw.Description,
+		Category:            raw.Category,
+		Level:               raw.Level,
+		BuildCost:           raw.BuildCost,
+		BuildTime:           raw.BuildTime,
+		LaborCost:           raw.LaborCost,
+		RentPerCycle:        raw.RentPerCycle,
+		RecipeMultiplier:    raw.RecipeMultiplier,
+		BuildMaterials:      raw.BuildMaterials,
 		MaintenancePerCycle: raw.MaintenancePerCycle,
-		RecipeID:         raw.RecipeID,
-		Recipe:           raw.Recipe,
+		RecipeID:            raw.RecipeID,
+		Recipe:              raw.Recipe,
 	}
 
 	// Handle optional string pointer fields
@@ -506,7 +545,7 @@ var htmlFacilityDetailTemplate = `<!DOCTYPE html>
     <main class="container page-content">
         <div class="breadcrumb"><a href="../">Facilities</a> / <a href="./">{{titleCase .Facility.Category}}</a> / {{.Facility.Name}}</div>
 
-        <h2>{{.Facility.Name}}{{if .Facility.Empire}} <span class="badge {{empireBadgeClass .Facility.Empire}}">{{titleCase .Facility.Empire}}</span>{{end}}{{if .Facility.PirateBaseOnly}} <span class="badge badge-red">Pirate Base</span>{{end}}{{if .Facility.StationOrFactionOnly}} <span class="badge badge-orange">Faction Only</span>{{end}}{{if .Facility.Unique}} <span class="badge badge-rare">Unique</span>{{end}}{{if .Facility.AlwaysOn}} <span class="badge">Always On</span>{{end}}</h2>
+        <h2>{{.Facility.Name}}{{if .Facility.Empire}} <span class="badge {{empireBadgeClass .Facility.Empire}}">{{titleCase .Facility.Empire}}</span>{{end}}{{if .Facility.PirateBaseOnly}} <span class="badge badge-red">Pirate Base</span>{{end}}{{if .Facility.StationOrFactionOnly}} <span class="badge badge-orange">Faction Only</span>{{end}}{{if .Facility.Unique}} <span class="badge badge-rare">Unique</span>{{end}}{{if .Facility.PlayerStationOnly}} <span class="badge badge-orange" title="Can only be built at player-founded stations">Player Station Only</span>{{end}}{{if .Facility.AlwaysOn}} <span class="badge">Always On</span>{{end}}</h2>
 
         {{if .Facility.Description}}
         <blockquote class="item-desc">{{.Facility.Description}}</blockquote>
@@ -550,7 +589,13 @@ var htmlFacilityDetailTemplate = `<!DOCTYPE html>
                 {{if .Facility.AllowsContraband}}<tr><td class="kv-label">Allows Contraband</td><td>Yes</td></tr>{{end}}
                 {{if .Facility.PirateBaseOnly}}<tr><td class="kv-label">Pirate Base Only</td><td>Yes</td></tr>{{end}}
                 {{if .Facility.StationOrFactionOnly}}<tr><td class="kv-label">Station/Faction Only</td><td>Yes</td></tr>{{end}}
+                {{if .Facility.RequiredStationRole}}<tr><td class="kv-label">Station Role</td><td>{{titleCase .Facility.RequiredStationRole}}{{if gt .Facility.RequiredStationTier 0}}, supplied to tier {{.Facility.RequiredStationTier}} or higher{{end}}</td></tr>{{end}}
+                {{if .Facility.PlayerStationOnly}}<tr><td class="kv-label">Player Stations Only</td><td>Yes</td></tr>{{end}}
+                {{if .Facility.FuelInput}}<tr><td class="kv-label">Fuel Input</td><td>Drawn from the station fuel tank or faction bunker</td></tr>{{end}}
+                {{if .Facility.ArtilleryHitChance}}<tr><td class="kv-label">Artillery Hit Chance</td><td>{{.Facility.ArtilleryHitChance}}% base</td></tr>{{end}}
                 {{if .Facility.ExpansionOf}}<tr><td class="kv-label">Expansion Of</td><td>{{titleCase .Facility.ExpansionOf}}{{if gt .Facility.ExpansionScale 0.0}} (&times;{{printf "%.2f" .Facility.ExpansionScale}}){{end}}</td></tr>{{end}}
+                {{range .Facility.Extra}}<tr><td class="kv-label">{{.Label}}</td><td>{{.Value}}</td></tr>
+                {{end}}
             </table>
         </div>
         {{end}}
@@ -681,12 +726,12 @@ func writeFacilityPages(outDir string, facilities map[string]*Facility, items ma
 
 	// Create template functions
 	funcs := htmltpl.FuncMap{
-		"fmtValue":               fmtValue,
-		"titleCase":              titleCase,
-		"dirName":                dirName,
-		"upgradeSVG":             generateUpgradeSVG,
-		"facilityHasProperties":  facilityHasProperties,
-		"empireBadgeClass":       empireBadgeClass,
+		"fmtValue":              fmtValue,
+		"titleCase":             titleCase,
+		"dirName":               dirName,
+		"upgradeSVG":            generateUpgradeSVG,
+		"facilityHasProperties": facilityHasProperties,
+		"empireBadgeClass":      empireBadgeClass,
 		"hasBoM": func(b *bom.BoMResult) bool {
 			return b != nil && len(b.BaseMaterials) > 0
 		},
@@ -880,7 +925,9 @@ func facilityHasProperties(f *Facility) bool {
 	return f.ServiceType != "" || f.FactionServiceType != "" || f.PersonalServiceType != "" ||
 		f.RequiresServiceType != "" || f.PersonalBonusType != "" || f.FactionCap > 0 ||
 		f.ScanPower > 0 || f.ScanFalloff > 0 || f.FleetUpkeep || f.AllowsContraband ||
-		f.PirateBaseOnly || f.StationOrFactionOnly || f.ExpansionOf != ""
+		f.PirateBaseOnly || f.StationOrFactionOnly || f.ExpansionOf != "" ||
+		f.RequiredStationRole != "" || f.PlayerStationOnly || f.FuelInput ||
+		f.ArtilleryHitChance != 0 || len(f.Extra) > 0
 }
 
 // empireBadgeClass maps a facility's owning empire/faction to a badge color
@@ -1056,14 +1103,14 @@ func generateUpgradeSVG(chain *UpgradeChain) htmltpl.HTML {
 	}
 
 	const (
-		boxWidth      = 140
-		boxHeight     = 60
-		boxSpacing    = 40
-		arrowLength   = 30
-		startPadding  = 20
-		vertCenter    = 45
-		fontSize      = 11
-		lineHeight    = 14
+		boxWidth     = 140
+		boxHeight    = 60
+		boxSpacing   = 40
+		arrowLength  = 30
+		startPadding = 20
+		vertCenter   = 45
+		fontSize     = 11
+		lineHeight   = 14
 	)
 
 	numLinks := len(chain.Links)
@@ -1153,5 +1200,3 @@ func generateUpgradeSVG(chain *UpgradeChain) htmltpl.HTML {
 	sb.WriteString("</svg>")
 	return htmltpl.HTML(sb.String())
 }
-
-

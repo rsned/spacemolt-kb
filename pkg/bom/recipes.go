@@ -59,8 +59,9 @@ func SelectRecipeSourceable(itemToRecipes map[string][]*Recipe, itemID string, s
 //
 // Filtering layers, applied in order so that each falls back to the next when
 // it would eliminate every candidate:
-//  1. drop packaging recipes (wrap_* / unwrap_*) — these form X↔contained_X
-//     cycles in the data and are never the right BoM source.
+//  1. drop packaging recipes (wrap_* / unwrap_*) and unpack recipes (see
+//     IsUnpackRecipe) — these form X↔contained_X cycles in the data and are
+//     never the right BoM source.
 //  2. drop salvage-input recipes — non-primary production paths.
 //  3. when sourceable is non-nil, drop recipes with an input that cannot be
 //     obtained (not market-available and not itself craftable-from-sourceable).
@@ -77,7 +78,9 @@ func selectRecipe(itemToRecipes map[string][]*Recipe, itemID string, sourceable 
 		return nil
 	}
 
-	candidates := filterRecipes(recipes, func(r *Recipe) bool { return !IsPackagingRecipe(r) })
+	candidates := filterRecipes(recipes, func(r *Recipe) bool {
+		return !IsPackagingRecipe(r) && !IsUnpackRecipe(itemToRecipes, r)
+	})
 	if len(candidates) == 0 {
 		candidates = recipes
 	}
@@ -152,7 +155,7 @@ func ComputeSourceable(itemToRecipes map[string][]*Recipe, marketAvailable map[s
 				continue
 			}
 			for _, r := range recipes {
-				if IsPackagingRecipe(r) {
+				if IsPackagingRecipe(r) || IsUnpackRecipe(itemToRecipes, r) {
 					continue
 				}
 				if allInputsSourceable(r, sourceable) {
@@ -185,6 +188,38 @@ func filterRecipes(in []*Recipe, keep func(*Recipe) bool) []*Recipe {
 // source, and including them in BoM resolution creates X ↔ contained_X cycles.
 func IsPackagingRecipe(r *Recipe) bool {
 	return strings.HasPrefix(r.ID, "wrap_") || strings.HasPrefix(r.ID, "unwrap_")
+}
+
+// IsUnpackRecipe reports whether r only takes a packed item apart again: it
+// has exactly one input, and every other recipe that makes that input builds
+// it from all the items r gives back. The fuel-cell pairs are the model case:
+// pack_premium_fuel_cell turns fuel_reserve + pressure_canister into a cell,
+// nothing else makes the cell, and extract_premium_fuel_cell returns both.
+// Using the extract as a source of pressure_canister can only loop back into
+// the cell. A reversible process whose input has an independent source
+// (electrolyze_water, since purified water also comes from ice) is not an
+// unpack recipe.
+func IsUnpackRecipe(itemToRecipes map[string][]*Recipe, r *Recipe) bool {
+	if len(r.Inputs) != 1 || len(r.Outputs) == 0 {
+		return false
+	}
+	packers := 0
+	for _, pack := range itemToRecipes[r.Inputs[0].ItemID] {
+		if pack == r {
+			continue
+		}
+		consumed := make(map[string]bool, len(pack.Inputs))
+		for _, in := range pack.Inputs {
+			consumed[in.ItemID] = true
+		}
+		for _, out := range r.Outputs {
+			if !consumed[out.ItemID] {
+				return false
+			}
+		}
+		packers++
+	}
+	return packers > 0
 }
 
 // UsesSalvage checks if a recipe requires salvage components
