@@ -3102,6 +3102,42 @@
    "tradeable": false
   },
   {
+   "aliases": [],
+   "ammo_type": "mine",
+   "base_value": 3500,
+   "category": "utility",
+   "combat_effects": {
+    "mine_chance_mod": 10,
+    "mine_concealment": 20
+   },
+   "cpu_usage": 6,
+   "damage": 65,
+   "damage_type": "explosive",
+   "description": "Places loud area-denial mines: easy to spot and clear, but they detonate more often. Each use places one mine at your current POI for one round. Reload loads one mine item per round, up to 8. Call use_item with this launcher's module instance id while undocked and out of combat. Each mine hits for 195 damage before the mine type's modifier.",
+   "extracted_by": "",
+   "hazardous": false,
+   "id": "proximity_mine_launcher",
+   "legacy": true,
+   "magazine_size": 8,
+   "name": "Proximity Mine Launcher",
+   "passenger_business_berths": 0,
+   "passenger_economy_berths": 0,
+   "passenger_first_berths": 0,
+   "power_bonus": 0,
+   "power_usage": 5,
+   "quest_item": false,
+   "rarity": "",
+   "region_lock": null,
+   "required_skills": null,
+   "size": 10,
+   "slot": "utility",
+   "special": "mine_concealment_20,mine_chance_10",
+   "stackable": true,
+   "tradeable": true,
+   "type": "utility",
+   "type_id": "proximity_mine_launcher"
+  },
+  {
    "aliases": [
     "artifact_quantum_anchor"
    ],
@@ -3820,6 +3856,42 @@
    "type_id": "thermal_smartbomb"
   },
   {
+   "aliases": [],
+   "ammo_type": "mine",
+   "base_value": 8000,
+   "category": "utility",
+   "combat_effects": {
+    "mine_concealment": 65,
+    "mine_tracking": true
+   },
+   "cpu_usage": 10,
+   "damage": 100,
+   "damage_type": "explosive",
+   "description": "Places capital-hunting mines: a detonation picks the largest ship in reach instead of a random one. Each use places one mine at your current POI for one round. Reload loads one mine item per round, up to 5. Call use_item with this launcher's module instance id while undocked and out of combat. Each mine hits for 300 damage before the mine type's modifier.",
+   "extracted_by": "",
+   "hazardous": false,
+   "id": "tracking_mine_launcher",
+   "legacy": true,
+   "magazine_size": 5,
+   "name": "Tracking Mine Launcher",
+   "passenger_business_berths": 0,
+   "passenger_economy_berths": 0,
+   "passenger_first_berths": 0,
+   "power_bonus": 0,
+   "power_usage": 8,
+   "quest_item": false,
+   "rarity": "",
+   "region_lock": null,
+   "required_skills": null,
+   "size": 10,
+   "slot": "utility",
+   "special": "mine_concealment_65,mine_tracking",
+   "stackable": true,
+   "tradeable": true,
+   "type": "utility",
+   "type_id": "tracking_mine_launcher"
+  },
+  {
    "aliases": [
     "trade_booster"
    ],
@@ -3872,6 +3944,42 @@
    "size": 2,
    "stackable": false,
    "tradeable": true
+  },
+  {
+   "aliases": [],
+   "ammo_type": "mine",
+   "base_value": 56000,
+   "category": "utility",
+   "combat_effects": {
+    "mine_chance_mod": -5,
+    "mine_concealment": 100
+   },
+   "cpu_usage": 14,
+   "damage": 120,
+   "damage_type": "void",
+   "description": "Places hidden traps that almost no scanner sees: rare to trigger and hard to clear. Each use places one mine at your current POI for one round. Reload loads one mine item per round, up to 4. Call use_item with this launcher's module instance id while undocked and out of combat. Each mine hits for 360 damage before the mine type's modifier.",
+   "extracted_by": "",
+   "hazardous": false,
+   "id": "void_mine_launcher",
+   "legacy": true,
+   "magazine_size": 4,
+   "name": "Void Mine Launcher",
+   "passenger_business_berths": 0,
+   "passenger_economy_berths": 0,
+   "passenger_first_berths": 0,
+   "power_bonus": 0,
+   "power_usage": 12,
+   "quest_item": false,
+   "rarity": "",
+   "region_lock": null,
+   "required_skills": null,
+   "size": 10,
+   "slot": "utility",
+   "special": "mine_concealment_100,mine_chance_-5",
+   "stackable": true,
+   "tradeable": true,
+   "type": "utility",
+   "type_id": "void_mine_launcher"
   },
   {
    "aliases": [],

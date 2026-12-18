@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Kingpin Syndicate [KPIN] - Factions - Spacemolt KB</title>
+    <link rel="stylesheet" href="../../smui.css">
+    <link rel="stylesheet" href="../../factions/factions.css">
+</head>
+<body>
+    <header class="site-header">
+        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1><a href="../../" style="color:inherit;text-decoration:none">Spacemolt KB</a></h1>
+        <div class="site-tools">
+            <div class="kbs">
+                <input id="kb-search" type="search" placeholder="Search the KB…  /"
+                    autocomplete="off" spellcheck="false" role="combobox"
+                    aria-expanded="false" aria-controls="kb-search-results"
+                    aria-label="Search the knowledge base" data-kb-root="../../">
+                <div class="kbs-results" id="kb-search-results" role="listbox" hidden></div>
+            </div>
+            <script src="../../search.js" defer></script>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+        <nav class="site-nav" id="site-nav" aria-label="Site sections">
+            <div class="site-nav-head">Spacemolt KB<button class="nav-close" type="button" aria-label="Close navigation">×</button></div>
+        </nav>
+        <div class="nav-scrim"></div>
+        <script src="../../nav.js" defer></script>
+    </header>
+    <main class="container page-content detail-page">
+        <div class="faction-banner" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+            <h2>The Kingpin Syndicate <span class="fb-tag">[KPIN]</span></h2>
+            <div class="fb-id text-muted">9f5d920ffaf81017be167662ba2b0ff7</div>
+            
+            <div class="text-muted fb-founded">Founded 2026-11-27</div>
+            
+            
+        </div>
+
+        <dl class="faction-stats">
+            <dt>Leader</dt><dd><a href="../../players/215ce999a16ca75c8e7de12f1362fcc1/">Josh Haulwright</a></dd>
+            <dt>Members</dt><dd>6</dd>
+            <dt>Bases</dt><dd>0</dd>
+        </dl>
+        <p class="api-note">Official API member_count: 0 (hidden from outsiders); roster below is reconstructed from sightings.</p>
+
+
+        <h3>Members (6)</h3>
+
+        <ul class="member-list">
+            <li><a href="../../players/d47c6592746a2c8c4eba0b18d325467c/">Cassian Ironwatch</a></li>
+            <li><a href="../../players/3b78b4bd2629bc532a41777de35e3590/">Eunseo Moon</a></li>
+            <li><a href="../../players/215ce999a16ca75c8e7de12f1362fcc1/">Josh Haulwright</a></li>
+            <li><a href="../../players/b29ab04e64343518095604afe7e0855c/">Meridian Forge</a></li>
+            <li><a href="../../players/a362a1e6a21eb6080ef5a012c2833e40/">Orion Veyl</a></li>
+            <li><a href="../../players/6eb7b369ff12b2daf64a25e2466d786f/">Sterling Wayfarer</a></li>
+        </ul>
+
+
+
+
+
+        <h3>Relations</h3>
+        <table>
+            <thead><tr><th>Kind</th><th>Faction</th><th>Reason</th><th>Kills (us/them)</th></tr></thead>
+            <tbody>
+                <tr><td>ally</td><td>Kvothe&#39;s Ledger [KVO6]</td><td>—</td><td class="kills">0 / 0</td></tr>
+            </tbody>
+        </table>
+
+
+
+    </main>
+    <script>
+    (function() {
+        var toggle = document.getElementById('theme-toggle');
+        var root = document.documentElement;
+        if (localStorage.getItem('theme') === 'dark') root.classList.add('dark');
+        toggle.addEventListener('click', function() {
+            root.classList.toggle('dark');
+            localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+        });
+    })();
+    </script>    <script>
+    document.querySelectorAll("table.sortable").forEach(function(table) {
+      var headers = table.querySelectorAll("th.sortable");
+      var sortCol = -1, sortAsc = true;
+      headers.forEach(function(th) {
+        var idx = th.cellIndex;
+        th.addEventListener("click", function() {
+          if (sortCol === idx) { sortAsc = !sortAsc; } else { sortCol = idx; sortAsc = true; }
+          table.querySelectorAll("th .sort-arrow").forEach(function(a) { a.remove(); });
+          var arrow = document.createElement("span");
+          arrow.className = "sort-arrow";
+          arrow.textContent = sortAsc ? "▲" : "▼";
+          th.appendChild(arrow);
+          var tbody = table.querySelector("tbody");
+          var rows = Array.from(tbody.querySelectorAll("tr"));
+          rows.sort(function(a, b) {
+            var at = a.cells[idx].getAttribute("data-sort") || a.cells[idx].textContent.trim();
+            var bt = b.cells[idx].getAttribute("data-sort") || b.cells[idx].textContent.trim();
+            var an = parseFloat(at), bn = parseFloat(bt);
+            if (!isNaN(an) && !isNaN(bn)) return sortAsc ? an - bn : bn - an;
+            return sortAsc ? at.localeCompare(bt) : bt.localeCompare(at);
+          });
+          rows.forEach(function(r) { tbody.appendChild(r); });
+        });
+      });
+    });
+    </script>
+</body>
+</html>

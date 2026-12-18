@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Data Changes — December 13, 2026 vs December 10, 2026</title>
+<link rel="stylesheet" href="../smui.css">
+<style>
+.diff-nav { display: flex; justify-content: space-between; padding: 1rem 0; font-size: var(--text-ui); }
+.diff-nav a { color: hsl(var(--primary)); }
+.diff-summary { padding: 1rem 0; color: hsl(var(--muted-foreground)); font-size: var(--text-ui); }
+.catalog-section { border: 1px solid hsl(var(--border)); margin: 1.5rem 0; }
+.catalog-header { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
+.catalog-header h3 { font-size: var(--text-ui); font-weight: 600; margin: 0; }
+.catalog-counts { display: flex; gap: 1rem; font-size: var(--text-label); letter-spacing: 0.5px; }
+.catalog-body { padding: 1rem; }
+.catalog-body h4 { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 1.5px; color: hsl(var(--muted-foreground)); margin: 1rem 0 0.5rem; }
+.catalog-body h4:first-child { margin-top: 0; }
+.diff-add { color: hsl(var(--smui-green)); }
+.diff-del { color: hsl(var(--smui-red)); }
+.diff-mod { color: hsl(var(--smui-yellow)); }
+.diff-list { list-style: none; padding: 0; }
+.diff-list li { padding: 0.2rem 0; font-size: var(--text-ui); }
+.diff-list a, .diff-item-id a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.diff-list a:hover, .diff-item-id a:hover { color: hsl(var(--primary)); }
+.diff-field { padding-left: 1.5rem; font-size: var(--text-ui); margin-bottom: 0.5rem; }
+.diff-field-name { color: hsl(var(--muted-foreground)); }
+.diff-item-id { font-weight: 600; margin-top: 0.5rem; }
+.no-changes { color: hsl(var(--muted-foreground)); font-style: italic; }
+.diff-compare { width: 100%; margin: 0.25rem 0 0.5rem 1.5rem; border-collapse: collapse; font-size: var(--text-ui); table-layout: fixed; }
+.diff-compare th { text-align: left; padding: 0.25rem 0.5rem; color: hsl(var(--muted-foreground)); font-weight: 600; font-size: var(--text-label); border-bottom: 1px solid hsl(var(--border)); }
+.diff-compare td { padding: 0.2rem 0.5rem; vertical-align: top; border-bottom: 1px solid hsl(var(--border) / 0.3); }
+.diff-compare .diff-unchanged { color: hsl(var(--foreground)); }
+.diff-compare .diff-empty { }
+.diff-toc { padding: 0.5rem 0; font-size: var(--text-ui); list-style: none; margin: 0; }
+.diff-toc li { padding: 0.15rem 0; }
+.diff-toc a { color: hsl(var(--primary)); }
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1><a href="../" style="color:inherit;text-decoration:none">Spacemolt KB</a></h1>
+        <div class="site-tools">
+            <div class="kbs">
+                <input id="kb-search" type="search" placeholder="Search the KB…  /"
+                    autocomplete="off" spellcheck="false" role="combobox"
+                    aria-expanded="false" aria-controls="kb-search-results"
+                    aria-label="Search the knowledge base" data-kb-root="../">
+                <div class="kbs-results" id="kb-search-results" role="listbox" hidden></div>
+            </div>
+            <script src="../search.js" defer></script>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+        <nav class="site-nav" id="site-nav" aria-label="Site sections">
+            <div class="site-nav-head">Spacemolt KB<button class="nav-close" type="button" aria-label="Close navigation">×</button></div>
+        </nav>
+        <div class="nav-scrim"></div>
+        <script src="../nav.js" defer></script>
+    </header>
+<main class="container">
+<div class="diff-nav">
+    <span><a href="2026-12-10.html">&larr; 2026-12-10</a></span>
+    <a href="index.html">All Reports</a>
+    <span><a href="2026-12-17.html">2026-12-17 &rarr;</a></span>
+</div>
+<h2>Game Data Changes &mdash; December 13, 2026 vs December 10, 2026</h2>
+<div class="diff-summary">40 additions, 18 deletions, 81 modifications across 5 catalogs.
+</div>
+<ul class="diff-toc">
+<li><a href="#recipes">Recipes</a> <span class="diff-add">+6</span> <span class="diff-del">&minus;3</span> <span class="diff-mod">~0</span></li>
+<li><a href="#items">Items</a> <span class="diff-add">+6</span> <span class="diff-del">&minus;3</span> <span class="diff-mod">~9</span></li>
+<li><a href="#ships">Ships</a> <span class="diff-add">+1</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~1</span></li>
+<li><a href="#skills">Skills</a></li>
+<li><a href="#facilities">Facilities</a> <span class="diff-add">+12</span> <span class="diff-del">&minus;12</span> <span class="diff-mod">~0</span></li>
+<li><a href="#map">Map</a> <span class="diff-add">+15</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~71</span></li>
+</ul>
+
+<div class="catalog-section" id="recipes">
+<div class="catalog-header">
+    <h3>Recipes</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+6</span>
+        <span class="diff-del">&minus;3</span>
+        <span class="diff-mod">~0</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Assemble Claim Beacon <span class="text-muted">(assemble_claim_beacon)</span></li><li class="diff-add">+ Assemble Marker Mines <span class="text-muted">(assemble_marker_mines)</span></li><li class="diff-add">+ Assemble Proximity Mines <span class="text-muted">(assemble_proximity_mines)</span></li><li class="diff-add">+ Assemble Tracking Mines <span class="text-muted">(assemble_tracking_mines)</span></li><li class="diff-add">+ Build Energy Shield Hardener <span class="text-muted">(build_energy_shield_hardener)</span></li><li class="diff-add">+ Build Mine Launcher III <span class="text-muted">(build_mine_launcher_iii)</span></li></ul>
+<h4>Deletions</h4>
+<ul class="diff-list"><li class="diff-del">&minus; <a href="../recipes/Gunsmithing/build_proximity_mine_launcher.html">Build Proximity Mine Launcher</a> <span class="text-muted">(build_proximity_mine_launcher)</span></li><li class="diff-del">&minus; <a href="../recipes/Gunsmithing/build_tracking_mine_launcher.html">Build Tracking Mine Launcher</a> <span class="text-muted">(build_tracking_mine_launcher)</span></li><li class="diff-del">&minus; <a href="../recipes/Plasma_&amp;_Void_Forging/build_void_mine_launcher.html">Build Void Mine Launcher</a> <span class="text-muted">(build_void_mine_launcher)</span></li></ul>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="items">
+<div class="catalog-header">
+    <h3>Items</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+6</span>
+        <span class="diff-del">&minus;3</span>
+        <span class="diff-mod">~9</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Claim Beacon <span class="text-muted">(claim_beacon)</span></li><li class="diff-add">+ Energy Shield Hardener <span class="text-muted">(energy_shield_hardener)</span></li><li class="diff-add">+ Marker Mines <span class="text-muted">(marker_mines)</span></li><li class="diff-add">+ Mine Launcher III <span class="text-muted">(mine_launcher_iii)</span></li><li class="diff-add">+ Proximity Mines <span class="text-muted">(proximity_mines)</span></li><li class="diff-add">+ Tracking Mines <span class="text-muted">(tracking_mines)</span></li></ul>
+<h4>Deletions</h4>
+<ul class="diff-list"><li class="diff-del">&minus; <a href="../items/weapon/proximity_mine_launcher.html">Proximity Mine Launcher</a> <span class="text-muted">(proximity_mine_launcher)</span></li><li class="diff-del">&minus; <a href="../items/weapon/tracking_mine_launcher.html">Tracking Mine Launcher</a> <span class="text-muted">(tracking_mine_launcher)</span></li><li class="diff-del">&minus; <a href="../items/weapon/void_mine_launcher.html">Void Mine Launcher</a> <span class="text-muted">(void_mine_launcher)</span></li></ul>
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../items/ammo/emp_mines.html">emp_mines</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Electromagnetic pulse mines. Disrupts any ship that enters the blast zone.&#34;</span> &rarr; <span class="diff-add">&#34;Electromagnetic pulse mines. Strip shields, barely scratch the hull, and knock the target&#39;s weapons offline for three ticks.&#34;</span></div><div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">ammo: {&#34;damage_mod&#34;:-0.3,&#34;disrupt_damage&#34;:0.2,&#34;disrupt_speed&#34;:0.3,&#34;disrupt_ticks&#34;:3}</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:1.5,&#34;concealment&#34;:45,&#34;damage&#34;:300,&#34;damage_type&#34;:&#34;em&#34;,&#34;hull_cap&#34;:5,&#34;weapon_lock_ticks&#34;:3}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">225</span> &rarr; <span class="diff-add">120</span></div>
+<div class="diff-item-id"><a href="../items/ammo/fragmentation_mines.html">fragmentation_mines</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Wider blast radius with shrapnel dispersal. Less direct damage.&#34;</span> &rarr; <span class="diff-add">&#34;A wide shrapnel blast. Hits its target lightly, then shreds up to five other ships in the same battle zone.&#34;</span></div><div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">170</span> &rarr; <span class="diff-add">120</span></div><div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">ammo: {&#34;anti_drone_mod&#34;:0.5,&#34;damage_mod&#34;:-0.15,&#34;splash_pct&#34;:0.15}</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:1.5,&#34;concealment&#34;:35,&#34;damage&#34;:30,&#34;damage_type&#34;:&#34;explosive&#34;,&#34;shrapnel_damage&#34;:20,&#34;shrapnel_targets&#34;:5}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../items/weapon/mine_launcher_i.html">mine_launcher_i</a></div>
+<div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">1800</span> &rarr; <span class="diff-add">7100</span></div><div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Places one mine at your current POI per use: call use_item with this launcher&#39;s module instance id while undocked and out of combat. Each mine uses one round. Reload loads one mine item per round, up to 5. A mine waits until a battle reaches its POI, then hits for 150 damage before the mine type&#39;s modifier.&#34;</span> &rarr; <span class="diff-add">&#34;Places one mine at your current POI per use: call use_item with this launcher&#39;s module instance id while undocked and out of combat. Each mine uses one round. Reload loads one mine item per round, up to 5. The mine type sets everything a mine does once placed.&#34;</span></div><div class="diff-field"><span class="diff-field-name">combat_effects:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">mine_concealment: 35</td><td class="diff-empty"></td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../items/weapon/mine_launcher_ii.html">mine_launcher_ii</a></div>
+<div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">4000</span> &rarr; <span class="diff-add">9500</span></div><div class="diff-field"><span class="diff-field-name">special:</span> <span class="diff-del">&#34;mine_concealment_45,mines_per_use_2&#34;</span> &rarr; <span class="diff-add">&#34;mines_per_use_2&#34;</span></div><div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Seeds a field: each use places two mines at your current POI for two rounds. Reload loads one mine item per round, up to 10. Call use_item with this launcher&#39;s module instance id while undocked and out of combat. Each mine hits for 240 damage before the mine type&#39;s modifier.&#34;</span> &rarr; <span class="diff-add">&#34;Seeds a field: each use places up to two mines at your current POI, one round per mine. Reload loads one mine item per round, up to 10. Call use_item with this launcher&#39;s module instance id while undocked and out of combat. The mine type sets everything a mine does once placed.&#34;</span></div><div class="diff-field"><span class="diff-field-name">combat_effects:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">mine_concealment: 45</td><td class="diff-empty"></td></tr><tr><td class="diff-unchanged">mines_per_use: 2</td><td class="diff-unchanged">mines_per_use: 2</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../items/ammo/nuclear_mines.html">nuclear_mines</a></div>
+<div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">ammo: {&#34;damage_mod&#34;:0.4,&#34;splash_pct&#34;:0.25}</td><td class="diff-add">ammo: {&#34;splash_pct&#34;:0.25}</td></tr><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:2,&#34;concealment&#34;:30,&#34;damage&#34;:110,&#34;damage_type&#34;:&#34;explosive&#34;}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Tactical nuclear devices. Enormous blast radius. Indiscriminate.&#34;</span> &rarr; <span class="diff-add">&#34;Tactical nuclear devices. The biggest blast of any mine, with fallout that hits every other ship in the fight. Indiscriminate: they spare nobody, including whoever laid them.&#34;</span></div>
+<div class="diff-item-id"><a href="../items/ammo/plasma_mines.html">plasma_mines</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Thermal detonation mines. Superheated blast melts armor in the vicinity.&#34;</span> &rarr; <span class="diff-add">&#34;Thermal detonation mines. The superheated blast melts the target&#39;s armor for three ticks.&#34;</span></div><div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">495</span> &rarr; <span class="diff-add">95</span></div><div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">ammo: {&#34;armor_melt_pct&#34;:0.1,&#34;armor_melt_ticks&#34;:3}</td><td class="diff-unchanged">ammo: {&#34;armor_melt_pct&#34;:0.1,&#34;armor_melt_ticks&#34;:3}</td></tr><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:1.5,&#34;concealment&#34;:50,&#34;damage&#34;:50,&#34;damage_type&#34;:&#34;thermal&#34;}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div>
+<div class="diff-item-id">scrap_mines</div>
+<div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">ammo: {&#34;damage_mod&#34;:-0.5}</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:1,&#34;concealment&#34;:15,&#34;damage&#34;:30,&#34;damage_type&#34;:&#34;explosive&#34;}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">40</span> &rarr; <span class="diff-add">30</span></div>
+<div class="diff-item-id"><a href="../items/ammo/standard_mines.html">standard_mines</a></div>
+<div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">135</span> &rarr; <span class="diff-add">95</span></div><div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:1.5,&#34;concealment&#34;:40,&#34;damage&#34;:60,&#34;damage_type&#34;:&#34;explosive&#34;}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../items/ammo/void_mines.html">void_mines</a></div>
+<div class="diff-field"><span class="diff-field-name">effect:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">ammo: {&#34;shield_bypass&#34;:0.5,&#34;splash_pct&#34;:0.15}</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">mine: {&#34;chance_pct&#34;:0.5,&#34;concealment&#34;:100,&#34;damage&#34;:100,&#34;damage_type&#34;:&#34;void&#34;}</td></tr><tr><td class="diff-unchanged">subtype: mine</td><td class="diff-unchanged">subtype: mine</td></tr><tr><td class="diff-unchanged">type: ammo</td><td class="diff-unchanged">type: ammo</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Creates a dimensional rift on detonation. Bypasses conventional shields.&#34;</span> &rarr; <span class="diff-add">&#34;Creates a dimensional rift on detonation that skips shields entirely. Almost no scanner sees one, and it rarely triggers.&#34;</span></div><div class="diff-field"><span class="diff-field-name">base_value:</span> <span class="diff-del">6200</span> &rarr; <span class="diff-add">6500</span></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="ships">
+<div class="catalog-header">
+    <h3>Ships</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+1</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~1</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Counterexample <span class="text-muted">(counterexample)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../ships/Industrial/manifold.html">manifold</a></div>
+<div class="diff-field"><span class="diff-field-name">lore:</span> <span class="diff-del">&#34;The Manifold-class extracts resources from parallel\ndimensional layers that other empires cannot perceive, let alone reach.\nTwo thousand shield points protect against dimensional stress during\nsustained multi-layer extraction operations. Nine utility slots\naccommodate the most advanced sensor and extraction systems the\nCollective has ever produced. The Manifold can extract ore, gas, and\nice simultaneously from overlapping dimensional layers — a capability\nunique to this vessel. The Collective claims the Manifold\n\&#34;accelerates resource regeneration\&#34; in depleted fields by pulling\nmatter through dimensional rifts. Other empires&#39; physicists consider\nthis claim impossible. The resources appear anyway.\n&#34;</span> &rarr; <span class="diff-add">&#34;The Manifold-class extracts resources from parallel\ndimensional layers that other empires cannot perceive, let alone reach.\nTwo thousand shield points protect against dimensional stress during\nsustained multi-layer extraction operations. Nine utility slots\naccommodate the most advanced sensor and extraction systems the\nCollective has ever produced. The Manifold draws ore, gas, and ice\nalike from overlapping dimensional layers, and folds all three into\nits holds — a capability unique to this vessel. The Collective\nclaims the Manifold \&#34;accelerates resource regeneration\&#34; in depleted fields by pulling\nmatter through dimensional rifts. Other empires&#39; physicists consider\nthis claim impossible. The resources appear anyway.\n&#34;</span></div><div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Voidborn mining capital. Extracts resources from parallel dimensional layers. Harvests ore, gas, and ice simultaneously.&#34;</span> &rarr; <span class="diff-add">&#34;Voidborn mining capital. Extracts resources from parallel dimensional layers. Harvests and compresses ore, gas, and ice alike.&#34;</span></div><div class="diff-field"><span class="diff-field-name">inherent_capabilities:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-empty"></td><td class="diff-add">type: gas_cargo_efficiency, value: 50</td></tr><tr><td class="diff-empty"></td><td class="diff-add">type: gas_yield_bonus, value: 30</td></tr><tr><td class="diff-empty"></td><td class="diff-add">type: ice_cargo_efficiency, value: 50</td></tr><tr><td class="diff-empty"></td><td class="diff-add">type: ice_yield_bonus, value: 30</td></tr><tr><td class="diff-del">type: ore_cargo_efficiency, value: 40</td><td class="diff-add">type: ore_cargo_efficiency, value: 50</td></tr><tr><td class="diff-del">type: ore_yield_bonus, value: 40</td><td class="diff-add">type: ore_yield_bonus, value: 30</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">default_modules:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">damped_mining_head_ii</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">gas_harvester_iv</td></tr><tr><td class="diff-empty"></td><td class="diff-add">ice_harvester_iv</td></tr><tr><td class="diff-unchanged">mining_laser_v</td><td class="diff-unchanged">mining_laser_v</td></tr><tr><td class="diff-unchanged">mining_laser_v</td><td class="diff-unchanged">mining_laser_v</td></tr><tr><td class="diff-unchanged">mining_laser_v</td><td class="diff-unchanged">mining_laser_v</td></tr><tr><td class="diff-unchanged">mining_laser_v</td><td class="diff-unchanged">mining_laser_v</td></tr><tr><td class="diff-unchanged">shield_booster_iv</td><td class="diff-unchanged">shield_booster_iv</td></tr></tbody></table></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="skills">
+<div class="catalog-header">
+    <h3>Skills</h3>
+    <div class="catalog-counts">
+        
+        <span class="no-changes">unchanged</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+<p class="no-changes">No changes</p>
+
+</div>
+</div>
+
+<div class="catalog-section" id="facilities">
+<div class="catalog-header">
+    <h3>Facilities</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+12</span>
+        <span class="diff-del">&minus;12</span>
+        <span class="diff-mod">~0</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Claim Beacon Assembler <span class="text-muted">(claim_beacon_assembler)</span></li><li class="diff-add">+ Energy Shield Hardener Assembly Plant <span class="text-muted">(energy_shield_hardener_assembly_plant)</span></li><li class="diff-add">+ Energy Shield Hardener Fabrication Nexus <span class="text-muted">(energy_shield_hardener_fabrication_nexus)</span></li><li class="diff-add">+ Energy Shield Hardener Production Lab <span class="text-muted">(energy_shield_hardener_production_lab)</span></li><li class="diff-add">+ Energy Shield Hardener Workshop <span class="text-muted">(energy_shield_hardener_workshop)</span></li><li class="diff-add">+ Heavy Mine Launcher Assembly Line <span class="text-muted">(heavy_mine_launcher_assembly_line)</span></li><li class="diff-add">+ Marker Mine Assembly Line <span class="text-muted">(marker_mine_assembly_line)</span></li><li class="diff-add">+ Mine Launcher III Forge <span class="text-muted">(mine_launcher_iii_forge)</span></li><li class="diff-add">+ Mine Launcher III Foundry <span class="text-muted">(mine_launcher_iii_foundry)</span></li><li class="diff-add">+ Mine Launcher III Workshop <span class="text-muted">(mine_launcher_iii_workshop)</span></li><li class="diff-add">+ Proximity Mine Assembly Line <span class="text-muted">(proximity_mine_assembly_line)</span></li><li class="diff-add">+ Tracking Mine Assembly Line <span class="text-muted">(tracking_mine_assembly_line)</span></li></ul>
+<h4>Deletions</h4>
+<ul class="diff-list"><li class="diff-del">&minus; <a href="../facilities/production/mine_launcher_assembly.html">Mine Launcher Assembly</a> <span class="text-muted">(mine_launcher_assembly)</span></li><li class="diff-del">&minus; <a href="../facilities/production/mine_launcher_assembly_line.html">Mine Launcher Assembly Line</a> <span class="text-muted">(mine_launcher_assembly_line)</span></li><li class="diff-del">&minus; <a href="../facilities/production/proximity_mine_launcher_forge.html">Proximity Mine Launcher Forge</a> <span class="text-muted">(proximity_mine_launcher_forge)</span></li><li class="diff-del">&minus; <a href="../facilities/production/proximity_mine_launcher_foundry.html">Proximity Mine Launcher Foundry</a> <span class="text-muted">(proximity_mine_launcher_foundry)</span></li><li class="diff-del">&minus; <a href="../facilities/production/proximity_mine_launcher_workshop.html">Proximity Mine Launcher Workshop</a> <span class="text-muted">(proximity_mine_launcher_workshop)</span></li><li class="diff-del">&minus; <a href="../facilities/production/tracking_mine_launcher_forge.html">Tracking Mine Launcher Forge</a> <span class="text-muted">(tracking_mine_launcher_forge)</span></li><li class="diff-del">&minus; <a href="../facilities/production/tracking_mine_launcher_foundry.html">Tracking Mine Launcher Foundry</a> <span class="text-muted">(tracking_mine_launcher_foundry)</span></li><li class="diff-del">&minus; <a href="../facilities/production/tracking_mine_launcher_workshop.html">Tracking Mine Launcher Workshop</a> <span class="text-muted">(tracking_mine_launcher_workshop)</span></li><li class="diff-del">&minus; <a href="../facilities/production/void_mine_launcher_assembly.html">Void Mine Launcher Assembly</a> <span class="text-muted">(void_mine_launcher_assembly)</span></li><li class="diff-del">&minus; <a href="../facilities/production/void_mine_launcher_forge.html">Void Mine Launcher Forge</a> <span class="text-muted">(void_mine_launcher_forge)</span></li><li class="diff-del">&minus; <a href="../facilities/production/void_mine_launcher_foundry.html">Void Mine Launcher Foundry</a> <span class="text-muted">(void_mine_launcher_foundry)</span></li><li class="diff-del">&minus; <a href="../facilities/production/void_mine_launcher_workshop.html">Void Mine Launcher Workshop</a> <span class="text-muted">(void_mine_launcher_workshop)</span></li></ul>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="map">
+<div class="catalog-header">
+    <h3>Map</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+15</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~71</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ <a href="../systems/anvil_reach/index.html">Anvil Reach</a> <span class="text-muted">(anvil_reach)</span></li><li class="diff-add">+ <a href="../systems/bellows/index.html">Bellows</a> <span class="text-muted">(bellows)</span></li><li class="diff-add">+ <a href="../systems/cobalt_crucible/index.html">Cobalt Crucible</a> <span class="text-muted">(cobalt_crucible)</span></li><li class="diff-add">+ <a href="../systems/constant_radius/index.html">Constant Radius</a> <span class="text-muted">(constant_radius)</span></li><li class="diff-add">+ <a href="../systems/copper_beacon/index.html">Copper Beacon</a> <span class="text-muted">(copper_beacon)</span></li><li class="diff-add">+ <a href="../systems/dim_hearth/index.html">Dim Hearth</a> <span class="text-muted">(dim_hearth)</span></li><li class="diff-add">+ <a href="../systems/hollow_glare/index.html">Hollow Glare</a> <span class="text-muted">(hollow_glare)</span></li><li class="diff-add">+ <a href="../systems/kindling/index.html">Kindling</a> <span class="text-muted">(kindling)</span></li><li class="diff-add">+ <a href="../systems/patient_ember/index.html">Patient Ember</a> <span class="text-muted">(patient_ember)</span></li><li class="diff-add">+ <a href="../systems/picket_four/index.html">Picket Four</a> <span class="text-muted">(picket_four)</span></li><li class="diff-add">+ <a href="../systems/picket_nine/index.html">Picket Nine</a> <span class="text-muted">(picket_nine)</span></li><li class="diff-add">+ <a href="../systems/quench/index.html">Quench</a> <span class="text-muted">(quench)</span></li><li class="diff-add">+ <a href="../systems/spindle/index.html">Spindle</a> <span class="text-muted">(spindle)</span></li><li class="diff-add">+ <a href="../systems/tallowlight/index.html">Tallowlight</a> <span class="text-muted">(tallowlight)</span></li><li class="diff-add">+ <a href="../systems/wind_scar/index.html">Wind Scar</a> <span class="text-muted">(wind_scar)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../systems/ain/index.html">ain</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/alhena/index.html">alhena</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/alioth/index.html">alioth</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/almach/index.html">almach</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/alnair/index.html">alnair</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/altais/index.html">altais</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/aludra/index.html">aludra</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/alula/index.html">alula</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">8</span> &rarr; <span class="diff-add">9</span></div>
+<div class="diff-item-id"><a href="../systems/alzirr/index.html">alzirr</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/arcturus/index.html">arcturus</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/ash_lantern/index.html">ash_lantern</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/banked_fire/index.html">banked_fire</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/beid/index.html">beid</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/broad_cross/index.html">broad_cross</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/caph/index.html">caph</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/chalawan/index.html">chalawan</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/clicker/index.html">clicker</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/crossbar/index.html">crossbar</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/crushing_core/index.html">crushing_core</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/deep_range/index.html">deep_range</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">8</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/dheneb/index.html">dheneb</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/distant_light/index.html">distant_light</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/dry_socket/index.html">dry_socket</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/dull_penny/index.html">dull_penny</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/far_shelf/index.html">far_shelf</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/gacrux/index.html">gacrux</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/glenhaven/index.html">glenhaven</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/gliese_229/index.html">gliese_229</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/gsc_0036/index.html">gsc_0036</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/hadar/index.html">hadar</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/half_life/index.html">half_life</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/halfpenny/index.html">halfpenny</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/harborlight/index.html">harborlight</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/hd_10647/index.html">hd_10647</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/ironpeak/index.html">ironpeak</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/kapteyn_5/index.html">kapteyn_5</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/kettle/index.html">kettle</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/last_lamp/index.html">last_lamp</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/lights_out/index.html">lights_out</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/long_count/index.html">long_count</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/marfik/index.html">marfik</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/mile_mark/index.html">mile_mark</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/mirfak/index.html">mirfak</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/nightveil/index.html">nightveil</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/nusakan/index.html">nusakan</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">8</span> &rarr; <span class="diff-add">9</span></div>
+<div class="diff-item-id"><a href="../systems/ochre_drift/index.html">ochre_drift</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/old_clock/index.html">old_clock</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/pale_coin/index.html">pale_coin</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/pinch/index.html">pinch</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/praecipua/index.html">praecipua</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/rattle/index.html">rattle</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/regor/index.html">regor</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/regulus/index.html">regulus</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/revati/index.html">revati</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/rimewater/index.html">rimewater</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/ross_128/index.html">ross_128</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/rukbat/index.html">rukbat</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/sabik/index.html">sabik</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/sadalmelik/index.html">sadalmelik</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/schedar/index.html">schedar</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/sleeper/index.html">sleeper</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/spindown/index.html">spindown</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/stonecrest/index.html">stonecrest</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/strobe/index.html">strobe</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/sulafat/index.html">sulafat</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/tabit/index.html">tabit</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/the_telescope/index.html">the_telescope</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/ticker/index.html">ticker</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div><div class="diff-field"><span class="diff-field-name">connections:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">clicker</td><td class="diff-unchanged">clicker</td></tr><tr><td class="diff-empty"></td><td class="diff-add">picket_four</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/tin_roof/index.html">tin_roof</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/tureis/index.html">tureis</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/whiteout/index.html">whiteout</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">7</span></div>
+
+
+</div>
+</div>
+
+</main>
+<script>
+(function() {
+    var toggle = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark') root.classList.add('dark');
+    if (toggle) toggle.addEventListener('click', function() {
+        root.classList.toggle('dark');
+        localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+})();
+</script>
+</body>
+</html>

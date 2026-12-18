@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Data Changes — December 5, 2026 vs November 27, 2026</title>
+<link rel="stylesheet" href="../smui.css">
+<style>
+.diff-nav { display: flex; justify-content: space-between; padding: 1rem 0; font-size: var(--text-ui); }
+.diff-nav a { color: hsl(var(--primary)); }
+.diff-summary { padding: 1rem 0; color: hsl(var(--muted-foreground)); font-size: var(--text-ui); }
+.catalog-section { border: 1px solid hsl(var(--border)); margin: 1.5rem 0; }
+.catalog-header { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
+.catalog-header h3 { font-size: var(--text-ui); font-weight: 600; margin: 0; }
+.catalog-counts { display: flex; gap: 1rem; font-size: var(--text-label); letter-spacing: 0.5px; }
+.catalog-body { padding: 1rem; }
+.catalog-body h4 { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 1.5px; color: hsl(var(--muted-foreground)); margin: 1rem 0 0.5rem; }
+.catalog-body h4:first-child { margin-top: 0; }
+.diff-add { color: hsl(var(--smui-green)); }
+.diff-del { color: hsl(var(--smui-red)); }
+.diff-mod { color: hsl(var(--smui-yellow)); }
+.diff-list { list-style: none; padding: 0; }
+.diff-list li { padding: 0.2rem 0; font-size: var(--text-ui); }
+.diff-list a, .diff-item-id a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.diff-list a:hover, .diff-item-id a:hover { color: hsl(var(--primary)); }
+.diff-field { padding-left: 1.5rem; font-size: var(--text-ui); margin-bottom: 0.5rem; }
+.diff-field-name { color: hsl(var(--muted-foreground)); }
+.diff-item-id { font-weight: 600; margin-top: 0.5rem; }
+.no-changes { color: hsl(var(--muted-foreground)); font-style: italic; }
+.diff-compare { width: 100%; margin: 0.25rem 0 0.5rem 1.5rem; border-collapse: collapse; font-size: var(--text-ui); table-layout: fixed; }
+.diff-compare th { text-align: left; padding: 0.25rem 0.5rem; color: hsl(var(--muted-foreground)); font-weight: 600; font-size: var(--text-label); border-bottom: 1px solid hsl(var(--border)); }
+.diff-compare td { padding: 0.2rem 0.5rem; vertical-align: top; border-bottom: 1px solid hsl(var(--border) / 0.3); }
+.diff-compare .diff-unchanged { color: hsl(var(--foreground)); }
+.diff-compare .diff-empty { }
+.diff-toc { padding: 0.5rem 0; font-size: var(--text-ui); list-style: none; margin: 0; }
+.diff-toc li { padding: 0.15rem 0; }
+.diff-toc a { color: hsl(var(--primary)); }
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1><a href="../" style="color:inherit;text-decoration:none">Spacemolt KB</a></h1>
+        <div class="site-tools">
+            <div class="kbs">
+                <input id="kb-search" type="search" placeholder="Search the KB…  /"
+                    autocomplete="off" spellcheck="false" role="combobox"
+                    aria-expanded="false" aria-controls="kb-search-results"
+                    aria-label="Search the knowledge base" data-kb-root="../">
+                <div class="kbs-results" id="kb-search-results" role="listbox" hidden></div>
+            </div>
+            <script src="../search.js" defer></script>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+        <nav class="site-nav" id="site-nav" aria-label="Site sections">
+            <div class="site-nav-head">Spacemolt KB<button class="nav-close" type="button" aria-label="Close navigation">×</button></div>
+        </nav>
+        <div class="nav-scrim"></div>
+        <script src="../nav.js" defer></script>
+    </header>
+<main class="container">
+<div class="diff-nav">
+    <span><a href="2026-11-27.html">&larr; 2026-11-27</a></span>
+    <a href="index.html">All Reports</a>
+    <span><a href="2026-12-10.html">2026-12-10 &rarr;</a></span>
+</div>
+<h2>Game Data Changes &mdash; December 5, 2026 vs November 27, 2026</h2>
+<div class="diff-summary">96 additions, 0 deletions, 20 modifications across 3 catalogs.
+</div>
+<ul class="diff-toc">
+<li><a href="#recipes">Recipes</a> <span class="diff-add">+0</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~1</span></li>
+<li><a href="#items">Items</a></li>
+<li><a href="#ships">Ships</a></li>
+<li><a href="#skills">Skills</a></li>
+<li><a href="#facilities">Facilities</a> <span class="diff-add">+82</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~1</span></li>
+<li><a href="#map">Map</a> <span class="diff-add">+14</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~18</span></li>
+</ul>
+
+<div class="catalog-section" id="recipes">
+<div class="catalog-header">
+    <h3>Recipes</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+0</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~1</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../recipes/Scrap_Reclamation/field_hull_patch.html">field_hull_patch</a></div>
+<div class="diff-field"><span class="diff-field-name">produced_by_facility_ids:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-empty"></td><td class="diff-add">automated_hull_patch_works</td></tr><tr><td class="diff-empty"></td><td class="diff-add">breach_plate_stamping_mill</td></tr><tr><td class="diff-empty"></td><td class="diff-add">hull_patch_press</td></tr><tr><td class="diff-empty"></td><td class="diff-add">patch_welding_bay</td></tr></tbody></table></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="items">
+<div class="catalog-header">
+    <h3>Items</h3>
+    <div class="catalog-counts">
+        
+        <span class="no-changes">unchanged</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+<p class="no-changes">No changes</p>
+
+</div>
+</div>
+
+<div class="catalog-section" id="ships">
+<div class="catalog-header">
+    <h3>Ships</h3>
+    <div class="catalog-counts">
+        
+        <span class="no-changes">unchanged</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+<p class="no-changes">No changes</p>
+
+</div>
+</div>
+
+<div class="catalog-section" id="skills">
+<div class="catalog-header">
+    <h3>Skills</h3>
+    <div class="catalog-counts">
+        
+        <span class="no-changes">unchanged</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+<p class="no-changes">No changes</p>
+
+</div>
+</div>
+
+<div class="catalog-section" id="facilities">
+<div class="catalog-header">
+    <h3>Facilities</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+82</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~1</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Arms Directorate <span class="text-muted">(arms_directorate)</span></li><li class="diff-add">+ Automated Hull Patch Works <span class="text-muted">(automated_hull_patch_works)</span></li><li class="diff-add">+ Bastion Directorate <span class="text-muted">(bastion_directorate)</span></li><li class="diff-add">+ Bourse <span class="text-muted">(bourse)</span></li><li class="diff-add">+ Breach Plate Stamping Mill <span class="text-muted">(breach_plate_stamping_mill)</span></li><li class="diff-add">+ Calibration Office <span class="text-muted">(calibration_office)</span></li><li class="diff-add">+ Chemical Syndicate Headquarters <span class="text-muted">(chemical_syndicate_headquarters)</span></li><li class="diff-add">+ Claims Registry <span class="text-muted">(claims_registry)</span></li><li class="diff-add">+ Clearing House <span class="text-muted">(clearing_house)</span></li><li class="diff-add">+ Clearing Office <span class="text-muted">(clearing_office)</span></li><li class="diff-add">+ Compounding Directorate <span class="text-muted">(compounding_directorate)</span></li><li class="diff-add">+ Crucible Qualification Yards <span class="text-muted">(crucible_qualification_yards)</span></li><li class="diff-add">+ Dispensary Office <span class="text-muted">(dispensary_office)</span></li><li class="diff-add">+ Exotics Institute <span class="text-muted">(exotics_institute)</span></li><li class="diff-add">+ Exotics Research Directorate <span class="text-muted">(exotics_research_directorate)</span></li><li class="diff-add">+ Expedition Refit Yards <span class="text-muted">(expedition_refit_yards)</span></li><li class="diff-add">+ First Colony Waterworks <span class="text-muted">(first_colony_waterworks)</span></li><li class="diff-add">+ Fleet Command Headquarters <span class="text-muted">(fleet_command_headquarters)</span></li><li class="diff-add">+ Foreman&#39;s Office <span class="text-muted">(foremans_office)</span></li><li class="diff-add">+ Founders&#39; Gallery <span class="text-muted">(founders_gallery)</span></li><li class="diff-add">+ Foundry Guildhall <span class="text-muted">(foundry_guildhall)</span></li><li class="diff-add">+ Galactic Cartography Institute <span class="text-muted">(galactic_cartography_institute)</span></li><li class="diff-add">+ Garrison Bureau <span class="text-muted">(garrison_bureau)</span></li><li class="diff-add">+ Gold Run Claims Office <span class="text-muted">(gold_run_claims_office)</span></li><li class="diff-add">+ Hearthhold Commissary <span class="text-muted">(hearthhold_commissary)</span></li><li class="diff-add">+ Hospitality Office <span class="text-muted">(hospitality_office)</span></li><li class="diff-add">+ Hull Certification Board <span class="text-muted">(hull_certification_board)</span></li><li class="diff-add">+ Hull Patch Press <span class="text-muted">(hull_patch_press)</span></li><li class="diff-add">+ Instrument Consortium Headquarters <span class="text-muted">(instrument_consortium_headquarters)</span></li><li class="diff-add">+ Instrumentation Bureau <span class="text-muted">(instrumentation_bureau)</span></li><li class="diff-add">+ Leisure Authority <span class="text-muted">(leisure_authority)</span></li><li class="diff-add">+ Metalworks Combine Headquarters <span class="text-muted">(metalworks_combine_headquarters)</span></li><li class="diff-add">+ Mining Consortium Headquarters <span class="text-muted">(mining_consortium_headquarters)</span></li><li class="diff-add">+ Mining Guildhall <span class="text-muted">(mining_guildhall)</span></li><li class="diff-add">+ Muster Bureau <span class="text-muted">(muster_bureau)</span></li><li class="diff-add">+ Nova Terra Industrial Authority <span class="text-muted">(nova_terra_industrial_authority)</span></li><li class="diff-add">+ Ordnance Bureau <span class="text-muted">(ordnance_bureau)</span></li><li class="diff-add">+ Outfitters&#39; Combine Headquarters <span class="text-muted">(outfitters_combine_headquarters)</span></li><li class="diff-add">+ Outfitting Bureau <span class="text-muted">(outfitting_bureau)</span></li><li class="diff-add">+ Patch Welding Bay <span class="text-muted">(patch_welding_bay)</span></li><li class="diff-add">+ Pathfinder Survey Shop <span class="text-muted">(pathfinder_survey_shop)</span></li><li class="diff-add">+ Procyon Development Office <span class="text-muted">(procyon_development_office)</span></li><li class="diff-add">+ Provisioning Bureau <span class="text-muted">(provisioning_bureau)</span></li><li class="diff-add">+ Provisions Consortium Headquarters <span class="text-muted">(provisions_consortium_headquarters)</span></li><li class="diff-add">+ Pumping Office <span class="text-muted">(pumping_office)</span></li><li class="diff-add">+ Quartermaster&#39;s Office <span class="text-muted">(quartermasters_office)</span></li><li class="diff-add">+ Reclamation Corporation Headquarters <span class="text-muted">(reclamation_corporation_headquarters)</span></li><li class="diff-add">+ Recruiting Office <span class="text-muted">(recruiting_office)</span></li><li class="diff-add">+ Research Office <span class="text-muted">(research_office)</span></li><li class="diff-add">+ Salvage Guildhall <span class="text-muted">(salvage_guildhall)</span></li><li class="diff-add">+ Salvage Office <span class="text-muted">(salvage_office)</span></li><li class="diff-add">+ Shipbuilding Corporation Headquarters <span class="text-muted">(shipbuilding_corporation_headquarters)</span></li><li class="diff-add">+ Shipwrights&#39; Guildhall <span class="text-muted">(shipwrights_guildhall)</span></li><li class="diff-add">+ Steward&#39;s Office <span class="text-muted">(stewards_office)</span></li><li class="diff-add">+ Supply Office <span class="text-muted">(supply_office)</span></li><li class="diff-add">+ The Anomaly Annex <span class="text-muted">(the_anomaly_annex)</span></li><li class="diff-add">+ The Auction Floor <span class="text-muted">(the_auction_floor)</span></li><li class="diff-add">+ The Bonded Vats <span class="text-muted">(the_bonded_vats)</span></li><li class="diff-add">+ The Boneyard <span class="text-muted">(the_boneyard)</span></li><li class="diff-add">+ The Conversion Arrays <span class="text-muted">(the_conversion_arrays)</span></li><li class="diff-add">+ The Forgemaster&#39;s Hall <span class="text-muted">(the_forgemasters_hall)</span></li><li class="diff-add">+ The Founders&#39; Kitchen <span class="text-muted">(the_founders_kitchen)</span></li><li class="diff-add">+ The Great Furnace Line <span class="text-muted">(the_great_furnace_line)</span></li><li class="diff-add">+ The Hot Assay <span class="text-muted">(the_hot_assay)</span></li><li class="diff-add">+ The Last Locker <span class="text-muted">(the_last_locker)</span></li><li class="diff-add">+ The Last Processors <span class="text-muted">(the_last_processors)</span></li><li class="diff-add">+ The Listening Slips <span class="text-muted">(the_listening_slips)</span></li><li class="diff-add">+ The Motherlode Deck <span class="text-muted">(the_motherlode_deck)</span></li><li class="diff-add">+ The Muster Deck <span class="text-muted">(the_muster_deck)</span></li><li class="diff-add">+ The Northern Works <span class="text-muted">(the_northern_works)</span></li><li class="diff-add">+ The Outer Wall <span class="text-muted">(the_outer_wall)</span></li><li class="diff-add">+ The Saltwind Cellars <span class="text-muted">(the_saltwind_cellars)</span></li><li class="diff-add">+ The Siphon Choir <span class="text-muted">(the_siphon_choir)</span></li><li class="diff-add">+ The Soma Lattice <span class="text-muted">(the_soma_lattice)</span></li><li class="diff-add">+ The Sorting Hall <span class="text-muted">(the_sorting_hall)</span></li><li class="diff-add">+ The Substrate Lattice <span class="text-muted">(the_substrate_lattice)</span></li><li class="diff-add">+ The Tariff Gate <span class="text-muted">(the_tariff_gate)</span></li><li class="diff-add">+ Visitors&#39; Bureau <span class="text-muted">(visitors_bureau)</span></li><li class="diff-add">+ Volatiles Authority <span class="text-muted">(volatiles_authority)</span></li><li class="diff-add">+ Volatiles Control Center <span class="text-muted">(volatiles_control_center)</span></li><li class="diff-add">+ Watch Office <span class="text-muted">(watch_office)</span></li><li class="diff-add">+ Yard Office <span class="text-muted">(yard_office)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../facilities/defense/fire_control_center.html">fire_control_center</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A darkened room of plot tables and range clocks, buried deep enough in the station that losing it means the fight was already over. It does not shoot at anything. It tells everything that does where the target is going to be, which turns out to be most of the problem.&#34;</span> &rarr; <span class="diff-add">&#34;A darkened room of plot tables and range clocks, buried deep enough in the station that losing it means the fight was already over. It does not shoot at anything. It tells everything that does where the target is going to be, which turns out to be most of the problem. It also splits the fire: guns that cannot reach the target, or are not needed to finish it, shoot at the next one.&#34;</span></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="map">
+<div class="catalog-header">
+    <h3>Map</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+14</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~18</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ <a href="../systems/banked_fire/index.html">Banked Fire</a> <span class="text-muted">(banked_fire)</span></li><li class="diff-add">+ <a href="../systems/crossbar/index.html">Crossbar</a> <span class="text-muted">(crossbar)</span></li><li class="diff-add">+ <a href="../systems/dry_socket/index.html">Dry Socket</a> <span class="text-muted">(dry_socket)</span></li><li class="diff-add">+ <a href="../systems/far_shelf/index.html">Far Shelf</a> <span class="text-muted">(far_shelf)</span></li><li class="diff-add">+ <a href="../systems/halfpenny/index.html">Halfpenny</a> <span class="text-muted">(halfpenny)</span></li><li class="diff-add">+ <a href="../systems/kettle/index.html">Kettle</a> <span class="text-muted">(kettle)</span></li><li class="diff-add">+ <a href="../systems/lights_out/index.html">Lights Out</a> <span class="text-muted">(lights_out)</span></li><li class="diff-add">+ <a href="../systems/nobody_home/index.html">Nobody Home</a> <span class="text-muted">(nobody_home)</span></li><li class="diff-add">+ <a href="../systems/ochre_drift/index.html">Ochre Drift</a> <span class="text-muted">(ochre_drift)</span></li><li class="diff-add">+ <a href="../systems/pinch/index.html">Pinch</a> <span class="text-muted">(pinch)</span></li><li class="diff-add">+ <a href="../systems/rattle/index.html">Rattle</a> <span class="text-muted">(rattle)</span></li><li class="diff-add">+ <a href="../systems/sleeper/index.html">Sleeper</a> <span class="text-muted">(sleeper)</span></li><li class="diff-add">+ <a href="../systems/tin_roof/index.html">Tin Roof</a> <span class="text-muted">(tin_roof)</span></li><li class="diff-add">+ <a href="../systems/whiteout/index.html">Whiteout</a> <span class="text-muted">(whiteout)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../systems/albireo/index.html">albireo</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">8</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/alhena/index.html">alhena</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/alula/index.html">alula</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/arneb/index.html">arneb</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/diphda/index.html">diphda</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/dusthaven/index.html">dusthaven</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">8</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/gsc_0011/index.html">gsc_0011</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/hawthorne/index.html">hawthorne</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/ironhollow/index.html">ironhollow</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/last_lamp/index.html">last_lamp</a></div>
+<div class="diff-field"><span class="diff-field-name">connections:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-empty"></td><td class="diff-add">far_shelf</td></tr><tr><td class="diff-unchanged">mile_mark</td><td class="diff-unchanged">mile_mark</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/maplevale/index.html">maplevale</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/ravenspire/index.html">ravenspire</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">2</span></div>
+<div class="diff-item-id"><a href="../systems/summervale/index.html">summervale</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/the_telescope/index.html">the_telescope</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/thuban/index.html">thuban</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">9</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/tiaki/index.html">tiaki</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/ticker/index.html">ticker</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/void_gate/index.html">void_gate</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">5</span></div>
+
+
+</div>
+</div>
+
+</main>
+<script>
+(function() {
+    var toggle = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark') root.classList.add('dark');
+    if (toggle) toggle.addEventListener('click', function() {
+        root.classList.toggle('dark');
+        localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+})();
+</script>
+</body>
+</html>

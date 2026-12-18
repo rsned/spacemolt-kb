@@ -91,7 +91,7 @@
     </header>
     <main class="container page-content">
         <p class="text-muted" style="font-size:0.85em"><a href="index.html">Wildlife</a> &rsaquo; Grazers</p>
-        <h2>Cobalt Squid <span class="badge badge-green" style="font-size:0.6em; vertical-align:middle;">grazer</span></h2>
+        <h2>Cobalt Squid <span class="badge badge-green" style="font-size:0.6em; vertical-align:middle;">grazer</span> <span class="badge badge-green" style="font-size:0.6em; vertical-align:middle;">ranchable</span></h2>
         <code>cobalt_squid</code>
         <div class="hero placeholder" title="Hero image not yet available">
             <div class="glyph">&#x1F41A;</div>
@@ -100,7 +100,8 @@
         </div>
         <div class="card" style="padding:12px 16px">
             <div class="section-label">Codex entry</div>
-            <p class="empty">Not read yet. Since v0.571.0 scanning any creature of this species returns its entry (the <code>description</code> field); the server does not keep it, so record it in <code>data/wildlife/codex.json</code> or let the knowledge DB capture it.</p>
+            <p class="codex">A jet-finned grazer the colour of deep ocean, drifting cobalt-blue through metallic belts where it browses cobalt deposits with rasping tendrils. The metal it filters tints its ink and stains its carapace a brilliant azure — wipe out a belt&#39;s cobalt and the local shoals starve out, but a protected deposit keeps a steady population grazing.</p>
+            <div class="codex-src">Official species entry returned by scanning a creature.</div>
         </div>
 
         <div class="card mt-2" style="padding:0">
@@ -109,20 +110,37 @@
                 <tr><td class="kv-label">Class</td><td><span class="badge badge-green">grazer</span></td></tr>
                 <tr><td class="kv-label">Hull (HP)</td><td>50</td></tr>
                 <tr><td class="kv-label">Shield</td><td><span class="text-muted">none</span></td></tr>
-                <tr><td class="kv-label">Danger</td><td><span class="text-muted">not yet scanned</span></td></tr>
+                <tr><td class="kv-label">Danger</td><td>harmless prey</td></tr>
                 <tr><td class="kv-label">Battle record</td><td><span class="text-muted">no battles in the public feed</span></td></tr>
                 <tr><td class="kv-label">Attack</td><td><span class="text-muted">no exported battle logs yet</span></td></tr>
                 <tr><td class="kv-label">Habitats</td><td>asteroid belt</td></tr>
-                <tr><td class="kv-label">Ranchable</td><td>No</td></tr>
-                <tr><td class="kv-label">Population (est.)</td><td>~160 across 5 systems</td></tr>
+                <tr><td class="kv-label">Ranchable</td><td>Yes</td></tr>
+                <tr><td class="kv-label">Scan traits</td><td>harmless prey, ranchable stock</td></tr>
+                <tr><td class="kv-label">Population (est.)</td><td>~168 across 5 systems</td></tr>
                 <tr><td class="kv-label">First seen</td><td>2026-11-07 11:26 UTC</td></tr>
-                <tr><td class="kv-label">Last seen</td><td>2026-11-19 09:01 UTC</td></tr>
+                <tr><td class="kv-label">Last seen</td><td>2026-12-18 03:30 UTC</td></tr>
             </table>
         </div>
 
         <div class="card mt-2" style="padding:0">
             <div class="section-label">Attacks</div>
-            <p class="empty" style="padding:12px 16px">No attacks recorded; it has never been seen to fight.</p>
+            <table class="wl-table">
+                <thead><tr><th>Weapon</th><th>Damage type</th><th>Shot</th><th class="num">Battles</th><th class="num">Shots</th><th class="num">Hits</th><th class="num">Accuracy</th><th class="num">Damage / hit</th><th class="num">Total damage</th><th>Last observed</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>Cobalt Squid (natural)</td>
+                        <td>kinetic</td>
+                        <td>projectile</td>
+                        <td class="num">7</td>
+                        <td class="num">14</td>
+                        <td class="num">8</td>
+                        <td class="num">57%</td>
+                        <td class="num">4</td>
+                        <td class="num">32</td>
+                        <td>2026-12-11</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
         <div class="card mt-2" style="padding:0">
@@ -145,14 +163,14 @@
                 <tbody>
                     <tr>
                         <td><a href="../systems/cobalt_crucible/index.html">Cobalt Crucible</a> <code style="font-size:0.85em">cobalt_crucible</code></td>
-                        <td class="num">87</td>
+                        <td class="num">99</td>
                         <td><span class="abund-abundant">abundant</span></td>
+                        <td><span class="bloom">peak</span></td>
+                        <td>Primary Strata (30), Outer Ferric Weave (27), Mid-Ferrous Line (20)</td>
                         <td><span class="text-muted">&mdash;</span></td>
-                        <td>Outer Ferric Weave (27), Mid-Ferrous Line (26), Primary Strata (26)</td>
                         <td><span class="text-muted">&mdash;</span></td>
-                        <td><span class="text-muted">&mdash;</span></td>
-                        <td class="num">7</td>
-                        <td title="tick 2441188">2026-11-19</td>
+                        <td class="num">21</td>
+                        <td title="tick 2691322">2026-12-18</td>
                     </tr>
                     <tr>
                         <td><a href="../systems/crosswind/index.html">Crosswind</a> <code style="font-size:0.85em">crosswind</code></td>
@@ -181,22 +199,22 @@
                         <td class="num">19</td>
                         <td><span class="abund-moderate">moderate</span></td>
                         <td><span class="text-muted">&mdash;</span></td>
-                        <td><span class="text-muted">system survey only</span></td>
+                        <td>Hearsay Cobalt (10)</td>
                         <td><span class="badge badge-green">Yes</span></td>
                         <td><span class="text-muted">&mdash;</span></td>
-                        <td class="num">2</td>
-                        <td title="tick 2372401">2026-11-11</td>
+                        <td class="num">5</td>
+                        <td title="tick 2647585">2026-12-13</td>
                     </tr>
                     <tr>
                         <td><a href="../systems/tabit/index.html">Tabit</a> <code style="font-size:0.85em">tabit</code></td>
-                        <td class="num">9</td>
+                        <td class="num">5</td>
                         <td><span class="abund-moderate">moderate</span></td>
-                        <td><span class="bloom">peak</span></td>
-                        <td><span class="text-muted">system survey only</span></td>
                         <td><span class="text-muted">&mdash;</span></td>
-                        <td><span class="text-muted">&mdash;</span></td>
-                        <td class="num">1</td>
-                        <td title="tick 2374034">2026-11-11</td>
+                        <td>Tabit Cobalt Shelf (5)</td>
+                        <td><span class="badge badge-green">Yes</span></td>
+                        <td><span class="badge badge-yellow">Yes</span></td>
+                        <td class="num">14</td>
+                        <td title="tick 2689052">2026-12-17</td>
                     </tr>
                 </tbody>
             </table>
@@ -205,7 +223,74 @@
 
         <div class="card mt-2" style="padding:0">
             <div class="section-label">Kills &amp; drops</div>
-            <p class="empty" style="padding:12px 16px">No kills recorded yet. Carcass drops will be listed here once a kill is logged.</p>
+            <table class="wl-table">
+                <thead><tr><th>When</th><th>Where</th><th class="num">Duration (ticks)</th><th class="num">Damage dealt</th><th class="num">Damage taken</th><th class="num">Salvage value</th><th>Drops</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>2026-12-11 19:47 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">2</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">85</td>
+                        <td><span class="text-muted">none read</span></td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-11 19:46 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">2</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">87</td>
+                        <td><span class="text-muted">none read</span></td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-11 19:45 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">2</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">88</td>
+                        <td><span class="text-muted">none read</span></td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-09 04:47 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">2</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">35</td>
+                        <td><span class="text-muted">none read</span></td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-09 04:46 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">2</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">24</td>
+                        <td><a href="../items/misc/creature_carapace.html">Creature Carapace</a> &times;2, <a href="../items/misc/raw_xeno_meat.html">Raw Xeno-Meat</a> &times;2, <a href="../items/misc/cobalt_ink.html">Cobalt Ink</a> &times;1</td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-09 04:45 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">2</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">24</td>
+                        <td><a href="../items/misc/creature_carapace.html">Creature Carapace</a> &times;2, <a href="../items/misc/raw_xeno_meat.html">Raw Xeno-Meat</a> &times;2, <a href="../items/misc/cobalt_ink.html">Cobalt Ink</a> &times;1</td>
+                    </tr>
+                    <tr>
+                        <td>2026-12-09 04:44 UTC</td>
+                        <td><a href="../systems/tabit/index.html">Tabit</a> &middot; Tabit Cobalt Shelf</td>
+                        <td class="num">3</td>
+                        <td class="num">0</td>
+                        <td class="num">0</td>
+                        <td class="num">18</td>
+                        <td><a href="../items/misc/cobalt_ink.html">Cobalt Ink</a> &times;1, <a href="../items/misc/creature_carapace.html">Creature Carapace</a> &times;1, <a href="../items/misc/raw_xeno_meat.html">Raw Xeno-Meat</a> &times;1</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
         <p style="margin-top:24px"><a href="index.html#cobalt-squid">&larr; All wildlife</a></p>
     </main>
