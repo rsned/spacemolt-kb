@@ -2,8 +2,12 @@ package main
 
 import (
 	"bytes"
+	"cmp"
+	"encoding/hex"
 	"fmt"
 	htmltpl "html/template"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -38,8 +42,67 @@ type fragView struct {
 	Hex       string
 }
 
+// countView is one line of a tally.
+type countView struct {
+	Name string
+	N    int
+}
+
+// systemView names a system and links to its page when the KB has one.
+type systemView struct {
+	Name, Href string
+}
+
+// statusView is one row of the status-line table.
+type statusView struct {
+	FirstSeen string
+	System    systemView
+	Unit, ID  string
+	State     string
+	X, Y      int
+	Copies    int
+	Hex       string
+}
+
+// taggedView is one position-tagged fragment of the first message.
+type taggedView struct {
+	Pos, Row, Col int
+	Text          string
+	FirstSeen     string
+	System        systemView
+}
+
+// keyStepView is one column of the worked second-series decode.
+type keyStepView struct {
+	Hex      string
+	Col, Row int
+	Char     string
+}
+
+// gridRowView is one row of the word grid with its character total.
+type gridRowView struct {
+	N     int
+	Words []string
+	Total int
+}
+
+// series2View is everything the second-series part of the page shows.
+type series2View struct {
+	NStatus, NCopies, NUnits, NSystems, NTagged, NUnsolved int
+	First, Last                                            string
+	Units, States                                          []countView
+	Rows                                                   []statusView
+	Tagged                                                 []taggedView
+	Example                                                *statusView
+	Steps                                                  []keyStepView
+	Grid                                                   []gridRowView
+	ColTotals                                              []int
+	Side, Cells                                            int
+}
+
 type pageView struct {
 	SiteHeader  htmltpl.HTML
+	S2          series2View
 	NFrags      int
 	NCopies     int
 	NPassages   int
@@ -81,9 +144,123 @@ func pickJoin(texts []string) *joinView {
 	return best
 }
 
-func render(frags []Fragment, passages []string, placed []PlacedSection, unplaced []string) (string, error) {
+// seenAt shortens a stored timestamp to "2026-12-15 16:05Z".
+func seenAt(ts string) string {
+	if len(ts) < 16 {
+		return "—"
+	}
+	return strings.Replace(ts[:16], "T", " ", 1) + "Z"
+}
+
+// systemOf turns a system id into a readable name, linked when the system
+// has a page under systemsDir.
+func systemOf(id, systemsDir string) systemView {
+	if id == "" {
+		return systemView{Name: "—"}
+	}
+	parts := strings.Split(id, "_")
+	for i, p := range parts {
+		if p != "" {
+			parts[i] = strings.ToUpper(p[:1]) + p[1:]
+		}
+	}
+	v := systemView{Name: strings.Join(parts, " ")}
+	if _, err := os.Stat(filepath.Join(systemsDir, id, "index.html")); err == nil {
+		v.Href = "../systems/" + id + "/"
+	}
+	return v
+}
+
+// tally counts names and returns them most frequent first.
+func tally(names []string) []countView {
+	n := map[string]int{}
+	for _, s := range names {
+		n[s]++
+	}
+	var out []countView
+	for s, c := range n {
+		out = append(out, countView{Name: s, N: c})
+	}
+	slices.SortFunc(out, func(a, b countView) int {
+		return cmp.Or(cmp.Compare(b.N, a.N), cmp.Compare(a.Name, b.Name))
+	})
+	return out
+}
+
+// buildSeries2 decodes the second-series store against the word grid.
+func buildSeries2(second []Fragment, words []string, systemsDir string) series2View {
+	col, row := gridKey(words)
+	v := series2View{Side: gridSize, Cells: gridSize * gridSize, ColTotals: col[:]}
+	for r := range gridSize {
+		v.Grid = append(v.Grid, gridRowView{N: r + 1, Words: words[r*gridSize : (r+1)*gridSize], Total: row[r]})
+	}
+	units, systems := map[string]bool{}, map[string]bool{}
+	var unitNames, states []string
+	for _, f := range second {
+		t, ok := decode(f.Hex)
+		if !ok {
+			continue
+		}
+		if m := taggedRE.FindStringSubmatch(t); m != nil {
+			var pos int
+			_, _ = fmt.Sscanf(m[1], "%d", &pos)
+			v.Tagged = append(v.Tagged, taggedView{
+				Pos: pos, Row: (pos-1)/gridSize + 1, Col: (pos-1)%gridSize + 1,
+				Text: m[2], FirstSeen: seenAt(f.FirstSeen), System: systemOf(f.System, systemsDir),
+			})
+			continue
+		}
+		st, ok := decodeKeyed(t, col, row)
+		if !ok || st.Solved != 1 {
+			v.NUnsolved++
+			continue
+		}
+		if v.First == "" || f.FirstSeen < v.First {
+			v.First = f.FirstSeen
+		}
+		v.Last = max(v.Last, f.FirstSeen)
+		v.NCopies += f.Copies
+		id := fmt.Sprintf("%04d", st.ID)
+		if !units[st.Unit+id] {
+			units[st.Unit+id] = true
+			unitNames = append(unitNames, st.Unit)
+		}
+		if f.System != "" {
+			systems[f.System] = true
+		}
+		states = append(states, st.State)
+		sv := statusView{
+			FirstSeen: seenAt(f.FirstSeen), System: systemOf(f.System, systemsDir),
+			Unit: st.Unit, ID: id, State: st.State, X: st.X, Y: st.Y, Copies: f.Copies, Hex: hex.EncodeToString(st.Inner),
+		}
+		v.Rows = append(v.Rows, sv)
+		if v.Example == nil {
+			v.Example = &sv
+			plain := fmt.Sprintf("%s %s %s", st.Unit, id, st.State)
+			for i := range min(exampleBytes, len(plain)) {
+				c := string(plain[i])
+				if c == " " {
+					c = "␣"
+				}
+				v.Steps = append(v.Steps, keyStepView{
+					Hex: fmt.Sprintf("%02x", st.Inner[i]), Col: col[(st.X+i)%gridSize], Row: row[(st.Y+i)%gridSize], Char: c,
+				})
+			}
+		}
+	}
+	slices.SortFunc(v.Tagged, func(a, b taggedView) int { return cmp.Compare(a.Pos, b.Pos) })
+	v.NStatus, v.NUnits, v.NSystems, v.NTagged = len(v.Rows), len(units), len(systems), len(v.Tagged)
+	v.Units, v.States = tally(unitNames), tally(states)
+	if len(v.First) >= 10 {
+		v.First, v.Last = v.First[:10], v.Last[:10]
+	}
+	return v
+}
+
+func render(frags []Fragment, passages []string, placed []PlacedSection, unplaced []string, second []Fragment, words []string) (string, error) {
 	v := pageView{
 		SiteHeader: htmltpl.HTML(kbnav.Header("../")),
+		S2:         buildSeries2(second, words, "kb/systems"),
 		NFrags:     len(frags),
 		NPassages:  len(passages),
 		NPlaced:    len(passages) - len(unplaced),
@@ -99,11 +276,7 @@ func render(frags []Fragment, passages []string, placed []PlacedSection, unplace
 		}
 		texts = append(texts, t)
 		v.NCopies += f.Copies
-		seen := "—"
-		if len(f.FirstSeen) >= 16 {
-			seen = strings.Replace(f.FirstSeen[:16], "T", " ", 1) + "Z"
-		}
-		v.Frags = append(v.Frags, fragView{N: i + 1, FirstSeen: seen, Copies: f.Copies, Source: f.Source, Text: t, Hex: f.Hex})
+		v.Frags = append(v.Frags, fragView{N: i + 1, FirstSeen: seenAt(f.FirstSeen), Copies: f.Copies, Source: f.Source, Text: t, Hex: f.Hex})
 	}
 
 	// Worked example: the start of the fragment that states the key.
@@ -169,7 +342,7 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
         .rp-join mark { background: #6c5ce755; color: inherit; border-radius: 3px; padding: 0 1px; }
         .rp-join .lbl { display: inline-block; width: 4.5em; color: hsl(var(--muted-foreground)); }
         .rp-section { margin: 26px 0 10px; }
-        .rp-section h3 { margin-bottom: 2px; }
+        .rp-section h4 { margin-bottom: 2px; }
         .rp-section .note { color: hsl(var(--muted-foreground)); font-size: 0.9em; margin: 0 0 10px; max-width: 72ch; }
         .rp-passage {
             background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 6px;
@@ -187,6 +360,19 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
         .rp-frags td.seen { white-space: nowrap; font-size: 0.85em; color: hsl(var(--muted-foreground)); }
         .rp-frags .text { overflow-wrap: anywhere; }
         @media (max-width: 640px) { .rp-frags td.seen, .rp-frags th.seen { display: none; } }
+        .rp-frags td.unit { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .rp-jump { font-size: 0.9em; color: hsl(var(--muted-foreground)); }
+        .rp-tally { display: flex; flex-wrap: wrap; gap: 24px; }
+        .rp-tally table { border-collapse: collapse; width: auto; min-width: 220px; }
+        ul.rp-lede { padding-left: 1.6em; }
+        .rp-tally td, .rp-tally th { border-bottom: 1px solid hsl(var(--border)); padding: 4px 10px; text-align: left; }
+        .rp-tally td.n { text-align: right; }
+        .rp-tall { max-height: 520px; overflow: auto; border: 1px solid hsl(var(--border)); border-radius: 6px; }
+        .rp-grid { border-collapse: collapse; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7em; }
+        .rp-grid td, .rp-grid th { border: 1px solid hsl(var(--border)); padding: 2px 5px; white-space: nowrap; }
+        .rp-grid th { color: hsl(var(--muted-foreground)); font-weight: 500; background: hsl(var(--secondary)); text-align: right; }
+        details.rp-details > summary { cursor: pointer; margin: 8px 0; }
+        h2.rp-series { margin-top: 44px; padding-top: 18px; border-top: 1px solid hsl(var(--border)); }
     </style>
 </head>
 <body>
@@ -194,8 +380,97 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
     <main class="container page-content">
         <p class="breadcrumb"><a href="./">Did You Know?</a> › The Repeater Broadcasts</p>
         <h2>The Repeater Broadcasts</h2>
-        <p class="rp-lede">Repeaters (Spires, Panes and Monoliths) on the frontier send short hex messages to every ship nearby.
-        Each one is a window onto one long message, coded with a simple cipher. Decoded and pieced back together, the windows give the text below.</p>
+        <p class="rp-lede">Repeaters (Spires, Panes, Slivers and Monoliths) on the frontier send short hex messages to every ship nearby.
+        There have been two series. The first is one long message, sent a window at a time. The second, which began on {{.S2.First}},
+        uses that message as a key and carries the repeater fleet's own status reports.</p>
+        <p class="rp-jump">On this page: <a href="#series2">second series</a> · <a href="#series1">first series</a> · <a href="#fragments">every first-series fragment</a></p>
+
+        <h2 id="series2">Second series: status reports keyed on the first message</h2>
+        <p class="rp-lede">Every broadcast still has the Fibonacci layer from the first series (<a href="#cipher">described below</a>). With that removed, a message is now one of three things:</p>
+        <ul class="rp-lede">
+            <li>a plain fragment of the first message, as before;</li>
+            <li>a fragment with a position tag, such as <span class="rp-mono">[[CARRIER 0608/1225]]</span>, giving the place of its first word among the message's {{.S2.Cells}} words;</li>
+            <li>a status line: <span class="rp-mono">[[CARRIER 35 35]]</span> followed by {{.S2.Side}} bytes under a second cipher.</li>
+        </ul>
+        <div class="rp-stats">
+            <div class="rp-stat"><b>{{.S2.NStatus}}</b>status lines decoded</div>
+            <div class="rp-stat"><b>{{.S2.NUnits}}</b>units named</div>
+            <div class="rp-stat"><b>{{.S2.NSystems}}</b>systems heard in</div>
+            <div class="rp-stat"><b>{{.S2.NTagged}}</b>tagged fragments</div>
+        </div>
+
+        <div class="rp-card">
+            <h3>The key is the first message</h3>
+            <p>The first message is exactly {{.S2.Cells}} words long, and {{.S2.Cells}} is {{.S2.Side}} × {{.S2.Side}}. Write the words row by row into a {{.S2.Side}} × {{.S2.Side}} grid.
+            Count the characters in each column, punctuation included, and you have {{.S2.Side}} column totals. Do the same for each row and you have {{.S2.Side}} row totals.
+            The position tags and the “35 35” in the header both point at this grid.</p>
+            <p>A status line is {{.S2.Side}} characters of text, padded with spaces. Each byte sent is the text byte plus one column total plus one row total, modulo 256.
+            The column total starts at column <i>x</i>, the row total at row <i>y</i>, and both step forward one place per character, wrapping at the end:</p>
+<pre class="rp-code">for i := range 35 {
+    plain[i] = sent[i] - col[(x+i) % 35] - row[(y+i) % 35]   // mod 256
+}</pre>
+            <p>The message doesn't say what <i>x</i> and <i>y</i> are, and we haven't found what sets them. There are only {{.S2.Cells}} pairs, so try them all:
+            for every message so far, exactly one pair gives readable text.</p>
+            {{with .S2.Example}}<p>Decoding the start of a real status line, sent as <span class="rp-hex">{{.Hex}}</span>, with <i>x</i> = {{.X}} and <i>y</i> = {{.Y}} (counting from 0):</p>
+            <div class="rp-scroll"><table class="rp-steps">
+                <tr><th>sent</th>{{range $.S2.Steps}}<td>{{.Hex}}</td>{{end}}</tr>
+                <tr><th>column total</th>{{range $.S2.Steps}}<td>{{.Col}}</td>{{end}}</tr>
+                <tr><th>row total</th>{{range $.S2.Steps}}<td>{{.Row}}</td>{{end}}</tr>
+                <tr><th>text</th>{{range $.S2.Steps}}<td>{{.Char}}</td>{{end}}</tr>
+            </table></div>{{end}}
+            <details class="rp-details">
+                <summary>The {{.S2.Side}} × {{.S2.Side}} word grid with its totals</summary>
+                <div class="rp-tall"><table class="rp-grid">
+                    <tr><th></th>{{range $i, $t := .S2.ColTotals}}<th>{{$t}}</th>{{end}}<th>row total</th></tr>
+                    {{range .S2.Grid}}<tr><th>{{.N}}</th>{{range .Words}}<td>{{.}}</td>{{end}}<th>{{.Total}}</th></tr>
+                    {{end}}
+                </table></div>
+            </details>
+        </div>
+
+        <div class="rp-card">
+            <h3>What the status lines say</h3>
+            <p>Every line has the same shape: a unit class, a four-digit number, and what that unit is doing, for example <span class="rp-mono">PANE 0412 UNDER ATTACK</span>.</p>
+            <div class="rp-tally">
+                <table><tr><th>Unit class</th><th>Units named</th></tr>
+                {{range .S2.Units}}<tr><td class="rp-mono">{{.Name}}</td><td class="n">{{.N}}</td></tr>
+                {{end}}</table>
+                <table><tr><th>Status</th><th>Lines</th></tr>
+                {{range .S2.States}}<tr><td class="rp-mono">{{.Name}}</td><td class="n">{{.N}}</td></tr>
+                {{end}}</table>
+            </div>
+            <p>Pane, Spire and Sliver are the repeater ship classes, and the number is the ship's own. Since the series began, repeater ships in battle records carry names like “Repeater Pane 0412”,
+            and a line about a unit arrives within seconds of that ship's battle. <span class="rp-mono">PANE 0412 UNDER ATTACK</span> was heard in Ticker at 04:07:06 UTC on 2026-12-18; a battle there with Repeater Pane 0412 in it ended at 04:07:23.</p>
+            <p>A repeater also relays reports about units in other systems, and the same unit turns up in more than one system over time. So the number says which ship is reporting, not where the listener is.
+            No ship of class Spool has been sighted yet.</p>
+        </div>
+
+        <h3 id="status">Every status line</h3>
+        <p class="rp-lede">Each distinct status line, oldest first, with the system it was broadcast to and the start positions that decode it. First heard {{.S2.First}}, latest {{.S2.Last}}.</p>
+        <div class="rp-filter"><input id="rp-q2" type="search" placeholder="Filter by unit, status or system…" aria-label="Filter status lines"></div>
+        <div class="rp-scroll"><table class="rp-frags" id="rp-status">
+            <thead><tr><th class="seen">First heard (UTC)</th><th>System</th><th>Status line / bytes sent</th><th class="n">x, y</th><th class="n">Copies</th></tr></thead>
+            <tbody>
+            {{range .S2.Rows}}<tr><td class="seen">{{.FirstSeen}}</td><td>{{if .System.Href}}<a href="{{.System.Href}}">{{.System.Name}}</a>{{else}}{{.System.Name}}{{end}}</td><td><div class="text rp-mono">{{.Unit}} {{.ID}} {{.State}}</div><div class="rp-hex">{{.Hex}}</div></td><td class="n">{{.X}}, {{.Y}}</td><td class="n">{{.Copies}}</td></tr>
+            {{end}}
+            </tbody>
+        </table></div>
+
+        <h3 id="tagged">Tagged fragments</h3>
+        <p class="rp-lede">Fragments of the first message that came with a position tag, in grid order. The tag is the place of the fragment's first word, counted from 1.</p>
+        <details class="rp-details">
+            <summary>{{.S2.NTagged}} tagged fragments</summary>
+            <div class="rp-scroll"><table class="rp-frags">
+                <thead><tr><th class="n">Word</th><th class="n">Row, column</th><th>Text</th></tr></thead>
+                <tbody>
+                {{range .S2.Tagged}}<tr><td class="n">{{.Pos}}</td><td class="n">{{.Row}}, {{.Col}}</td><td><div class="text">{{.Text}}</div></td></tr>
+                {{end}}
+                </tbody>
+            </table></div>
+        </details>
+
+        <h2 id="series1" class="rp-series">First series: the long message</h2>
+        <p class="rp-lede">Each first-series broadcast is a window onto one long message, coded with a simple cipher. Decoded and pieced back together, the windows give the text below.</p>
         <div class="rp-stats">
             <div class="rp-stat"><b>{{.NFrags}}</b>distinct fragments</div>
             <div class="rp-stat"><b>{{.NCopies}}</b>copies received</div>
@@ -203,7 +478,7 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
             <div class="rp-stat"><b>{{.NPlaced}}</b>placed in order</div>
         </div>
 
-        <div class="rp-card">
+        <div class="rp-card" id="cipher">
             <h3>The cipher</h3>
             <p>Every byte of the plain text has the next Fibonacci number added to it, modulo 256, and the keystream starts again at the beginning of every message:</p>
             <p class="rp-mono">{{.Fib}}, …</p>
@@ -241,25 +516,25 @@ for i, b := range bytes {
             Their order below is our reading of the text, not something the join proves.</p>
         </div>
 
-        <h2>The message, in our best reading order</h2>
+        <h3 id="message">The message, in our best reading order</h3>
         <p class="rp-lede">Each box is one joined passage. Gaps between boxes are text nobody has received yet.
         The order is a judgment call: openings like “CARRIER OPEN” and “TO THE MIND THAT WAKES” go first, the instruction to return to the beginning goes last,
         and passages that end mid-sentence sit before the passage that seems to finish them.</p>
         {{range .Sections}}<div class="rp-section">
-            <h3>{{.Title}}</h3>
+            <h4>{{.Title}}</h4>
             {{with .Note}}<p class="note">{{.}}</p>{{end}}
             {{range $i, $p := .Passages}}{{if $i}}<div class="rp-gap">· · ·</div>{{end}}<div class="rp-passage">{{$p}}</div>
             {{end}}
         </div>
         {{end}}
         {{if .Unplaced}}<div class="rp-section">
-            <h3>Not yet placed</h3>
+            <h4>Not yet placed</h4>
             <p class="note">Passages we haven't fitted into the order yet.</p>
             {{range .Unplaced}}<div class="rp-passage">{{.}}</div>
             {{end}}
         </div>{{end}}
 
-        <h2 id="fragments">Every fragment</h2>
+        <h3 id="fragments">Every first-series fragment</h3>
         <p class="rp-lede">Each distinct broadcast with its decode, oldest first. “Copies” counts how many times our agents received it;
         a repeater group sends one copy per repeater present. Fragments from another player's list have no time or count.</p>
         <div class="rp-filter"><input id="rp-q" type="search" placeholder="Filter the decoded text…" aria-label="Filter fragments"></div>
@@ -277,6 +552,11 @@ for i, b := range bytes {
         q.addEventListener('input', function () {
             var s = q.value.trim().toUpperCase();
             rows.forEach(function (r) { r.hidden = s !== '' && r.querySelector('.text').textContent.indexOf(s) < 0; });
+        });
+        var q2 = document.getElementById('rp-q2'), rows2 = document.querySelectorAll('#rp-status tbody tr');
+        q2.addEventListener('input', function () {
+            var s = q2.value.trim().toUpperCase();
+            rows2.forEach(function (r) { r.hidden = s !== '' && r.textContent.toUpperCase().indexOf(s) < 0; });
         });
     })();
     </script>

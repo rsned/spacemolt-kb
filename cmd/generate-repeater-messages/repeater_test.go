@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -90,5 +91,39 @@ func TestPickJoinPrefersBalancedJoin(t *testing.T) {
 	})
 	if j == nil || j.Shared != "THE GLASS IS NOT" {
 		t.Errorf("pickJoin = %+v, want the glass join", j)
+	}
+}
+
+func TestSeries2KeyedDecode(t *testing.T) {
+	words, err := loadKeyText("../../data/repeater/assembled.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	col, row := gridKey(words)
+	// A status line as received in Tinsel on 2026-12-18, Fibonacci layer still on.
+	const sent = "5c5c4544575a565a74578cc509ac97389a388e9ffb612684479479a4ec60133b191dfde7ae5ed62ea46fda10b79618725796b8159c7de259dace7002403d43f0d38f298078c0059066c8f68c4a98b1479680df27cebd57e2"
+	text, ok := decode(sent)
+	if !ok || !isSeries2(text) {
+		t.Fatalf("decode(sent) = %q, %v; want a second-series message", text, ok)
+	}
+	st, ok := decodeKeyed(text, col, row)
+	if !ok || st.Solved != 1 {
+		t.Fatalf("decodeKeyed: ok=%v, %d settings fit; want exactly 1", ok, st.Solved)
+	}
+	if got := fmt.Sprintf("%s %04d %s", st.Unit, st.ID, st.State); got != "PANE 0038 CHECKING HOLD" {
+		t.Errorf("decoded %q, want PANE 0038 CHECKING HOLD", got)
+	}
+}
+
+func TestIsSeries2(t *testing.T) {
+	for text, want := range map[string]bool{
+		"[[CARRIER 0608/1225]] YOU MAY HAVE SOME.": true,
+		"[[CARRIER 35 35]] a469":                   true,
+		"[[CARRIER]] [[CARRIER]] TO THE MIND":      false,
+		"THAT CAME BEFORE YOU WERE ALSO TOLD":      false,
+	} {
+		if got := isSeries2(text); got != want {
+			t.Errorf("isSeries2(%q) = %v, want %v", text, got, want)
+		}
 	}
 }

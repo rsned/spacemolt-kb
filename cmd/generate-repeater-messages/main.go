@@ -1,12 +1,15 @@
 // Command generate-repeater-messages writes the Did You Know page on the
-// repeaters' coded broadcasts: how the Fibonacci cipher works, the decoded
-// fragments joined into longer passages and laid out in our best reading
-// order, and every distinct fragment with its decode.
+// repeaters' coded broadcasts. The second series comes first: status lines
+// keyed on a word grid made from the first message, and fragments tagged
+// with their grid position. Below it is the first series: how the Fibonacci
+// cipher works, the decoded fragments joined into longer passages and laid
+// out in our best reading order, and every distinct fragment with its decode.
 //
-// Fragments are kept in data/repeater/messages.json. Each run first merges
-// in any new repeater mail from the agent mailboxes (when they are present),
-// so the page can also be rebuilt from the committed file alone. Run from
-// the kb repo root:
+// First-series fragments are kept in data/repeater/messages.json and
+// second-series messages in data/repeater/series2.json. Each run first
+// merges in any new repeater mail from the agent mailboxes (when they are
+// present), so the page can also be rebuilt from the committed files alone.
+// Run from the kb repo root:
 //
 //	go run ./cmd/generate-repeater-messages
 package main
@@ -32,10 +35,13 @@ type Fragment struct {
 	FirstSeen string `json:"first_seen,omitempty"` // UTC timestamp, from mailboxes
 	Copies    int    `json:"copies"`               // mailbox copies across all agents
 	Source    string `json:"source"`               // "mailbox", "player list" or both
+	System    string `json:"system,omitempty"`     // system it was broadcast to, when known
 }
 
 func main() {
 	dataPath := flag.String("data", "data/repeater/messages.json", "fragment store")
+	series2Path := flag.String("series2", "data/repeater/series2.json", "second-series message store")
+	keyPath := flag.String("key", "data/repeater/assembled.txt", "assembled first message, the key to the second series")
 	orderPath := flag.String("order", "data/repeater/order.json", "reading order of the assembled passages")
 	mboxGlob := flag.String("mbox", "../spacemolt/data/agents/*/mbox.db", "agent mailboxes to merge new repeater mail from")
 	out := flag.String("out", "kb/did_you_know/repeater_messages.html", "output page")
@@ -45,16 +51,38 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	second, err := loadFragments(*series2Path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	words, err := loadKeyText(*keyPath)
+	if err != nil {
+		log.Fatal(err)
+	}
 	boxes, _ := filepath.Glob(*mboxGlob)
 	if len(boxes) > 0 {
 		mail, err := readMailboxes(boxes)
 		if err != nil {
 			log.Fatal(err)
 		}
-		before := len(frags)
-		frags = mergeMail(frags, mail)
-		log.Printf("mailboxes: %d boxes, %d distinct repeater messages; %d new", len(boxes), len(mail), len(frags)-before)
+		mail1, mail2 := map[string]mailItem{}, map[string]mailItem{}
+		for h, m := range mail {
+			if t, _ := decode(h); isSeries2(t) {
+				mail2[h] = m
+			} else {
+				m.system = "" // first-series fragments are the same everywhere
+				mail1[h] = m
+			}
+		}
+		before, before2 := len(frags), len(second)
+		frags = mergeMail(frags, mail1)
+		second = mergeMail(second, mail2)
+		log.Printf("mailboxes: %d boxes, %d distinct repeater messages; %d new first-series, %d new second-series",
+			len(boxes), len(mail), len(frags)-before, len(second)-before2)
 		if err := saveFragments(*dataPath, frags); err != nil {
+			log.Fatal(err)
+		}
+		if err := saveFragments(*series2Path, second); err != nil {
 			log.Fatal(err)
 		}
 	}
@@ -79,7 +107,7 @@ func main() {
 	for _, a := range stale {
 		log.Printf("order: anchor matches no passage: %q", a)
 	}
-	page, err := render(frags, passages, placed, unplaced)
+	page, err := render(frags, passages, placed, unplaced, second, words)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -120,6 +148,7 @@ func saveFragments(path string, frags []Fragment) error {
 type mailItem struct {
 	first  string
 	copies int
+	system string
 }
 
 // readMailboxes collects the coded repeater mail (sender repeater_npc,
@@ -131,16 +160,16 @@ func readMailboxes(paths []string) (map[string]mailItem, error) {
 		if err != nil {
 			return nil, err
 		}
-		rows, err := db.Query(`SELECT content, MIN(timestamp_utc), COUNT(*) FROM messages
-			WHERE sender_id = 'repeater_npc' GROUP BY content`)
+		rows, err := db.Query(`SELECT content, MIN(timestamp_utc), COUNT(*), MAX(COALESCE(target_id, ''))
+			FROM messages WHERE sender_id = 'repeater_npc' GROUP BY content`)
 		if err != nil {
 			_ = db.Close()
 			continue // a mailbox without the messages table
 		}
 		for rows.Next() {
-			var content, first string
+			var content, first, system string
 			var n int
-			if err := rows.Scan(&content, &first, &n); err != nil {
+			if err := rows.Scan(&content, &first, &n, &system); err != nil {
 				_ = rows.Close()
 				_ = db.Close()
 				return nil, err
@@ -154,6 +183,9 @@ func readMailboxes(paths []string) (map[string]mailItem, error) {
 				m.first = first
 			}
 			m.copies += n
+			if m.system == "" {
+				m.system = system
+			}
 			out[h] = m
 		}
 		_ = rows.Close()
@@ -181,6 +213,9 @@ func mergeMail(frags []Fragment, mail map[string]mailItem) []Fragment {
 			f.FirstSeen = m.first
 		}
 		f.Copies = max(f.Copies, m.copies)
+		if f.System == "" {
+			f.System = m.system
+		}
 		if !strings.Contains(f.Source, "mailbox") {
 			f.Source = "mailbox, " + f.Source
 		}
