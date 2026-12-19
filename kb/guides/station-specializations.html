@@ -1,0 +1,1404 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Specializations - Spacemolt KB</title>
+    <link rel="stylesheet" href="../smui.css">
+    <link rel="stylesheet" href="../system.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+        html { scroll-behavior: smooth; scroll-padding-top: 24px; overflow-x: clip; }
+        .guide-shell { display: grid; grid-template-columns: 260px minmax(0, 72rem); gap: 56px; padding: 32px 48px 96px 24px; align-items: start; }
+        .guide-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; line-height: 1.4; border-left: 1px solid hsl(var(--border)); }
+        .guide-toc .toc-title, .guide-toc .toc-group { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--muted-foreground)); margin: 0 0 12px 16px; }
+        .guide-toc .toc-group { margin: 18px 0 6px 16px; }
+        .guide-toc a { display: block; padding: 6px 12px 6px 16px; margin-left: -1px; border-left: 2px solid transparent; color: hsl(var(--muted-foreground)); text-decoration: none; }
+        .guide-toc a.sub { padding-left: 28px; }
+        .guide-toc a:hover { color: hsl(var(--foreground)); }
+        .guide-toc a.active { color: hsl(var(--foreground)); border-left-color: hsl(var(--smui-yellow)); font-weight: 600; }
+
+        .guide-main { min-width: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.75; overflow-wrap: anywhere; }
+        .guide-main h1, .guide-main h2, .guide-main h3, .guide-main code, .guide-main .num, .guide-main .facts b, .guide-main .breadcrumb { font-family: var(--font-sans); }
+        .guide-main p, .guide-main ul, .guide-main ol, .guide-main blockquote, .guide-main table, .guide-main dl, .guide-main details { margin: 0 0 1.15em; }
+        .guide-main ul, .guide-main ol { padding-left: 1.4em; }
+        .guide-main li { margin: .35em 0; }
+        .guide-main .breadcrumb { font-size: 14px; margin-bottom: 1em; }
+        .fac-id { font-size: .7em; font-weight: 400; color: hsl(var(--muted-foreground)); }
+        .guide-title { font-size: 2.35rem; line-height: 1.2; margin: 0 0 .4em; }
+        .guide-lede { font-size: 1.1em; color: hsl(var(--muted-foreground)); margin-bottom: 2em !important; }
+        .guide-main h2 { font-size: 1.75rem; line-height: 1.3; margin: 3.2em 0 .9em; padding-top: 1.2em; border-top: 1px solid hsl(var(--border)); }
+        .guide-main h3 { font-size: 1.3rem; line-height: 1.35; margin: 2em 0 .6em; }
+        .guide-main blockquote { border-left: 4px solid hsl(var(--smui-yellow)); background: hsl(var(--card)); padding: 18px 22px; border-radius: 0 8px 8px 0; }
+        .guide-main blockquote p:last-child { margin-bottom: 0; }
+        .guide-main code { font-size: .88em; padding: .1em .35em; border-radius: 4px; background: hsl(var(--muted)); }
+
+        .step-card { border: 1px solid hsl(var(--border)); border-radius: 12px; padding: 28px 32px; margin: 0 0 40px; background: hsl(var(--card)); }
+        .step-card h3 { margin: 0 0 .25em; font-size: 1.45rem; }
+        .step-card h3 small { display: block; font-size: .7em; font-weight: 400; margin-top: .2em; }
+        .step-gives { color: hsl(var(--muted-foreground)); font-size: .9em; margin-bottom: 1.4em !important; }
+        .step-build { background: hsl(var(--muted) / .5); padding: 10px 14px; border-radius: 8px; }
+        .facts { margin: 1.2em 0 1.6em; border-top: 1px solid hsl(var(--border)); }
+        .fact { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); }
+        .fact dt { color: hsl(var(--muted-foreground)); font-size: .9em; white-space: nowrap; }
+        .fact dd b { font-weight: 600; }
+        .upkeep .pool { margin: .5em 0 0; }
+        .upkeep .pool .basis { display: block; font-size: .82em; color: hsl(var(--muted-foreground)); margin-top: 2px; line-height: 1.5; }
+        .fact .basis { display: block; font-size: .82em; color: hsl(var(--muted-foreground)); margin-top: 2px; line-height: 1.5; }
+        .upkeep, .measured { border-left: 4px solid hsl(var(--smui-yellow)); background: hsl(var(--smui-yellow) / .06); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 0 0 1.4em; }
+        .measured { border-left-color: hsl(var(--smui-green)); background: hsl(var(--smui-green) / .06); font-size: .9em; }
+        .upkeep table, .measured table { width: 100%; margin: 0; border-collapse: collapse; font-size: 16px; }
+        .upkeep th, .measured th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); font-weight: 500; }
+        .upkeep td, .upkeep th, .measured td, .measured th { padding: 6px 0; text-align: left; }
+        .upkeep tr + tr td, .measured tr + tr td { border-top: 1px solid hsl(var(--border) / .6); }
+        .no-upkeep { color: hsl(var(--muted-foreground)); font-style: italic; margin: 0 !important; }
+        .num { text-align: right !important; font-variant-numeric: tabular-nums; width: 5.5rem; }
+        .step-break { margin: 2.4em 0 1.6em; padding: 1em 0 0; border-top: 2px dashed hsl(var(--border)); color: hsl(var(--muted-foreground)); }
+        .step-break p { margin: 0 0 .5em; }
+        .opt-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 10px; margin: 1.2em 0 1.4em; }
+        .opt-choice { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 10px; cursor: pointer;
+            border: 1px solid hsl(var(--border)); background: hsl(var(--background)); color: hsl(var(--foreground)); font: inherit; line-height: 1.4; }
+        .opt-choice:hover { border-color: hsl(var(--smui-yellow) / .7); }
+        .opt-choice[aria-pressed="true"] { border: 2px solid hsl(var(--smui-yellow)); padding: 11px 13px; background: hsl(var(--smui-yellow) / .08); }
+        .opt-title { font-weight: 600; font-size: .95em; }
+        .opt-title em { font-style: normal; font-weight: 500; font-size: .75em; text-transform: uppercase; letter-spacing: .05em; color: hsl(var(--muted-foreground)); margin-left: 4px; }
+        .opt-meta { font-size: .8em; color: hsl(var(--muted-foreground)); }
+        .so-far { border-top: 1px dashed hsl(var(--border)); margin-top: 1.6em; padding-top: 14px; font-size: .82em; color: hsl(var(--muted-foreground)); cursor: pointer; }
+        .so-far:hover { color: hsl(var(--foreground)); }
+        .deficit { color: hsl(var(--smui-red)); font-weight: 600; }
+
+        .guide-body table { width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.55; }
+        .guide-body th { text-align: left; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: hsl(var(--muted-foreground)); font-weight: 500; padding: 10px 12px; border-bottom: 2px solid hsl(var(--border)); }
+        .guide-body td { padding: 12px; vertical-align: top; border-bottom: 1px solid hsl(var(--border)); }
+        .guide-body td:first-child { min-width: 9rem; }
+        .guide-body .table-scroll { overflow-x: auto; }
+
+        .guide-drawer { position: fixed; top: 0; right: 0; height: 100vh; width: 360px; max-width: 92vw; overflow-y: auto; z-index: 40; font-size: 14px; line-height: 1.5;
+            border-left: 1px solid hsl(var(--border)); padding: 28px 24px 80px; background: hsl(var(--card)); box-shadow: -12px 0 40px rgb(0 0 0 / .18);
+            transform: translateX(105%); transition: transform .25s ease; }
+        body.drawer-open .guide-drawer { transform: none; }
+        .guide-drawer h3 { font-size: 16px; margin: 0 0 6px; }
+        .guide-drawer > .text-muted { font-size: 13px; margin-bottom: 14px; }
+        .guide-drawer table { width: 100%; border-collapse: collapse; margin: 0 0 14px; }
+        .guide-drawer td, .guide-drawer th { padding: 5px 0; text-align: left; vertical-align: top; }
+        .guide-drawer tr + tr td { border-top: 1px solid hsl(var(--border) / .6); }
+        .guide-drawer .num { width: 3.5rem; }
+        .guide-drawer p { margin: 0 0 10px; }
+        .guide-drawer .at-step { font-weight: 600; font-size: 15px; margin: 4px 0 10px; padding: 6px 10px; border-radius: 6px; background: hsl(var(--muted) / .6); }
+        .guide-drawer tr.added td { background: hsl(var(--smui-yellow) / .16); }
+        .guide-drawer tr.added td:first-child { box-shadow: inset 3px 0 0 hsl(var(--smui-yellow)); padding-left: 8px; }
+        .drawer-close { position: absolute; top: 14px; right: 14px; border: 0; background: none; font-size: 22px; cursor: pointer; color: hsl(var(--muted-foreground)); }
+        .drawer-tab { position: fixed; right: 0; top: 50%; z-index: 45; transform: translateY(-50%); writing-mode: vertical-rl; border: 1px solid hsl(var(--border)); border-right: 0;
+            border-radius: 10px 0 0 10px; background: hsl(var(--smui-yellow)); color: #111; padding: 16px 9px; cursor: pointer; font: 600 12px var(--font-sans);
+            letter-spacing: .06em; text-transform: uppercase; box-shadow: -4px 4px 16px rgb(0 0 0 / .15); transition: right .25s ease; }
+        body.drawer-open .drawer-tab { right: min(360px, 92vw); }
+        body.nav-open .drawer-tab { visibility: hidden; }
+
+        @media (max-width: 1000px) { .guide-shell { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; } }
+        @media (max-width: 800px) {
+            .guide-shell { grid-template-columns: 1fr; padding: 16px; }
+            .guide-toc { position: static; max-height: none; }
+            .guide-title { font-size: 1.75rem; overflow-wrap: normal; }
+            .fact { grid-template-columns: 1fr; gap: 2px; }
+            .step-card { padding: 20px 18px; }
+            .guide-body table { display: block; overflow-x: auto; }
+        }
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1><a href="../" style="color:inherit;text-decoration:none">Spacemolt KB</a></h1>
+        <div class="site-tools">
+            <div class="kbs">
+                <input id="kb-search" type="search" placeholder="Search the KB…  /"
+                    autocomplete="off" spellcheck="false" role="combobox"
+                    aria-expanded="false" aria-controls="kb-search-results"
+                    aria-label="Search the knowledge base" data-kb-root="../">
+                <div class="kbs-results" id="kb-search-results" role="listbox" hidden></div>
+            </div>
+            <script src="../search.js" defer></script>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+        <nav class="site-nav" id="site-nav" aria-label="Site sections">
+            <div class="site-nav-head">Spacemolt KB<button class="nav-close" type="button" aria-label="Close navigation">×</button></div>
+        </nav>
+        <div class="nav-scrim"></div>
+        <script src="../nav.js" defer></script>
+    </header>
+    <main class="guide-shell">
+        <nav class="guide-toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#top">Introduction</a>
+            <a href="#categories">Categories</a>
+            <a href="#station-roles">Station roles</a>
+            <a href="#star-and-anchor-effects">Star and anchor effects</a>
+            <a href="#every-station">Every station</a>
+            <a href="#how-this-page-is-made">How this page is made</a>
+        </nav>
+        <article class="guide-main">
+        <div class="breadcrumb"><a href="index.html">Guides</a> / Station Specializations</div>
+        <h1 class="guide-title" id="top">Station Specializations</h1>
+        <p class="guide-lede">Every station role and recipe-category modifier we have seen, from 74 stations&#39; get_base readings. What each role boosts and penalises, what a station&#39;s star and anchor add, and where each bonus is.</p>
+        <div class="guide-intro"><p>Since server v0.748, production at a station is changed per <strong>recipe category</strong> (Smelting,
+Cooking, Drone Building and so on). Each change has up to three effects: <strong>extra output</strong>
+(more items per run), <strong>labor</strong> (the labor fee per run, negative is cheaper) and <strong>speed</strong>.
+get_base lists them as <code>category_modifiers</code>, and each names its <strong>sources</strong>:</p>
+<ul>
+<li><strong>role</strong>: the station's specialization, set by its working role facility. An empire
+station's role is tier 2. A player station's role facility is tier 1.</li>
+<li><strong>star</strong>: the system's star.</li>
+<li><strong>anchor</strong>: the planet or body the station is anchored at. get_poi shows the same
+numbers for any anchor point as <code>location_effects</code>, before anyone builds there.</li>
+</ul>
+<p>A category's numbers are the <strong>sum</strong> over its sources, so a foundry anchored on a good
+smelting world shows one Smelting row with both sources listed.</p>
+<p>This page is generated from our fleet's captures (<em>measured</em>): 74 stations read, 28 with a
+role, 30 categories, latest reading 2026-12-19. Stations we have not docked at, and every
+members-only outpost, are missing. The page grows as the fleet reads more.</p>
+</div>
+        <div class="guide-body"><h2 id="categories">Categories</h2>
+<p>Every recipe category with a modifier somewhere. <em>Best</em> is the largest extra output and the cheapest labor seen at any one station; <em>stations</em> counts stations with any modifier in that category.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Stations</th>
+<th>Best output</th>
+<th>Cheapest labor</th>
+<th>Speed seen</th>
+<th>From roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ammunition Loading</td>
+<td>1</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>armory</td>
+</tr>
+<tr>
+<td>Beam Weapon Tuning</td>
+<td>1</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>armory</td>
+</tr>
+<tr>
+<td>Brewing &amp; Distilling</td>
+<td>20</td>
+<td>+6%</td>
+<td>-30%</td>
+<td>—</td>
+<td>provisioner</td>
+</tr>
+<tr>
+<td>Chemical Synthesis</td>
+<td>5</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>chemworks</td>
+</tr>
+<tr>
+<td>Cloak &amp; Jammer Rigging</td>
+<td>4</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>instrument_works</td>
+</tr>
+<tr>
+<td>Cooking</td>
+<td>20</td>
+<td>+6%</td>
+<td>-30%</td>
+<td>—</td>
+<td>provisioner</td>
+</tr>
+<tr>
+<td>Crystal Growing &amp; Glasswork</td>
+<td>15</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>exotics_lab</td>
+</tr>
+<tr>
+<td>Drone Building</td>
+<td>5</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>instrument_works</td>
+</tr>
+<tr>
+<td>Electronics Assembly</td>
+<td>8</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>instrument_works</td>
+</tr>
+<tr>
+<td>Exotic Containment</td>
+<td>5</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>exotics_lab</td>
+</tr>
+<tr>
+<td>Field Kit Assembly</td>
+<td>2</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>outfitter</td>
+</tr>
+<tr>
+<td>Fold Engineering</td>
+<td>5</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>exotics_lab</td>
+</tr>
+<tr>
+<td>Fuel Blending</td>
+<td>4</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>volatiles_works</td>
+</tr>
+<tr>
+<td>Gas Separation</td>
+<td>9</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>volatiles_works</td>
+</tr>
+<tr>
+<td>Gunsmithing</td>
+<td>4</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>armory</td>
+</tr>
+<tr>
+<td>Habitat Outfitting</td>
+<td>2</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>outfitter</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>66</td>
+<td>+8%</td>
+<td>-30%</td>
+<td>-75%, -50%, -25%, +25%, +50%</td>
+<td>provisioner</td>
+</tr>
+<tr>
+<td>Ice Melting</td>
+<td>14</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>volatiles_works</td>
+</tr>
+<tr>
+<td>Machining</td>
+<td>10</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>foundry</td>
+</tr>
+<tr>
+<td>Mining Gear Fabrication</td>
+<td>4</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>mining_camp</td>
+</tr>
+<tr>
+<td>Nuclear Enrichment</td>
+<td>4</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>exotics_lab</td>
+</tr>
+<tr>
+<td>Packing &amp; Crating</td>
+<td>2</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>outfitter</td>
+</tr>
+<tr>
+<td>Pharmaceutical Compounding</td>
+<td>8</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>chemworks</td>
+</tr>
+<tr>
+<td>Plasma &amp; Void Forging</td>
+<td>1</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>armory</td>
+</tr>
+<tr>
+<td>Refinery Module Fitting</td>
+<td>4</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>mining_camp</td>
+</tr>
+<tr>
+<td>Rendering</td>
+<td>5</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>provisioner</td>
+</tr>
+<tr>
+<td>Scrap Reclamation</td>
+<td>3</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>salvage_yard</td>
+</tr>
+<tr>
+<td>Sensor Calibration</td>
+<td>3</td>
+<td>+4%</td>
+<td>-30%</td>
+<td>—</td>
+<td>instrument_works</td>
+</tr>
+<tr>
+<td>Shipbuilding</td>
+<td>2</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Smelting</td>
+<td>40</td>
+<td>+6%</td>
+<td>-30%</td>
+<td>—</td>
+<td>foundry</td>
+</tr>
+</tbody>
+</table>
+<h2 id="station-roles">Station roles</h2>
+<p>What each specialization does. Values come from modifier rows whose only source is the role. Where every station of a role shares a category with its star or anchor, the value shown is that sum and is marked ≈. Tier 2 is an empire station, tier 1 a player station's role facility.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Tier</th>
+<th>Role facility</th>
+<th>Stations</th>
+<th>Boosts</th>
+<th>Penalises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>armory</td>
+<td>2</td>
+<td>The Forgemaster's Hall</td>
+<td>1</td>
+<td>Ammunition Loading +4% output, -30% labor; Beam Weapon Tuning +4% output, -30% labor; Gunsmithing +4% output, -30% labor; Plasma &amp; Void Forging +4% output, -30% labor</td>
+<td>Cooking +30% labor; Pharmaceutical Compounding +30% labor</td>
+</tr>
+<tr>
+<td>chemworks</td>
+<td>2</td>
+<td>The Bonded Vats, The Soma Lattice</td>
+<td>2</td>
+<td>Chemical Synthesis +4% output, -30% labor; Pharmaceutical Compounding +4% output, -30% labor</td>
+<td>Drone Building +30% labor; Shipbuilding +30% labor</td>
+</tr>
+<tr>
+<td>command</td>
+<td>2</td>
+<td>The Muster Deck</td>
+<td>1</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>exchange</td>
+<td>2</td>
+<td>The Auction Floor</td>
+<td>1</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>exotics_lab</td>
+<td>2</td>
+<td>The Anomaly Annex</td>
+<td>1</td>
+<td>Brewing &amp; Distilling ≈ +2% output, +30% labor; Crystal Growing &amp; Glasswork +4% output, -30% labor; Exotic Containment +4% output, -30% labor; Fold Engineering +4% output, -30% labor; Hydroponic Farming ≈ +2% output, +30% labor, +25% speed; Nuclear Enrichment +4% output, -30% labor</td>
+<td>—</td>
+</tr>
+<tr>
+<td>exotics_lab</td>
+<td>1</td>
+<td>Research Office</td>
+<td>1</td>
+<td>Crystal Growing &amp; Glasswork +2% output, -10% labor; Exotic Containment +2% output, -10% labor; Fold Engineering +2% output, -10% labor; Nuclear Enrichment +2% output, -10% labor</td>
+<td>Brewing &amp; Distilling +10% labor; Hydroponic Farming ≈ +20% labor, -25% speed</td>
+</tr>
+<tr>
+<td>foundry</td>
+<td>2</td>
+<td>Nova Terra Industrial Authority, The Conversion Arrays, The Great Furnace Line, The Northern Works</td>
+<td>4</td>
+<td>Machining +4% output, -30% labor; Smelting +4% output, -30% labor</td>
+<td>Brewing &amp; Distilling +30% labor; Cooking +30% labor</td>
+</tr>
+<tr>
+<td>foundry</td>
+<td>1</td>
+<td>Foreman's Office</td>
+<td>1</td>
+<td>Machining ≈ +4% output, -10% labor; Smelting ≈ +4% output, -10% labor</td>
+<td>Brewing &amp; Distilling +10% labor; Cooking +10% labor</td>
+</tr>
+<tr>
+<td>instrument_works</td>
+<td>2</td>
+<td>Galactic Cartography Institute, Pathfinder Survey Shop, The Substrate Lattice</td>
+<td>3</td>
+<td>Cloak &amp; Jammer Rigging +4% output, -30% labor; Drone Building +4% output, -30% labor; Electronics Assembly +4% output, -30% labor; Sensor Calibration +4% output, -30% labor</td>
+<td>Hydroponic Farming ≈ +50% labor, -50% speed; Rendering +30% labor</td>
+</tr>
+<tr>
+<td>mining_camp</td>
+<td>2</td>
+<td>Gold Run Claims Office, Procyon Development Office, The Hot Assay, The Motherlode Deck</td>
+<td>4</td>
+<td>Mining Gear Fabrication +4% output, -30% labor; Refinery Module Fitting +4% output, -30% labor</td>
+<td>Electronics Assembly +30% labor; Pharmaceutical Compounding +30% labor</td>
+</tr>
+<tr>
+<td>outfitter</td>
+<td>2</td>
+<td>The Last Locker, The Sorting Hall</td>
+<td>2</td>
+<td>Field Kit Assembly +4% output, -30% labor; Habitat Outfitting +4% output, -30% labor; Packing &amp; Crating +4% output, -30% labor</td>
+<td>Exotic Containment +30% labor; Fold Engineering +30% labor</td>
+</tr>
+<tr>
+<td>promenade</td>
+<td>1</td>
+<td>Hospitality Office</td>
+<td>1</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>provisioner</td>
+<td>2</td>
+<td>Hearthhold Commissary, The Founders' Kitchen</td>
+<td>2</td>
+<td>Brewing &amp; Distilling ≈ +6% output, -30% labor; Cooking ≈ +6% output, -30% labor; Hydroponic Farming ≈ +8% output, -30% labor, +50% speed; Rendering +4% output, -30% labor</td>
+<td>Nuclear Enrichment +30% labor; Smelting +30% labor</td>
+</tr>
+<tr>
+<td>salvage_yard</td>
+<td>2</td>
+<td>The Boneyard</td>
+<td>1</td>
+<td>Scrap Reclamation +4% output, -30% labor</td>
+<td>Hydroponic Farming +30% labor; Pharmaceutical Compounding +30% labor</td>
+</tr>
+<tr>
+<td>volatiles_works</td>
+<td>2</td>
+<td>First Colony Waterworks, The Last Processors, The Siphon Choir</td>
+<td>3</td>
+<td>Fuel Blending +4% output, -30% labor; Gas Separation +4% output, -30% labor; Ice Melting +4% output, -30% labor</td>
+<td>Crystal Growing &amp; Glasswork +30% labor; Gunsmithing +30% labor</td>
+</tr>
+</tbody>
+</table>
+<h2 id="star-and-anchor-effects">Star and anchor effects</h2>
+<p>Modifiers that come from where a station sits, not what it does. Each distinct value seen, with how many stations show it (rows mixed with a role are left out).</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Source</th>
+<th>Effect</th>
+<th>Stations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brewing &amp; Distilling</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Chemical Synthesis</td>
+<td>star</td>
+<td>+2% output</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Cloak &amp; Jammer Rigging</td>
+<td>star</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Cooking</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Crystal Growing &amp; Glasswork</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Crystal Growing &amp; Glasswork</td>
+<td>star</td>
+<td>+2% output</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Electronics Assembly</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Exotic Containment</td>
+<td>star</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Fold Engineering</td>
+<td>star</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Fuel Blending</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Gas Separation</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Gas Separation</td>
+<td>star</td>
+<td>+2% output</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Gas Separation</td>
+<td>star + anchor</td>
+<td>+4% output</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>anchor</td>
+<td>+10% labor, -25% speed</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>anchor</td>
+<td>+2% output, +25% speed</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star</td>
+<td>+10% labor, -25% speed</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star</td>
+<td>+10% labor, -50% speed</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star</td>
+<td>+2% output, +25% speed</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star + anchor</td>
+<td>+2% output, +10% labor</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star + anchor</td>
+<td>+20% labor, -50% speed</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star + anchor</td>
+<td>+20% labor, -75% speed</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Hydroponic Farming</td>
+<td>star + anchor</td>
+<td>+4% output, +50% speed</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Ice Melting</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Machining</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Scrap Reclamation</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Smelting</td>
+<td>anchor</td>
+<td>+2% output</td>
+<td>33</td>
+</tr>
+</tbody>
+</table>
+<h2 id="every-station">Every station</h2>
+<p>Each station's latest reading. Sources are in brackets.</p>
+<table>
+<thead>
+<tr>
+<th>Station</th>
+<th>System</th>
+<th>Role</th>
+<th>Modifiers</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alpha Centauri Colonial Station</td>
+<td>Alpha Centauri</td>
+<td>volatiles_works (T2)</td>
+<td>Ice Melting +4% output, -30% labor [role]; Gas Separation +4% output, -30% labor [role]; Fuel Blending +4% output, -30% labor [role]; Gunsmithing +30% labor [role]; Crystal Growing &amp; Glasswork +30% labor [role]; Hydroponic Farming +4% output, +50% speed [star+anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Blood Forge Smelting Works</td>
+<td>Blood Forge</td>
+<td>foundry (T2)</td>
+<td>Smelting +6% output, -30% labor [role+anchor]; Machining +4% output, -30% labor [role]; Cooking +30% labor [role]; Brewing &amp; Distilling +30% labor [role]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Cargo Lanes Freight Depot</td>
+<td>Cargo Lanes</td>
+<td>outfitter (T2)</td>
+<td>Habitat Outfitting +4% output, -30% labor [role]; Field Kit Assembly +4% output, -30% labor [role]; Packing &amp; Crating +4% output, -30% labor [role]; Exotic Containment +30% labor [role]; Fold Engineering +30% labor [role]; Crystal Growing &amp; Glasswork +2% output [star]; Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Carnegie Hall</td>
+<td>Winterhold</td>
+<td>—</td>
+<td>Gas Separation +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Central Nexus</td>
+<td>Nexus Prime</td>
+<td>volatiles_works (T2)</td>
+<td>Ice Melting +4% output, -30% labor [role]; Gas Separation +4% output, -30% labor [role]; Fuel Blending +4% output, -30% labor [role]; Gunsmithing +30% labor [role]; Crystal Growing &amp; Glasswork +30% labor [role]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Confederacy Central Command</td>
+<td>Sol</td>
+<td>—</td>
+<td>Hydroponic Farming +4% output, +50% speed [star+anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Conjunction Junction</td>
+<td>Cloverfield</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-19</td>
+</tr>
+<tr>
+<td>Crimson War Citadel</td>
+<td>Krynn</td>
+<td>command (T2)</td>
+<td>Hydroponic Farming +2% output, +25% speed [anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Crix Stronghold Station</td>
+<td>Bellatrix</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Cryo Zenith</td>
+<td>Saiph</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Deep Range Outpost</td>
+<td>Deep Range</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Dross Citadel Station</td>
+<td>Algol</td>
+<td>—</td>
+<td>Gas Separation +4% output [star+anchor]; Chemical Synthesis +2% output [star]; Hydroponic Farming +10% labor, -25% speed [star]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Echo Protocol Hub</td>
+<td>Lilii Borea</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Event Horizon Relay</td>
+<td>Alzirr</td>
+<td>—</td>
+<td>Exotic Containment +2% output [star]; Fold Engineering +2% output [star]; Hydroponic Farming +20% labor, -75% speed [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Factory Belt Manufacturing Hub</td>
+<td>Factory Belt</td>
+<td>foundry (T2)</td>
+<td>Smelting +4% output, -30% labor [role]; Machining +4% output, -30% labor [role]; Cooking +2% output, +30% labor [role+anchor]; Brewing &amp; Distilling +2% output, +30% labor [role+anchor]; Hydroponic Farming +4% output, +50% speed [star+anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>First Step Memorial Station</td>
+<td>First Step</td>
+<td>volatiles_works (T2)</td>
+<td>Ice Melting +4% output, -30% labor [role]; Gas Separation +4% output, -30% labor [role]; Fuel Blending +4% output, -30% labor [role]; Gunsmithing +30% labor [role]; Crystal Growing &amp; Glasswork +30% labor [role]; Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Frontier Station</td>
+<td>Horizon</td>
+<td>salvage_yard (T2)</td>
+<td>Scrap Reclamation +4% output, -30% labor [role]; Hydroponic Farming +30% labor [role]; Pharmaceutical Compounding +30% labor [role]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Ghost Runner Terminal</td>
+<td>Thuban</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Gold Run Extraction Hub</td>
+<td>Gold Run</td>
+<td>mining_camp (T2)</td>
+<td>Mining Gear Fabrication +4% output, -30% labor [role]; Refinery Module Fitting +4% output, -30% labor [role]; Pharmaceutical Compounding +30% labor [role]; Electronics Assembly +30% labor [role]; Hydroponic Farming +4% output, +50% speed [star+anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Goldcrest Moon</td>
+<td>Diphda</td>
+<td>—</td>
+<td>none</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Grand Exchange Station</td>
+<td>Haven</td>
+<td>—</td>
+<td>Hydroponic Farming +4% output, +50% speed [star+anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Hex Star</td>
+<td>Dheneb</td>
+<td>promenade (T1)</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Hex Wellspring</td>
+<td>Zosma</td>
+<td>exotics_lab (T1)</td>
+<td>Exotic Containment +2% output, -10% labor [role]; Fold Engineering +2% output, -10% labor [role]; Crystal Growing &amp; Glasswork +2% output, -10% labor [role]; Nuclear Enrichment +2% output, -10% labor [role]; Hydroponic Farming +20% labor, -25% speed [role+anchor]; Brewing &amp; Distilling +10% labor [role]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Hive Antares</td>
+<td>Antares</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Machining +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Hive Segin</td>
+<td>Segin</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +25% speed [star]; Gas Separation +2% output [anchor]; Fuel Blending +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Hive Sulafat</td>
+<td>Sulafat</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Machining +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Iron Reach Mining Colony</td>
+<td>Iron Reach</td>
+<td>mining_camp (T2)</td>
+<td>Mining Gear Fabrication +4% output, -30% labor [role]; Refinery Module Fitting +4% output, -30% labor [role]; Pharmaceutical Compounding +30% labor [role]; Electronics Assembly +30% labor [role]; Hydroponic Farming +2% output, +25% speed [star]; Scrap Reclamation +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Ironhearth Station</td>
+<td>Ironhearth</td>
+<td>provisioner (T2)</td>
+<td>Hydroponic Farming +8% output, -30% labor, +50% speed [role+star+anchor]; Cooking +6% output, -30% labor [role+anchor]; Brewing &amp; Distilling +6% output, -30% labor [role+anchor]; Rendering +4% output, -30% labor [role]; Smelting +30% labor [role]; Nuclear Enrichment +30% labor [role]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Ironlight Crossroads</td>
+<td>LHS 1140</td>
+<td>foundry (T1)</td>
+<td>Smelting +4% output, -10% labor [role+anchor]; Machining +4% output, -10% labor [role+anchor]; Cooking +10% labor [role]; Brewing &amp; Distilling +10% labor [role]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Jim Bob's Backwater Shack</td>
+<td>Beid</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-19</td>
+</tr>
+<tr>
+<td>Kael Arsenal Station</td>
+<td>Xamidimura</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +25% speed [star]; Smelting +2% output [anchor]; Machining +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Korr Fortress Station</td>
+<td>Gliese 581</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Market Prime Exchange</td>
+<td>Market Prime</td>
+<td>exchange (T2)</td>
+<td>Crystal Growing &amp; Glasswork +2% output [star]; Hydroponic Farming +2% output, +25% speed [anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Mera Sanctum Station</td>
+<td>Zaniah</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Machining +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Node Alpha Processing Station</td>
+<td>Node Alpha</td>
+<td>instrument_works (T2)</td>
+<td>Electronics Assembly +4% output, -30% labor [role]; Sensor Calibration +4% output, -30% labor [role]; Drone Building +4% output, -30% labor [role]; Cloak &amp; Jammer Rigging +4% output, -30% labor [role]; Rendering +30% labor [role]; Hydroponic Farming +2% output, +40% labor [role+star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Node Beta Industrial Station</td>
+<td>Node Beta</td>
+<td>foundry (T2)</td>
+<td>Smelting +6% output, -30% labor [role+anchor]; Machining +4% output, -30% labor [role]; Cooking +30% labor [role]; Brewing &amp; Distilling +30% labor [role]; Hydroponic Farming +2% output, +10% labor [star+anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Node Gamma Relay Station</td>
+<td>Node Gamma</td>
+<td>—</td>
+<td>Crystal Growing &amp; Glasswork +2% output [star]; Ice Melting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Nova Terra Central</td>
+<td>Nova Terra</td>
+<td>foundry (T2)</td>
+<td>Smelting +4% output, -30% labor [role]; Machining +4% output, -30% labor [role]; Cooking +2% output, +30% labor [role+anchor]; Brewing &amp; Distilling +2% output, +30% labor [role+anchor]; Hydroponic Farming +4% output, +50% speed [star+anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Nyx Nexus Station</td>
+<td>GSC-0008</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Plasma Echo Station</td>
+<td>GSC-0010</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +25% speed [star]; Gas Separation +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Private Rain</td>
+<td>Crosshaven</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Procyon Colonial Station</td>
+<td>Procyon</td>
+<td>mining_camp (T2)</td>
+<td>Mining Gear Fabrication +4% output, -30% labor [role]; Refinery Module Fitting +4% output, -30% labor [role]; Pharmaceutical Compounding +30% labor [role]; Electronics Assembly +30% labor [role]; Crystal Growing &amp; Glasswork +2% output [star]; Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Ramen's Rest</td>
+<td>Last Light</td>
+<td>provisioner (T2)</td>
+<td>Hydroponic Farming +8% output, -30% labor, +50% speed [role+star+anchor]; Cooking +6% output, -30% labor [role+anchor]; Brewing &amp; Distilling +6% output, -30% labor [role+anchor]; Rendering +4% output, -30% labor [role]; Smelting +30% labor [role]; Nuclear Enrichment +30% labor [role]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Sable Port Station</td>
+<td>Barnard 44</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Sirius Observatory Station</td>
+<td>Sirius</td>
+<td>instrument_works (T2)</td>
+<td>Electronics Assembly +4% output, -30% labor [role]; Sensor Calibration +4% output, -30% labor [role]; Drone Building +4% output, -30% labor [role]; Cloak &amp; Jammer Rigging +4% output, -30% labor [role]; Rendering +30% labor [role]; Hydroponic Farming +2% output, +30% labor, +25% speed [role+anchor]; Crystal Growing &amp; Glasswork +2% output [star]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Stairway To Heaven</td>
+<td>Glenhaven</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-19</td>
+</tr>
+<tr>
+<td>Starfall Salvage Station</td>
+<td>Starfall</td>
+<td>mining_camp (T2)</td>
+<td>Mining Gear Fabrication +4% output, -30% labor [role]; Refinery Module Fitting +4% output, -30% labor [role]; Pharmaceutical Compounding +30% labor [role]; Electronics Assembly +30% labor [role]; Hydroponic Farming +2% output, +25% speed [star]; Scrap Reclamation +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Starlight Cartographer</td>
+<td>Alpheratz</td>
+<td>—</td>
+<td>Gas Separation +4% output [star+anchor]; Chemical Synthesis +2% output [star]; Hydroponic Farming +10% labor, -25% speed [star]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Stellar Leap Station</td>
+<td>Tiaki</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>STLR Central</td>
+<td>GSC-0013</td>
+<td>—</td>
+<td>Hydroponic Farming +4% output, +50% speed [star+anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Synchrony Hub</td>
+<td>Synchrony</td>
+<td>chemworks (T2)</td>
+<td>Chemical Synthesis +4% output, -30% labor [role]; Pharmaceutical Compounding +4% output, -30% labor [role]; Shipbuilding +30% labor [role]; Drone Building +30% labor [role]; Crystal Growing &amp; Glasswork +2% output [star]; Hydroponic Farming +2% output, +25% speed [anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Thane Keep Station</td>
+<td>Sheratan</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Anvil Arsenal</td>
+<td>The Anvil</td>
+<td>armory (T2)</td>
+<td>Gunsmithing +4% output, -30% labor [role]; Beam Weapon Tuning +4% output, -30% labor [role]; Plasma &amp; Void Forging +4% output, -30% labor [role]; Ammunition Loading +4% output, -30% labor [role]; Cooking +30% labor [role]; Pharmaceutical Compounding +30% labor [role]; Crystal Growing &amp; Glasswork +2% output [star]; Hydroponic Farming +20% labor, -50% speed [star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Crescent Moon</td>
+<td>Mebsuta</td>
+<td>—</td>
+<td>Crystal Growing &amp; Glasswork +2% output [anchor]; Electronics Assembly +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Crucible Garrison</td>
+<td>The Crucible</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +25% speed [anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Deep Current</td>
+<td>GSC-0019</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Experiment Research Station</td>
+<td>The Experiment</td>
+<td>exotics_lab (T2)</td>
+<td>Exotic Containment +4% output, -30% labor [role]; Fold Engineering +4% output, -30% labor [role]; Crystal Growing &amp; Glasswork +4% output, -30% labor [role]; Nuclear Enrichment +4% output, -30% labor [role]; Hydroponic Farming +2% output, +30% labor, +25% speed [role+anchor]; Brewing &amp; Distilling +2% output, +30% labor [role+anchor]; Cooking +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Full Moon</td>
+<td>Wealth Lane</td>
+<td>—</td>
+<td>Cloak &amp; Jammer Rigging +2% output [star]; Hydroponic Farming +10% labor, -50% speed [star]; Smelting +2% output [anchor]; Machining +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Half Moon</td>
+<td>Ross 248</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Hush Chamber</td>
+<td>Diphda</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Levy Customs Station</td>
+<td>The Levy</td>
+<td>—</td>
+<td>Crystal Growing &amp; Glasswork +2% output [star]; Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Obsidian Well</td>
+<td>Arneb</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Rampart Checkpoint</td>
+<td>The Rampart</td>
+<td>—</td>
+<td>Crystal Growing &amp; Glasswork +2% output [star]; Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Second Ledger</td>
+<td>40 Eridani</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Veil Anchor</td>
+<td>BD+20 2457</td>
+<td>—</td>
+<td>Ice Melting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Whisper Point</td>
+<td>GSC-0034</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>The Zero Point Nexus</td>
+<td>Kornephoros</td>
+<td>—</td>
+<td>Ice Melting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>To Glenhaven</td>
+<td>Luminous Frame</td>
+<td>—</td>
+<td>Hydroponic Farming +2% output, +10% labor [star+anchor]; Smelting +2% output [anchor]</td>
+<td>2026-12-19</td>
+</tr>
+<tr>
+<td>Trader's Rest Resort Station</td>
+<td>Trader's Rest</td>
+<td>—</td>
+<td>Hydroponic Farming +4% output, +50% speed [star+anchor]; Cooking +2% output [anchor]; Brewing &amp; Distilling +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Treasure Cache Trading Post</td>
+<td>Treasure Cache</td>
+<td>chemworks (T2)</td>
+<td>Chemical Synthesis +4% output, -30% labor [role]; Pharmaceutical Compounding +4% output, -30% labor [role]; Shipbuilding +30% labor [role]; Drone Building +30% labor [role]; Hydroponic Farming +2% output, +10% labor [star+anchor]; Ice Melting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Unknown Edge Waystation</td>
+<td>Unknown Edge</td>
+<td>instrument_works (T2)</td>
+<td>Electronics Assembly +4% output, -30% labor [role]; Sensor Calibration +4% output, -30% labor [role]; Drone Building +4% output, -30% labor [role]; Cloak &amp; Jammer Rigging +4% output, -30% labor [role]; Rendering +30% labor [role]; Hydroponic Farming +50% labor, -50% speed [role+star+anchor]; Gas Separation +2% output [star]; Chemical Synthesis +2% output [star]; Smelting +2% output [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Void Gate Outpost</td>
+<td>Void Gate</td>
+<td>outfitter (T2)</td>
+<td>Habitat Outfitting +4% output, -30% labor [role]; Field Kit Assembly +4% output, -30% labor [role]; Packing &amp; Crating +4% output, -30% labor [role]; Exotic Containment +30% labor [role]; Fold Engineering +30% labor [role]; Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Voss Redoubt Station</td>
+<td>Alhena</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+<tr>
+<td>Woodstock</td>
+<td>Nekkar</td>
+<td>—</td>
+<td>Smelting +2% output [anchor]; Hydroponic Farming +10% labor, -25% speed [anchor]</td>
+<td>2026-12-11</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-this-page-is-made">How this page is made</h2>
+<p>Generated 2026-12-19 by <code>cmd/generate-station-modifiers</code> from the game client's <code>base_snapshots</code> (get_base, latest reading per station) and <code>poi_location_effects</code> (get_poi). Do not edit <code>guides/station-specializations.md</code> by hand; re-run the generator, then <code>generate-guides</code>.</p>
+</div>
+        </article>
+    </main>
+    <script>
+    (function() {
+        var drawer = document.getElementById('upkeep-drawer');
+        var tab = document.querySelector('.drawer-tab');
+        function setOpen(open) {
+            document.body.classList.toggle('drawer-open', open);
+            if (tab) tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        if (drawer) {
+            tab.addEventListener('click', function() { setOpen(!document.body.classList.contains('drawer-open')); });
+            drawer.querySelector('.drawer-close').addEventListener('click', function() { setOpen(false); });
+            document.querySelectorAll('.so-far').forEach(function(el) { el.addEventListener('click', function() { setOpen(true); }); });
+            document.addEventListener('keydown', function(e) { if (e.key === 'Escape') setOpen(false); });
+        }
+        var links = Array.prototype.slice.call(document.querySelectorAll('.guide-toc a'));
+        var targets = links.map(function(a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+        
+        
+        var snaps = Array.prototype.slice.call(document.querySelectorAll('.upkeep-at'));
+        var cards = snaps.map(function(s) { return document.getElementById('step-' + s.getAttribute('data-step')); });
+        var matsOpen = false;
+        if (drawer) drawer.addEventListener('toggle', function(e) {
+            if (e.target.tagName !== 'DETAILS') return;
+            matsOpen = e.target.open;
+            snaps.forEach(function(s) { var d = s.querySelector('details'); if (d && d.open !== matsOpen) d.open = matsOpen; });
+        }, true);
+        function spy() {
+            var current = 0;
+            targets.forEach(function(t, i) { if (t && t.getBoundingClientRect().top < 120) current = i; });
+            links.forEach(function(a, i) { a.classList.toggle('active', i === current); });
+            var step = 0, line = window.innerHeight * 0.4;
+            cards.forEach(function(c, i) { if (c && c.getBoundingClientRect().top < line) step = i; });
+            snaps.forEach(function(s, i) { s.hidden = i !== step; });
+        }
+        window.addEventListener('scroll', spy, {passive: true});
+        spy();
+
+        var plan = window.GUIDE_PLAN;
+        if (!plan) return;
+        var key = 'guide-choice:' + plan.slug, picks = {};
+        try { picks = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { picks = {}; }
+        var snapHTML = snaps.map(function(s) { return s.innerHTML; });
+        var soFar = Array.prototype.slice.call(document.querySelectorAll('.so-far[data-step]'));
+        var soFarHTML = soFar.map(function(el) { return el.innerHTML; });
+
+        function chosen(st) {
+            for (var i = 0; i < st.options.length; i++) if (st.options[i].id === picks[st.num]) return st.options[i];
+            return st.options[0];
+        }
+        function esc(v) { return String(v).replace(/[&<>"]/g, function(c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+        function num(n) { return n.toLocaleString('en-US'); }
+        function day(q) { var f = q * plan.cycles_per_day; return f < 100 ? f.toFixed(1) : num(Math.round(f)); }
+        function name(id) { return (plan.items[id] || {name: id}).name; }
+        function link(id) { var it = plan.items[id] || {name: id}; return it.href ? '<a href="' + esc(it.href) + '">' + esc(it.name) + '</a>' : esc(it.name); }
+        function byName(m) { return Object.keys(m).sort(function(a, b) { return name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0; }); }
+        function pair(supply, draw) { var v = supply + ' / ' + draw; return draw > supply ? '<span class="deficit">⚠ ' + v + '</span>' : v; }
+        function grid(t) { return 'power ' + pair(t.ps, t.pd) + ' · life support ' + pair(t.ls, t.ld) + ' <span class="text-muted">(supply / draw)</span>'; }
+        function add(t, o) {
+            var u = {credits: t.credits + o.credits, mats: Object.assign({}, t.mats), up: Object.assign({}, t.up),
+                ps: t.ps + o.power_supply, pd: t.pd + o.power_draw, ls: t.ls + o.life_support_supply, ld: t.ld + o.life_support_draw};
+            Object.keys(o.materials).forEach(function(k) { u.mats[k] = (u.mats[k] || 0) + o.materials[k]; });
+            Object.keys(o.upkeep).forEach(function(k) { u.up[k] = (u.up[k] || 0) + o.upkeep[k]; });
+            return u;
+        }
+        var empty = {credits: 0, mats: {}, up: {}, ps: 0, pd: 0, ls: 0, ld: 0};
+        function upkeepTable(t, prev) {
+            var ids = byName(t.up);
+            if (!ids.length) return '<p class="no-upkeep">No upkeep yet</p>';
+            var h = '<table><tr><th>Upkeep</th><th class="num">/cycle</th>' + (plan.per_day ? '<th class="num">/day</th>' : '') + '</tr>';
+            ids.forEach(function(id) {
+                h += '<tr' + (t.up[id] > (prev.up[id] || 0) ? ' class="added"' : '') + '><td>' + link(id) + '</td><td class="num">' + num(t.up[id]) + '</td>' +
+                    (plan.per_day ? '<td class="num">' + day(t.up[id]) + '</td>' : '') + '</tr>';
+            });
+            return h + '</table>';
+        }
+        function soFarText(t) {
+            var ids = Object.keys(t.up), units = 0;
+            ids.forEach(function(id) { units += t.up[id]; });
+            var total = plan.per_day ? day(units) + ' units/day' : num(units) + ' units/cycle';
+            return 'Station so far: ' + ids.length + ' upkeep items, ' + total + ' · ' + grid(t);
+        }
+        function render() {
+            var isDefault = plan.steps.every(function(st) { return chosen(st) === st.options[0]; });
+            document.querySelectorAll('.opt-choice').forEach(function(b) {
+                var st = plan.steps[+b.getAttribute('data-step')];
+                b.setAttribute('aria-pressed', chosen(st).id === b.getAttribute('data-opt') ? 'true' : 'false');
+            });
+            document.querySelectorAll('.opt-panel, .opt-name').forEach(function(el) {
+                var st = plan.steps[+el.getAttribute('data-step')];
+                el.hidden = chosen(st).id !== el.getAttribute('data-opt');
+            });
+            plan.steps.forEach(function(st) {
+                var a = st.options.length > 1 && document.querySelector('.guide-toc a[href="#step-' + st.num + '"]');
+                if (a) a.textContent = 'Step ' + st.num + ': ' + chosen(st).label;
+            });
+            var cur = empty, all = plan.steps.map(function(st) { cur = add(cur, chosen(st)); return cur; });
+            snaps.forEach(function(s, i) {
+                if (isDefault) { s.innerHTML = snapHTML[i]; } else {
+                    var n = +s.getAttribute('data-step'), t = all[n], prev = n ? all[n - 1] : empty, mats = '';
+                    byName(t.mats).forEach(function(id) { mats += '<tr><td>' + link(id) + '</td><td class="num">' + num(t.mats[id]) + '</td></tr>'; });
+                    s.innerHTML = '<p class="at-step">After Step ' + n + ': ' + esc(chosen(plan.steps[n]).label) + '</p>' + upkeepTable(t, prev) +
+                        '<p>' + grid(t) + '</p><p><b>Build credits:</b> ' + num(t.credits) + '</p>' +
+                        '<details><summary>Build materials</summary><table>' + mats + '</table></details>';
+                }
+                var d = s.querySelector('details');
+                if (d) d.open = matsOpen;
+            });
+            soFar.forEach(function(el, i) {
+                el.innerHTML = isDefault ? soFarHTML[i] : soFarText(all[+el.getAttribute('data-step')]);
+            });
+        }
+        document.querySelectorAll('.opt-choice').forEach(function(b) {
+            b.addEventListener('click', function() {
+                var st = plan.steps[+b.getAttribute('data-step')], id = b.getAttribute('data-opt');
+                if (id === st.options[0].id) delete picks[st.num]; else picks[st.num] = id;
+                try { localStorage.setItem(key, JSON.stringify(picks)); } catch (e) {   }
+                render();
+            });
+        });
+        render();
+    })();
+    </script>
+    <script>
+    (function() {
+        var toggle = document.getElementById('theme-toggle');
+        var root = document.documentElement;
+        if (localStorage.getItem('theme') === 'dark') root.classList.add('dark');
+        if (toggle) toggle.addEventListener('click', function() {
+            root.classList.toggle('dark');
+            localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -554,6 +554,19 @@ one of your faction's production facilities to other players: *"Facility is now 
 other players may rent your…"* (*measured* 2026-11-09). We have opened seven this way,
 including the alloy foundry, polymer extruder, fiber draw tower and scrubber line.
 
+## Station specializations
+
+Where you anchor a station, and what role facility you give it, changes production there per
+**recipe category**: extra output, labor fee and speed. `get_base` lists the totals as
+`category_modifiers`, each naming its sources: the station's **role**, its system's **star**,
+and the body it is **anchored** at. `get_poi` shows a body's anchor effects as
+`location_effects` before anything is built there, so read it before you found a station
+(*measured*: Driftwood IV, an anchor point in Driftwood, gives Ice Melting +2% output and
+Hydroponic Farming +10% labor, -25% speed).
+
+Every role and modifier we have seen, and which stations have each one, is on
+[Station Specializations](station-specializations.html).
+
 ## What you can build here
 
 The facility catalog marks every facility a player station can build with

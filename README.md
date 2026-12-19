@@ -53,6 +53,7 @@ The two `*.db` files are symlinks to their authoritative sources; the KB is read
 | `generate-bom-explorer` | Builds `kb/build-costs/recipe-graph.json`, the data file for the interactive Bill of Materials explorer (`kb/build-costs/explorer.html`). Reads only `crafting.db` and the newest snapshot catalogs — no market DB, so it never goes stale against market data. | `-crafting`, `-catalog`, `-out` |
 | `generate-build-costs` | **Deprecated 2026-11-10, not published.** Renders the live-market build-cost matrix into `kb/build-costs/` (gitignored apart from the BoM explorer files) and the frozen `kb/did_you_know/stations_to_build.html`. Kept for reference; not part of the regen chain. | `-crafting`, `-market`, `-knowledge`, `-out` |
 | `generate-guides` | Renders hand-written guides (`guides/*.md`: YAML frontmatter + markdown) into `kb/guides/`. Build steps name facility ids; build cost, materials, upkeep and power/life-support figures come from the latest facility catalog, with a running-totals sidebar. | `-guides`, `-snapshots`, `-out` |
+| `generate-station-modifiers` | Writes `guides/station-specializations.md` from the game client's captures: get_base `category_modifiers` (assets.db `base_snapshots`) and get_poi `location_effects` (knowledge DB `poi_location_effects`). Run it before `generate-guides`. | `-assets`, `-kb`, `-out` |
 | `generate-production-costs` | Renders the Production Costs section (`kb/production-costs/`): for every craftable item, the credits and ticks per unit by every route (hand, empire stations, public faction lines), over the whole input tree, with the cheapest and fastest boxed. Public data only; no market prices. | `-catalog`, `-knowledge`, `-market`, `-out`, `-private-out`, `-our-tag`, `-ship-speed`, `-hold` |
 | `generate-nav` | Writes `kb/nav.js`, the site nav drawer's section list, from `internal/kbnav.Items`. Run after changing the nav; no page needs regenerating. | `-out` |
 
@@ -65,6 +66,7 @@ go run ./cmd/generate-items-kb -system sol
 go run ./cmd/generate-resource-diffs        # then snapshot the Resources page + render kb/resources/changes/
 go run ./cmd/generate-api-diffs             # rebuild kb/api-diffs/ from ../spacemolt/server_docs
 go run ./cmd/generate-wildlife-kb           # wildlife index + species pages from the survey ledger
+go run ./cmd/generate-station-modifiers    # station roles + modifiers -> guides/station-specializations.md
 go run ./cmd/generate-guides                # guides/*.md -> kb/guides/ (catalog-driven build steps)
 ```
 
