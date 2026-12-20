@@ -21,9 +21,10 @@ var (
 	// taggedRE matches a second-series fragment of the first message, tagged
 	// with the 1-based position of its first word in the grid.
 	taggedRE = regexp.MustCompile(`^\[\[CARRIER (\d{4})/1225\]\] (.+)$`)
-	// statusRE is the shape of every status line: unit class, four-digit
-	// unit number, status words, space padding.
-	statusRE = regexp.MustCompile(`^([A-Z]{3,10}) (\d{4}) ([A-Z]+(?: [A-Z]+)*) *$`)
+	// statusRE is the shape of a status line: unit class, four-digit unit
+	// number, status words, space padding. A few lines carry the status
+	// words alone, so the unit and number are optional.
+	statusRE = regexp.MustCompile(`^(?:([A-Z]{3,10}) (\d{4}) )?([A-Z]+(?: [A-Z]+)*) *$`)
 )
 
 // isSeries2 reports whether a Fibonacci-decoded message belongs to the second
@@ -64,12 +65,20 @@ func gridKey(words []string) (col, row [gridSize]int) {
 
 // Status is one decoded status line.
 type Status struct {
-	Unit   string // PANE, SPIRE, ...
+	Unit   string // PANE, SPIRE, ...; empty when the line names no unit
 	ID     int
 	State  string // UNDER ATTACK, ...
 	X, Y   int    // where the column and row totals start for this message
 	Inner  []byte // the keyed bytes
 	Solved int    // how many of the 1,225 settings gave a status line
+}
+
+// Line is the status line as text, without its padding.
+func (s Status) Line() string {
+	if s.Unit == "" {
+		return s.State
+	}
+	return fmt.Sprintf("%s %04d %s", s.Unit, s.ID, s.State)
 }
 
 // decodeKeyed tries every start position in the column and row totals and

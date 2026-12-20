@@ -127,3 +127,23 @@ func TestIsSeries2(t *testing.T) {
 		}
 	}
 }
+
+// TestSeries2StatusWithoutUnit decodes a real status line that carries no
+// unit class or number.
+func TestSeries2StatusWithoutUnit(t *testing.T) {
+	words, err := loadKeyText("../../data/repeater/assembled.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	col, row := gridKey(words)
+	st, ok := decodeKeyed(keyedPrefix+"888080899f587598687c9261555d814f627a65684e5d5f435181674361405749504b49", col, row)
+	if !ok || st.Solved != 1 {
+		t.Fatalf("decodeKeyed: ok=%v solved=%d", ok, st.Solved)
+	}
+	if got, want := st.Line(), "ALIGNING FOR TRANSIT"; got != want {
+		t.Errorf("Line() = %q, want %q", got, want)
+	}
+	if st.X != 4 || st.Y != 34 {
+		t.Errorf("x, y = %d, %d, want 4, 34", st.X, st.Y)
+	}
+}

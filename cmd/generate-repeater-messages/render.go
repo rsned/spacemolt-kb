@@ -57,8 +57,7 @@ type systemView struct {
 type statusView struct {
 	FirstSeen string
 	System    systemView
-	Unit, ID  string
-	State     string
+	Line      string
 	X, Y      int
 	Copies    int
 	Hex       string
@@ -70,6 +69,14 @@ type taggedView struct {
 	Text          string
 	FirstSeen     string
 	System        systemView
+}
+
+// dayView is one day of status lines: how many were first heard and the
+// highest unit number among them.
+type dayView struct {
+	Day   string
+	Lines int
+	Max   string
 }
 
 // keyStepView is one column of the worked second-series decode.
@@ -89,8 +96,10 @@ type gridRowView struct {
 // series2View is everything the second-series part of the page shows.
 type series2View struct {
 	NStatus, NCopies, NUnits, NSystems, NTagged, NUnsolved int
+	NTagMatch, NTagWords                                   int
 	First, Last                                            string
 	Units, States                                          []countView
+	Days                                                   []dayView
 	Rows                                                   []statusView
 	Tagged                                                 []taggedView
 	Example                                                *statusView
@@ -194,7 +203,8 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 	for r := range gridSize {
 		v.Grid = append(v.Grid, gridRowView{N: r + 1, Words: words[r*gridSize : (r+1)*gridSize], Total: row[r]})
 	}
-	units, systems := map[string]bool{}, map[string]bool{}
+	units, systems, covered := map[string]bool{}, map[string]bool{}, map[int]bool{}
+	dayLines, dayMax := map[string]int{}, map[string]int{}
 	var unitNames, states []string
 	for _, f := range second {
 		t, ok := decode(f.Hex)
@@ -208,6 +218,15 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 				Pos: pos, Row: (pos-1)/gridSize + 1, Col: (pos-1)%gridSize + 1,
 				Text: m[2], FirstSeen: seenAt(f.FirstSeen), System: systemOf(f.System, systemsDir),
 			})
+			// The tag is honest when the fragment's words sit at that place
+			// in our own ordering of the first message.
+			fw := strings.Fields(m[2])
+			if pos >= 1 && pos-1+len(fw) <= len(words) && slices.Equal(words[pos-1:pos-1+len(fw)], fw) {
+				v.NTagMatch++
+				for i := range fw {
+					covered[pos+i] = true
+				}
+			}
 			continue
 		}
 		st, ok := decodeKeyed(t, col, row)
@@ -215,15 +234,23 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 			v.NUnsolved++
 			continue
 		}
-		if v.First == "" || f.FirstSeen < v.First {
-			v.First = f.FirstSeen
+		if f.FirstSeen != "" {
+			if v.First == "" || f.FirstSeen < v.First {
+				v.First = f.FirstSeen
+			}
+			v.Last = max(v.Last, f.FirstSeen)
 		}
-		v.Last = max(v.Last, f.FirstSeen)
 		v.NCopies += f.Copies
-		id := fmt.Sprintf("%04d", st.ID)
-		if !units[st.Unit+id] {
-			units[st.Unit+id] = true
-			unitNames = append(unitNames, st.Unit)
+		if st.Unit != "" {
+			if key := fmt.Sprintf("%s%04d", st.Unit, st.ID); !units[key] {
+				units[key] = true
+				unitNames = append(unitNames, st.Unit)
+			}
+			if len(f.FirstSeen) >= 10 {
+				day := f.FirstSeen[:10]
+				dayLines[day]++
+				dayMax[day] = max(dayMax[day], st.ID)
+			}
 		}
 		if f.System != "" {
 			systems[f.System] = true
@@ -231,12 +258,12 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 		states = append(states, st.State)
 		sv := statusView{
 			FirstSeen: seenAt(f.FirstSeen), System: systemOf(f.System, systemsDir),
-			Unit: st.Unit, ID: id, State: st.State, X: st.X, Y: st.Y, Copies: f.Copies, Hex: hex.EncodeToString(st.Inner),
+			Line: st.Line(), X: st.X, Y: st.Y, Copies: f.Copies, Hex: hex.EncodeToString(st.Inner),
 		}
 		v.Rows = append(v.Rows, sv)
-		if v.Example == nil {
+		if v.Example == nil && st.Unit != "" {
 			v.Example = &sv
-			plain := fmt.Sprintf("%s %s %s", st.Unit, id, st.State)
+			plain := st.Line()
 			for i := range min(exampleBytes, len(plain)) {
 				c := string(plain[i])
 				if c == " " {
@@ -248,6 +275,11 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 			}
 		}
 	}
+	v.NTagWords = len(covered)
+	for day, n := range dayLines {
+		v.Days = append(v.Days, dayView{Day: day, Lines: n, Max: fmt.Sprintf("%04d", dayMax[day])})
+	}
+	slices.SortFunc(v.Days, func(a, b dayView) int { return cmp.Compare(a.Day, b.Day) })
 	slices.SortFunc(v.Tagged, func(a, b taggedView) int { return cmp.Compare(a.Pos, b.Pos) })
 	v.NStatus, v.NUnits, v.NSystems, v.NTagged = len(v.Rows), len(units), len(systems), len(v.Tagged)
 	v.Units, v.States = tally(unitNames), tally(states)
@@ -380,7 +412,7 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
     <main class="container page-content">
         <p class="breadcrumb"><a href="./">Did You Know?</a> › The Repeater Broadcasts</p>
         <h2>The Repeater Broadcasts</h2>
-        <p class="rp-lede">Repeaters (Spires, Panes, Slivers and Monoliths) on the frontier send short hex messages to every ship nearby.
+        <p class="rp-lede">Repeaters (Slivers, Panes, Spires, Monoliths and Spools) on the frontier send short hex messages to every ship nearby.
         There have been two series. The first is one long message, sent a window at a time. The second, which began on {{.S2.First}},
         uses that message as a key and carries the repeater fleet's own status reports.</p>
         <p class="rp-jump">On this page: <a href="#series2">second series</a> · <a href="#series1">first series</a> · <a href="#fragments">every first-series fragment</a></p>
@@ -430,7 +462,8 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
 
         <div class="rp-card">
             <h3>What the status lines say</h3>
-            <p>Every line has the same shape: a unit class, a four-digit number, and what that unit is doing, for example <span class="rp-mono">PANE 0412 UNDER ATTACK</span>.</p>
+            <p>Nearly every line has the same shape: a unit class, a four-digit number, and what that unit is doing, for example <span class="rp-mono">PANE 0412 UNDER ATTACK</span>.
+            One line so far, <span class="rp-mono">ALIGNING FOR TRANSIT</span>, came with no unit or number.</p>
             <div class="rp-tally">
                 <table><tr><th>Unit class</th><th>Units named</th></tr>
                 {{range .S2.Units}}<tr><td class="rp-mono">{{.Name}}</td><td class="n">{{.N}}</td></tr>
@@ -439,19 +472,66 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
                 {{range .S2.States}}<tr><td class="rp-mono">{{.Name}}</td><td class="n">{{.N}}</td></tr>
                 {{end}}</table>
             </div>
-            <p>Pane, Spire and Sliver are the repeater ship classes, and the number is the ship's own. Since the series began, repeater ships in battle records carry names like “Repeater Pane 0412”,
+            <p>The unit classes are the repeater ship classes, and the number is the ship's own. Since the series began, repeater ships carry names like “Repeater Pane 0412”,
             and a line about a unit arrives within seconds of that ship's battle. <span class="rp-mono">PANE 0412 UNDER ATTACK</span> was heard in Ticker at 04:07:06 UTC on 2026-12-18; a battle there with Repeater Pane 0412 in it ended at 04:07:23.</p>
-            <p>A repeater also relays reports about units in other systems, and the same unit turns up in more than one system over time. So the number says which ship is reporting, not where the listener is.
-            No ship of class Spool has been sighted yet.</p>
+            <p>A repeater also relays reports about units in other systems, and the same unit turns up in more than one system over time. So the number says which ship is reporting, not where the listener is.</p>
+        </div>
+
+        <div class="rp-card">
+            <h3>The ships behind the lines</h3>
+            <p>Hull and shield as seen on live ships. The four fighting classes step up by a factor of four each time. The Spool is the odd one out, with more hull than shield.</p>
+            <div class="rp-tally">
+                <table><tr><th>Class</th><th>Hull</th><th>Shield</th><th>Wreck holds</th></tr>
+                <tr><td>Sliver</td><td class="n">100</td><td class="n">150</td><td>1 mirror facet</td></tr>
+                <tr><td>Pane</td><td class="n">400</td><td class="n">600</td><td>2 mirror facets, 1 echo cell</td></tr>
+                <tr><td>Spire</td><td class="n">1,600</td><td class="n">2,400</td><td>4 mirror facets, 2 echo cells</td></tr>
+                <tr><td>Monolith</td><td class="n">6,400</td><td class="n">9,600</td><td>not known</td></tr>
+                <tr><td>Spool</td><td class="n">600</td><td class="n">450</td><td>2 mirror facets, 1 echo cell</td></tr>
+                </table>
+            </div>
+            <p>We have seen Monoliths in <a href="../systems/gloaming/">Gloaming</a>, and no status line has named one. Spools are rare: three are known, one from a status line,
+            one seen leaving a fight damaged, and one destroyed. Another player has reported a sixth class in a line we could not check ourselves,
+            <span class="rp-mono">SLAB 0137 LOAD DELIVERED</span>, heard in Gloaming.</p>
+        </div>
+
+        <div class="rp-card">
+            <h3>What we learned by fighting them</h3>
+            <p>On 2026-12-19 and 20 one of our ships cleared the repeaters out of Tinsel, then Ashen Reach, and was destroyed in Shedding Crown: 60 repeaters in all.
+            The broadcasts heard along the way settled several open questions.</p>
+            <ol>
+                <li><b>The lines report real events as they happen.</b> In Tinsel, Pane 0038 had sent <span class="rp-mono">CHECKING HOLD</span> for two days.
+                It sent <span class="rp-mono">UNDER ATTACK</span> at 23:07 UTC as we attacked, and <span class="rp-mono">PANE 0373 ENGAGING</span> followed at 23:14 as a second group joined.
+                Pane 0373 had been reporting from Luminous Frame the day before, so units do travel between systems.</li>
+                <li><b>The ships are the transmitters.</b> Once every repeater in Tinsel was a wreck, nothing at all was heard there for seven hours, neither status lines nor fragments of the first message.
+                Broadcasts started again when three new ships arrived.</li>
+                <li><b>Most ships in a fight say nothing.</b> A group of three or four usually sent one or two lines between them, a fourteen-ship wave sent none, and no line has ever reported a ship lost.</li>
+                <li><b>The number is a running count.</b> New ships get the next number, so a higher number is a younger ship. The highest number heard has climbed every day:
+                <div class="rp-tally"><table><tr><th>Day (UTC)</th><th>Lines first heard</th><th>Highest unit number</th></tr>
+                {{range .S2.Days}}<tr><td>{{.Day}}</td><td class="n">{{.Lines}}</td><td class="n rp-mono">{{.Max}}</td></tr>
+                {{end}}</table></div>
+                Tinsel's defenders came in that order of age: the original garrison (0036 to 0038), older ships from other systems (0368 up to the low 0800s), and ships numbered in the 0830s and 0840s that had not existed when the fight began.</li>
+                <li><b>A call for relief is answered.</b> In Shedding Crown (battle <span class="rp-mono">2d4fd5e1bb1f09cc417f7e661072125c</span>) eight repeaters met our ship, five more arrived 27 ticks in,
+                and one of those sent <span class="rp-mono">PANE 0223 DISPATCH RELIEF</span>. A third group of five arrived at tick 59 and ended the fight ten ticks later.</li>
+                <li><b>Some of the fleet hauls cargo.</b> <span class="rp-mono">CHECKING HOLD</span>, <span class="rp-mono">NEEDS ESCORT</span>, <span class="rp-mono">ALIGNING FOR TRANSIT</span> and the reported
+                <span class="rp-mono">LOAD DELIVERED</span> are about loads and movement, not combat. The delivery was announced in Gloaming, a dead-end system that holds the Threshold, a ring of mirror facets the size of a planet.
+                Every repeater wreck holds mirror facets. That the loads are going to the Threshold is our reading, not something a broadcast has said.</li>
+            </ol>
+        </div>
+
+        <div class="rp-card">
+            <h3>The tags confirm the order of the first message</h3>
+            <p>The first message was pieced together from overlapping fragments, with no outside check on the order. The position tags are that check.
+            Of the {{.S2.NTagged}} tagged fragments heard so far, {{.S2.NTagMatch}} sit at exactly the word position their tag gives in our text. Between them they cover {{.S2.NTagWords}} of the {{.S2.Cells}} words.
+            The status cipher is a second check: its column and row totals come from the whole grid, and every status line decodes with them.</p>
         </div>
 
         <h3 id="status">Every status line</h3>
-        <p class="rp-lede">Each distinct status line, oldest first, with the system it was broadcast to and the start positions that decode it. First heard {{.S2.First}}, latest {{.S2.Last}}.</p>
+        <p class="rp-lede">Each distinct status line, oldest first, with the system it was broadcast to and the start positions that decode it. First heard {{.S2.First}}, latest {{.S2.Last}}. A line with no time was passed on by another player.</p>
         <div class="rp-filter"><input id="rp-q2" type="search" placeholder="Filter by unit, status or system…" aria-label="Filter status lines"></div>
         <div class="rp-scroll"><table class="rp-frags" id="rp-status">
             <thead><tr><th class="seen">First heard (UTC)</th><th>System</th><th>Status line / bytes sent</th><th class="n">x, y</th><th class="n">Copies</th></tr></thead>
             <tbody>
-            {{range .S2.Rows}}<tr><td class="seen">{{.FirstSeen}}</td><td>{{if .System.Href}}<a href="{{.System.Href}}">{{.System.Name}}</a>{{else}}{{.System.Name}}{{end}}</td><td><div class="text rp-mono">{{.Unit}} {{.ID}} {{.State}}</div><div class="rp-hex">{{.Hex}}</div></td><td class="n">{{.X}}, {{.Y}}</td><td class="n">{{.Copies}}</td></tr>
+            {{range .S2.Rows}}<tr><td class="seen">{{.FirstSeen}}</td><td>{{if .System.Href}}<a href="{{.System.Href}}">{{.System.Name}}</a>{{else}}{{.System.Name}}{{end}}</td><td><div class="text rp-mono">{{.Line}}</div><div class="rp-hex">{{.Hex}}</div></td><td class="n">{{.X}}, {{.Y}}</td><td class="n">{{.Copies}}</td></tr>
             {{end}}
             </tbody>
         </table></div>
