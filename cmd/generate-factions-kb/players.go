@@ -16,6 +16,10 @@ import (
 // ("npc_authority_*"), and named stations ("mera_sanctum_station",
 // "mobile_capital", ...). Matching the ID shape rather than blacklisting
 // prefixes keeps new namespaces out on their own.
+//
+// The shape alone is not enough: pirates, police and combat drones recorded
+// from battle events have 32-hex IDs too. Those are dropped by name against
+// the public player list (see publicPlayers).
 const realPlayerID = `length(player_id) = 32 AND player_id NOT GLOB '*[^0-9a-f]*'`
 
 // loadShips returns, per player_id, the distinct ship classes sighted (sorted),
@@ -106,6 +110,9 @@ func loadPlayers(db *sql.DB, shipDetail map[string][]ShipSeen, sightings map[str
 		var uname, fid, ftag, clan, pc, sc, status, first, last sql.NullString
 		if err := rows.Scan(&pid, &uname, &fid, &ftag, &clan, &pc, &sc, &status, &first, &last); err != nil {
 			return nil, fmt.Errorf("scan player: %w", err)
+		}
+		if !publicPlayers.has(uname.String) {
+			continue // an NPC recorded from a battle event
 		}
 		p := &Player{
 			ID:             pid,

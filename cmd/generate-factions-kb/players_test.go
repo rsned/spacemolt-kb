@@ -69,3 +69,22 @@ func TestLoadPlayersExcludesNonPlayers(t *testing.T) {
 		t.Errorf("loaded %d players, want 2", len(players))
 	}
 }
+
+func TestPublicPlayerListFilter(t *testing.T) {
+	var none *publicPlayerList
+	if !none.has("Fumblepop") {
+		t.Error("with no list loaded every name should pass")
+	}
+	l := &publicPlayerList{Usernames: []string{"Real Pilot", "john small berries"}}
+	l.index()
+	for name, want := range map[string]bool{
+		"Real Pilot":         true,
+		"John Small Berries": true, // case differs
+		"Fumblepop":          false,
+		"":                   false,
+	} {
+		if got := l.has(name); got != want {
+			t.Errorf("has(%q) = %v, want %v", name, got, want)
+		}
+	}
+}

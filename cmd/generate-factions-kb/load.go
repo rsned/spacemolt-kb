@@ -139,6 +139,9 @@ func loadRosters(db *sql.DB, byID map[string]*Faction, shipsByPlayer map[string]
 		if err := rows.Scan(&fid, &pid, &uname, &lastSeen); err != nil {
 			return fmt.Errorf("scan roster: %w", err)
 		}
+		if !publicPlayers.has(uname.String) {
+			continue // an NPC recorded from a battle event
+		}
 		f, ok := byID[fid]
 		if !ok {
 			continue // sighted faction we have no factions-table row for

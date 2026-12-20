@@ -21,6 +21,8 @@ func main() {
 	portraitsOnly := flag.Bool("portraits-only", false, "generate portraits then exit without rendering the site (pairs with -portraits/-agent-portraits)")
 	agentsDir := flag.String("agents-dir", "../spacemolt/data/agents", "directory of agent personality.json subdirectories (for -agent-portraits)")
 	dailySummaryPath := flag.String("daily-summary", "../spacemolt/data/daily-summary.db", "daily-summary.db used to resolve agent_id -> server player_id (for -agent-portraits)")
+	publicPlayersPath := flag.String("public-players", "data/public_players.json", "saved public player list; names not on it are treated as NPCs and get no player page")
+	refreshPublicPlayers := flag.Bool("refresh-public-players", false, "download the current public player list before rendering")
 	flag.Parse()
 
 	dbPath := "/home/robert/spacemolt/spacemolt/data/spacemolt-knowledge.db"
@@ -40,6 +42,20 @@ func main() {
 		log.Fatalf("open database: %v", err)
 	}
 	defer func() { _ = db.Close() }()
+
+	if *refreshPublicPlayers {
+		publicPlayers, err = fetchPublicPlayers(*publicPlayersPath)
+	} else {
+		publicPlayers, err = loadPublicPlayers(*publicPlayersPath)
+	}
+	if err != nil {
+		log.Fatalf("public player list: %v", err)
+	}
+	if publicPlayers == nil {
+		log.Printf("no public player list at %s: NPCs recorded from battles will get player pages", *publicPlayersPath)
+	} else {
+		log.Printf("public player list: %d accounts, built %s", len(publicPlayers.Usernames), publicPlayers.BuiltAt)
+	}
 
 	// Ships first (rosters and player pages both need them).
 	shipClasses, shipDetail, err := loadShips(db)
