@@ -30,9 +30,11 @@ func realDB(t *testing.T) *sql.DB {
 	return nil
 }
 
-// TestSolEscapeDirections locks the end-to-end pipeline against the live galaxy:
-// from Sol, headings are 99.32% blocked, leaving 6 narrow void gaps; the widest
-// is ~1.17 deg centered near heading 15.5 deg.
+// TestSolEscapeDirections locks the end-to-end pipeline against the live galaxy.
+// Calibrated 2026-12-20 at 766 systems: from Sol, headings are 99.95% blocked,
+// leaving one void gap ~0.17 deg wide centered near heading 226.25 deg. The
+// figures move when systems are added (at ~500 systems it was 99.32% and 6
+// gaps), so recalibrate after the galaxy grows.
 func TestSolEscapeDirections(t *testing.T) {
 	db := realDB(t)
 	defer func() { _ = db.Close() }()
@@ -56,17 +58,17 @@ func TestSolEscapeDirections(t *testing.T) {
 
 	pct, gaps := hyperjump.Coverage(sol, systems, 100)
 
-	if pct < 0.99 || pct > 0.995 {
-		t.Errorf("Sol coverage = %.5f, want ~0.9932", pct)
+	if pct < 0.999 || pct > 0.9999 {
+		t.Errorf("Sol coverage = %.5f, want ~0.9995", pct)
 	}
-	if len(gaps) != 6 {
-		t.Fatalf("Sol gaps = %d, want 6", len(gaps))
+	if len(gaps) != 1 {
+		t.Fatalf("Sol gaps = %d, want 1", len(gaps))
 	}
 	widest := gaps[0] // Coverage returns gaps widest-first
-	if widest.WidthDeg < 1.0 || widest.WidthDeg > 1.3 {
-		t.Errorf("widest gap = %.4f deg, want ~1.17", widest.WidthDeg)
+	if widest.WidthDeg < 0.12 || widest.WidthDeg > 0.22 {
+		t.Errorf("widest gap = %.4f deg, want ~0.17", widest.WidthDeg)
 	}
-	if widest.CenterDeg < 15.0 || widest.CenterDeg > 16.0 {
-		t.Errorf("widest gap center = %.4f deg, want ~15.5", widest.CenterDeg)
+	if widest.CenterDeg < 226.0 || widest.CenterDeg > 226.5 {
+		t.Errorf("widest gap center = %.4f deg, want ~226.25", widest.CenterDeg)
 	}
 }
