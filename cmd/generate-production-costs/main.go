@@ -55,6 +55,7 @@ func main() {
 	var ages DataAges
 	if dir, err := catalog.FindLatestDir(*catalogRoot); err == nil {
 		ages.Catalog = filepath.Base(dir)
+		ages.Version, ages.Tick = snapshotStamp(dir)
 	}
 	must(kdb.QueryRow(`SELECT COALESCE(MAX(last_seen_utc), '') FROM public_facilities`).Scan(&ages.Facilities), "facilities age")
 

@@ -27,7 +27,7 @@
     <label><input id="pc-unpriced" type="checkbox"> price unpriced inputs at ask</label>
     <button id="pc-reset" type="button">Reset step choices</button>
     <span class="note">Home {{.Home}} · {{.JumpTicks}} ticks/jump · hold {{.Hold}} ·
-        catalog {{if .Ages.Catalog}}{{.Ages.Catalog}}{{else}}?{{end}} ·
+        {{if .Ages.Version}}api v{{.Ages.Version}}{{if .Ages.Tick}} tick {{.Ages.Tick}}{{end}} · {{end}}catalog {{if .Ages.Catalog}}{{.Ages.Catalog}}{{else}}?{{end}} ·
         facilities {{if .Ages.Facilities}}{{.Ages.Facilities}}{{else}}?{{end}} ·
         market {{if .Ages.Market}}{{.Ages.Market}}{{else}}?{{end}}</span>
 </form>

@@ -36,9 +36,9 @@ func TestRenderPublicIfBuiltRoutes(t *testing.T) {
 		"if built",
 		"Build cost", "Pays back after",
 		// L1: 1,857,000 + 10 steel_plate at 0 (hand) = 1,857,000; saves 5013-13 = 5000/u.
-		"1857000", ">372<",
+		"1,857,000", ">372<",
 		// L2 is cumulative from L1: 1,857,000 + 5,536,000; saves 5013-26 = 4987/u.
-		"7393000", ">1483<",
+		"7,393,000", ">1,483<",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("item page missing %q", want)

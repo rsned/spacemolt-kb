@@ -1,7 +1,8 @@
 {{template "head" .}}
 <h1>Production Costs</h1>
 <p>What it costs to make each item from raw ore, by every way it can be made: hand crafting, empire stations, and public faction production lines. Labor and rental fees only; raw resources count as free. Credits and time are per output unit, over the whole input tree, with each sub-item made by its cheapest route. The cheapest route you can use today is boxed in green and the fastest in blue. An own facility you could build is marked <em>if built</em>; when it would beat those, it gets a dashed box and stays visible, with its build cost (credits plus materials at production cost, counting every level below it) and how many units it takes to pay that back against the boxed route.</p>
-<p><button type="button" id="pc-expand-all">Expand all</button></p>
+{{if .Ages.Version}}<p class="note">Costed against {{template "stamp" .}}</p>
+{{end}}<p><button type="button" id="pc-expand-all">Expand all</button></p>
 <div class="scrollx">
 <table class="pc-table idx">
 <thead><tr><th>Item</th><th>Recipe</th><th>Route</th><th>Out/run</th><th>Credits/u</th><th>Time/u (ticks)</th><th>Build cost</th><th>Pays back after (units)</th></tr></thead>
