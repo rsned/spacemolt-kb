@@ -221,7 +221,7 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 			// The tag is honest when the fragment's words sit at that place
 			// in our own ordering of the first message.
 			fw := strings.Fields(m[2])
-			if pos >= 1 && pos-1+len(fw) <= len(words) && slices.Equal(words[pos-1:pos-1+len(fw)], fw) {
+			if tagFits(words, pos, fw) {
 				v.NTagMatch++
 				for i := range fw {
 					covered[pos+i] = true
@@ -255,7 +255,14 @@ func buildSeries2(second []Fragment, words []string, systemsDir string) series2V
 		if f.System != "" {
 			systems[f.System] = true
 		}
-		states = append(states, st.State)
+		// A state that names a second unit is tallied by its first word, so
+		// that every such line counts as one kind of status.
+		state := st.State
+		if strings.ContainsAny(state, "0123456789") {
+			state, _, _ = strings.Cut(state, " ")
+			state += " (a second unit)"
+		}
+		states = append(states, state)
 		sv := statusView{
 			FirstSeen: seenAt(f.FirstSeen), System: systemOf(f.System, systemsDir),
 			Line: st.Line(), X: st.X, Y: st.Y, Copies: f.Copies, Hex: hex.EncodeToString(st.Inner),
@@ -463,7 +470,7 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
         <div class="rp-card">
             <h3>What the status lines say</h3>
             <p>Nearly every line has the same shape: a unit class, a four-digit number, and what that unit is doing, for example <span class="rp-mono">PANE 0412 UNDER ATTACK</span>.
-            One line so far, <span class="rp-mono">ALIGNING FOR TRANSIT</span>, came with no unit or number.</p>
+            <span class="rp-mono">ALIGNING FOR TRANSIT</span> comes with no unit or number, and one line names two units: <span class="rp-mono">SLIVER 1304 WITH PANE 1345</span>.</p>
             <div class="rp-tally">
                 <table><tr><th>Unit class</th><th>Units named</th></tr>
                 {{range .S2.Units}}<tr><td class="rp-mono">{{.Name}}</td><td class="n">{{.N}}</td></tr>
@@ -489,9 +496,8 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
                 <tr><td>Spool</td><td class="n">600</td><td class="n">450</td><td>2 mirror facets, 1 echo cell</td></tr>
                 </table>
             </div>
-            <p>We have seen Monoliths in <a href="../systems/gloaming/">Gloaming</a>, and no status line has named one. Spools are rare: three are known, one from a status line,
-            one seen leaving a fight damaged, and one destroyed. Another player has reported a sixth class in a line we could not check ourselves,
-            <span class="rp-mono">SLAB 0137 LOAD DELIVERED</span>, heard in Gloaming.</p>
+            <p>We have seen Monoliths in <a href="../systems/gloaming/">Gloaming</a>, and no status line has named one. Spools only ever send <span class="rp-mono">NEEDS ESCORT</span>. A sixth class, the Slab, is known from a single line,
+            <span class="rp-mono">SLAB 0137 LOAD DELIVERED</span>, heard in Gloaming. We have not seen a Slab ourselves.</p>
         </div>
 
         <div class="rp-card">
@@ -512,7 +518,7 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
                 Tinsel's defenders came in that order of age: the original garrison (0036 to 0038), older ships from other systems (0368 up to the low 0800s), and ships numbered in the 0830s and 0840s that had not existed when the fight began.</li>
                 <li><b>A call for relief is answered.</b> In Shedding Crown (battle <span class="rp-mono">2d4fd5e1bb1f09cc417f7e661072125c</span>) eight repeaters met our ship, five more arrived 27 ticks in,
                 and one of those sent <span class="rp-mono">PANE 0223 DISPATCH RELIEF</span>. A third group of five arrived at tick 59 and ended the fight ten ticks later.</li>
-                <li><b>Some of the fleet hauls cargo.</b> <span class="rp-mono">CHECKING HOLD</span>, <span class="rp-mono">NEEDS ESCORT</span>, <span class="rp-mono">ALIGNING FOR TRANSIT</span> and the reported
+                <li><b>Some of the fleet hauls cargo.</b> <span class="rp-mono">CHECKING HOLD</span>, <span class="rp-mono">NEEDS ESCORT</span>, <span class="rp-mono">ALIGNING FOR TRANSIT</span> and
                 <span class="rp-mono">LOAD DELIVERED</span> are about loads and movement, not combat. The delivery was announced in Gloaming, a dead-end system that holds the Threshold, a ring of mirror facets the size of a planet.
                 Every repeater wreck holds mirror facets. That the loads are going to the Threshold is our reading, not something a broadcast has said.</li>
             </ol>
@@ -643,3 +649,15 @@ for i, b := range bytes {
 </body>
 </html>
 `))
+
+// tagFits reports whether a tagged fragment's words sit at word position pos
+// (counted from 1) of the first message. A broadcast can be cut off inside
+// its last word, so that word only has to be the start of ours.
+func tagFits(words []string, pos int, fw []string) bool {
+	n := len(fw)
+	if n == 0 || pos < 1 || pos-1+n > len(words) {
+		return false
+	}
+	at := words[pos-1 : pos-1+n]
+	return slices.Equal(at[:n-1], fw[:n-1]) && strings.HasPrefix(at[n-1], fw[n-1])
+}

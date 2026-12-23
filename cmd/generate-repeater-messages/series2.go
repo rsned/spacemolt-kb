@@ -24,7 +24,7 @@ var (
 	// statusRE is the shape of a status line: unit class, four-digit unit
 	// number, status words, space padding. A few lines carry the status
 	// words alone, so the unit and number are optional.
-	statusRE = regexp.MustCompile(`^(?:([A-Z]{3,10}) (\d{4}) )?([A-Z]+(?: [A-Z]+)*) *$`)
+	statusRE = regexp.MustCompile(`^(?:([A-Z]{3,10}) (\d{4}) )?([A-Z]+(?: (?:[A-Z]+|\d{4}))*) *$`)
 )
 
 // isSeries2 reports whether a Fibonacci-decoded message belongs to the second

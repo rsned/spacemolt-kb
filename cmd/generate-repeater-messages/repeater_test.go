@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -145,5 +146,43 @@ func TestSeries2StatusWithoutUnit(t *testing.T) {
 	}
 	if st.X != 4 || st.Y != 34 {
 		t.Errorf("x, y = %d, %d, want 4, 34", st.X, st.Y)
+	}
+}
+
+// A status line can name a second unit, and a tagged fragment can be cut off
+// inside its last word.
+func TestSeries2StatusNamingTwoUnits(t *testing.T) {
+	words, err := loadKeyText("../../data/repeater/assembled.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	col, row := gridKey(words)
+	st, ok := decodeKeyed(keyedPrefix+"7e9c968798903b47736157256a697f72637e82659d4f4a704b5b444b374262644f666e", col, row)
+	if !ok || st.Solved != 1 {
+		t.Fatalf("decodeKeyed: ok=%v solved=%d", ok, st.Solved)
+	}
+	if got, want := st.Line(), "SLIVER 1304 WITH PANE 1345"; got != want {
+		t.Errorf("Line() = %q, want %q", got, want)
+	}
+}
+
+func TestTagFits(t *testing.T) {
+	words := []string{"DO", "NOT", "DISREGARD", "THIS"}
+	for _, tc := range []struct {
+		pos  int
+		frag string
+		want bool
+	}{
+		{1, "DO NOT DISREGARD", true},
+		{1, "DO NOT DISRE", true},
+		{2, "NOT DISREGARD THIS", true},
+		{1, "DO NO DISREGARD", false},
+		{2, "DO NOT", false},
+		{3, "DISREGARD THIS ONE", false},
+		{0, "DO", false},
+	} {
+		if got := tagFits(words, tc.pos, strings.Fields(tc.frag)); got != tc.want {
+			t.Errorf("tagFits(%d, %q) = %v, want %v", tc.pos, tc.frag, got, tc.want)
+		}
 	}
 }
