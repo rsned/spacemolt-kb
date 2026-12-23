@@ -503,7 +503,7 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
         <div class="rp-card">
             <h3>What we learned by fighting them</h3>
             <p>On 2026-12-19 and 20 one of our ships cleared the repeaters out of Tinsel, then Ashen Reach, and was destroyed in Shedding Crown: 60 repeaters in all.
-            The broadcasts heard along the way settled several open questions.</p>
+            The broadcasts heard along the way settled several open questions, and the wider traffic heard up to 2026-12-23 added the rest.</p>
             <ol>
                 <li><b>The lines report real events as they happen.</b> In Tinsel, Pane 0038 had sent <span class="rp-mono">CHECKING HOLD</span> for two days.
                 It sent <span class="rp-mono">UNDER ATTACK</span> at 23:07 UTC as we attacked, and <span class="rp-mono">PANE 0373 ENGAGING</span> followed at 23:14 as a second group joined.
@@ -515,12 +515,24 @@ var pageTmpl = htmltpl.Must(htmltpl.New("page").Parse(`<!DOCTYPE html>
                 <div class="rp-tally"><table><tr><th>Day (UTC)</th><th>Lines first heard</th><th>Highest unit number</th></tr>
                 {{range .S2.Days}}<tr><td>{{.Day}}</td><td class="n">{{.Lines}}</td><td class="n rp-mono">{{.Max}}</td></tr>
                 {{end}}</table></div>
-                Tinsel's defenders came in that order of age: the original garrison (0036 to 0038), older ships from other systems (0368 up to the low 0800s), and ships numbered in the 0830s and 0840s that had not existed when the fight began.</li>
+                Tinsel's defenders came in that order of age: the original garrison (0036 to 0038), older ships from other systems (0368 up to the low 0800s), and ships numbered in the 0830s and 0840s that had not existed when the fight began.
+                The count has since sped up: from 0833 on 2026-12-19 to 1665 on 2026-12-23, more than 800 new numbers in four days.</li>
                 <li><b>A call for relief is answered.</b> In Shedding Crown (battle <span class="rp-mono">2d4fd5e1bb1f09cc417f7e661072125c</span>) eight repeaters met our ship, five more arrived 27 ticks in,
                 and one of those sent <span class="rp-mono">PANE 0223 DISPATCH RELIEF</span>. A third group of five arrived at tick 59 and ended the fight ten ticks later.</li>
                 <li><b>Some of the fleet hauls cargo.</b> <span class="rp-mono">CHECKING HOLD</span>, <span class="rp-mono">NEEDS ESCORT</span>, <span class="rp-mono">ALIGNING FOR TRANSIT</span> and
                 <span class="rp-mono">LOAD DELIVERED</span> are about loads and movement, not combat. The delivery was announced in Gloaming, a dead-end system that holds the Threshold, a ring of mirror facets the size of a planet.
                 Every repeater wreck holds mirror facets. That the loads are going to the Threshold is our reading, not something a broadcast has said.</li>
+                <li><b>Spools are the ones that ask for escort.</b> Fifteen Spools have been named, and every line from a Spool is <span class="rp-mono">NEEDS ESCORT</span>. No other class has sent it.
+                They move: three were heard in <a href="../systems/picket_four/">Picket Four</a> and then in <a href="../systems/mile_mark/">Mile Mark</a> 16 or 17 minutes later, and two in Picket Four and then,
+                six and eight hours on, in <a href="../systems/ticker/">Ticker</a> next door. Spool numbers run from 0149 to 1588, so new Spools are being built along with the rest of the fleet.</li>
+                <li><b>A unit that withdraws jumps out.</b> In <a href="../systems/tiaki/">Tiaki</a> at 04:18 UTC on 2026-12-20, <span class="rp-mono">PANE 0700 WITHDRAW</span> and <span class="rp-mono">ALIGNING FOR TRANSIT</span> arrived within the same second.
+                <span class="rp-mono">WITHDRAW</span> has been heard twice and <span class="rp-mono">ALIGNING FOR TRANSIT</span> four times, never with a unit named.</li>
+                <li><b>There are orders besides attack and hold.</b> <span class="rp-mono">PANE 0330 INTERCEPT</span> was heard once, in <a href="../systems/strobe/">Strobe</a> on 2026-12-15.
+                <span class="rp-mono">SLIVER 1304 WITH PANE 1345</span>, heard in <a href="../systems/old_clock/">Old Clock</a> on 2026-12-22, is the only line that names two units. We read it as one ship being paired with another, and nothing else heard so far confirms that.</li>
+                <li><b>A cleared system is restocked.</b> Tinsel went quiet again after our fight there on 2026-12-20. From 2026-12-22 it is occupied once more, and every unit heard there since is numbered 0928 or higher:
+                ships that had not been built when we cleared it.</li>
+                <li><b>Each transmission picks its own start position.</b> The same line from the same ship comes out at a different place in the grid every time it is sent. Pane 0002 sent <span class="rp-mono">CHECKING HOLD</span> at twelve different positions,
+                and Sliver 1511 sent <span class="rp-mono">UNDER ATTACK</span> twice, eight seconds apart, at two. The positions do not follow the unit, the status or the system, and the words found at them in the grid spell nothing.</li>
             </ol>
         </div>
 
