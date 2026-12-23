@@ -985,3 +985,37 @@ func TestFeeUnknownFromMemberView(t *testing.T) {
 		t.Error("owner row with no captured fee must render n/a, not 0")
 	}
 }
+
+func TestEstimateUnknownFees(t *testing.T) {
+	line := func(recipe string, fee int, unknown bool) PublicFacility {
+		return PublicFacility{RecipeID: recipe, FeePerRun: fee, FeeUnknown: unknown, OwnerID: "someone"}
+	}
+	facs := []PublicFacility{
+		// steel: 7 is the clear default.
+		line("steel", 7, false), line("steel", 7, false), line("steel", 30, false), line("steel", 0, true),
+		// optics: two different fees, a tie.
+		line("optics", 406, false), line("optics", 500, false), line("optics", 0, true),
+		// drive: one other line only.
+		line("drive", 36268, false), line("drive", 0, true),
+		// fuel: a station-run line wins over the commonest fee, newest first.
+		{RecipeID: "fuel", FeePerRun: 143, LastSeenTick: 10},
+		{RecipeID: "fuel", FeePerRun: 144, LastSeenTick: 20},
+		{RecipeID: "fuel", FeePerRun: 500, OwnerID: "x"}, {RecipeID: "fuel", FeePerRun: 500, OwnerID: "y"},
+		{RecipeID: "fuel", FeePerRun: 500, OwnerID: "z"}, line("fuel", 0, true),
+		// lonely: nobody else runs it.
+		line("lonely", 0, true),
+	}
+	estimateUnknownFees(facs)
+	want := map[string]int{"steel": 7, "optics": 0, "drive": 0, "lonely": 0, "fuel": 144}
+	for _, f := range facs {
+		if !f.FeeUnknown {
+			if f.FeeEstimate != 0 {
+				t.Errorf("%s: a known fee must not get an estimate", f.RecipeID)
+			}
+			continue
+		}
+		if f.FeeEstimate != want[f.RecipeID] {
+			t.Errorf("%s estimate = %d, want %d", f.RecipeID, f.FeeEstimate, want[f.RecipeID])
+		}
+	}
+}

@@ -43,7 +43,13 @@ type PublicFacility struct {
 	// allied with the owner (allies use public lines fee-free), so everyone
 	// else still pays a rate we did not capture and FeePerRun's 0 must not be
 	// shown as "free".
-	FeeUnknown   bool
+	FeeUnknown bool
+	// FeeEstimate stands in for an unknown fee: the fee most other public
+	// lines charge for the same recipe, which is the game's default rate
+	// unless the owner changed it. Zero when there is nothing to go on. It is
+	// shown starred and never enters fee ranges or price ranking.
+	FeeEstimate int
+
 	QtyPerRun    int // details_json.production.output_per_run
 	ItemsPerHour int // details_json.production.items_per_hour
 
@@ -86,6 +92,61 @@ func perUnitFee(f PublicFacility) (float64, bool) {
 		return 0, false
 	}
 	return float64(f.FeePerRun) / float64(f.QtyPerRun), true
+}
+
+// estimateUnknownFees fills FeeEstimate on every line whose fee was not
+// captured.
+//
+// The first choice is what a station-run line charges for the same recipe:
+// faction lines left at their default track that figure to within a credit or
+// two (it drifts slowly over time, so the most recently seen station line is
+// used). Failing that, it is the fee most often charged for the recipe by any
+// line whose fee is known, and then only when at least two lines agree and no
+// other fee is as common: a single line, or a tie, cannot tell a default from
+// somebody's custom price.
+func estimateUnknownFees(facs []PublicFacility) {
+	type latest struct{ fee, tick int }
+	station := make(map[string]latest)
+	counts := make(map[string]map[int]int)
+	for _, f := range facs {
+		if f.FeeUnknown {
+			continue
+		}
+		if f.OwnerID == "" {
+			if cur, ok := station[f.RecipeID]; !ok || f.LastSeenTick > cur.tick ||
+				(f.LastSeenTick == cur.tick && f.FeePerRun < cur.fee) {
+				station[f.RecipeID] = latest{f.FeePerRun, f.LastSeenTick}
+			}
+		}
+		if counts[f.RecipeID] == nil {
+			counts[f.RecipeID] = make(map[int]int)
+		}
+		counts[f.RecipeID][f.FeePerRun]++
+	}
+	estimate := make(map[string]int, len(counts))
+	for recipe, byFee := range counts {
+		if st, ok := station[recipe]; ok {
+			estimate[recipe] = st.fee
+			continue
+		}
+		best, bestN, tied := 0, 0, false
+		for fee, n := range byFee {
+			switch {
+			case n > bestN:
+				best, bestN, tied = fee, n, false
+			case n == bestN:
+				tied = true
+			}
+		}
+		if bestN >= 2 && !tied {
+			estimate[recipe] = best
+		}
+	}
+	for i := range facs {
+		if facs[i].FeeUnknown {
+			facs[i].FeeEstimate = estimate[facs[i].RecipeID]
+		}
+	}
 }
 
 // markPriceExtremes tags the cheapest and costliest lines of one comparison set
@@ -637,6 +698,8 @@ func writeWherePage(outDir string, knowledgeDB *sql.DB, recipes map[string]*Reci
 		return fmt.Errorf("load public facilities: %w", err)
 	}
 
+	estimateUnknownFees(facs)
+
 	// Link a player owner only when the players generator wrote a page for
 	// them; it drops NPCs and unlisted pilots, and a dead link is worse than
 	// a plain name.
@@ -858,6 +921,7 @@ var whereTemplate = denseTableTemplate + `{{define "owner" -}}
             <div class="summary-card"><div class="num">{{.FacilityOnlyGap}}</div><div class="label">Facility-Only, No Public Line</div></div>
         </div>
         <p class="freshness">Facility data as of tick {{comma .LastSeenTick}}. Station survey bots report roughly hourly. Private and faction-owned facilities are not listed here.</p>
+        <p class="freshness">* A starred fee is an estimate. Owners do not charge their allies, so a line surveyed from an allied account comes back without its fee; the starred figure is what station-run lines charge for that recipe, or failing that the fee most other public lines charge. &ldquo;n/a&rdquo; means there was no usual fee to go by.</p>
 
         <details class="owners" open>
             <summary>Facility Owners ({{len .Owners}})</summary>
@@ -933,7 +997,7 @@ var whereTemplate = denseTableTemplate + `{{define "owner" -}}
                             <td>{{if .SystemID}}<a href="../systems/{{.SystemID}}/index.html">{{.SystemName}}</a>{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                             <td>{{if .FacilityType}}<a href="../facilities/production/{{.FacilityType}}.html">{{.FacilityName}}</a>{{else}}{{.FacilityName}}{{end}}</td>
                             <td class="num-cell" data-sort="{{.Level}}">{{.Level}}</td>
-                            {{if .FeeUnknown}}<td class="num-cell" data-sort="-1">{{template "nofee"}}</td>{{else}}<td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>{{end}}
+                            {{if .FeeEstimate}}<td class="num-cell" data-sort="{{.FeeEstimate}}"><span class="text-muted" title="Estimate: what station-run lines (or, failing that, most other public lines) charge for this recipe. Our survey account is allied with the owner, and allies are not shown the fee.">{{comma .FeeEstimate}}*</span></td>{{else if .FeeUnknown}}<td class="num-cell" data-sort="-1">{{template "nofee"}}</td>{{else}}<td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>{{end}}
                             <td class="num-cell" data-sort="{{.QtyPerRun}}">{{if .QtyPerRun}}{{.QtyPerRun}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                             <td class="num-cell" data-sort="{{.ItemsPerHour}}">{{if .ItemsPerHour}}{{comma .ItemsPerHour}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                             <td>{{template "owner" .}}</td>
@@ -999,7 +1063,7 @@ var whereTemplate = denseTableTemplate + `{{define "owner" -}}
                                 <td>{{range .Outputs}}{{if .ItemCategory}}<a href="{{itemURL .ItemCategory .ItemID}}">{{.ItemName}}</a>{{else}}{{.ItemName}}{{end}} &times;{{.Quantity}} {{end}}</td>
                                 <td>{{if .FacilityType}}<a href="../facilities/production/{{.FacilityType}}.html">{{.FacilityName}}</a>{{else}}{{.FacilityName}}{{end}}</td>
                                 <td class="num-cell" data-sort="{{.Level}}">{{.Level}}</td>
-                                {{if .FeeUnknown}}<td class="num-cell" data-sort="-1">{{template "nofee"}}</td>{{else}}<td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>{{end}}
+                                {{if .FeeEstimate}}<td class="num-cell" data-sort="{{.FeeEstimate}}"><span class="text-muted" title="Estimate: what station-run lines (or, failing that, most other public lines) charge for this recipe. Our survey account is allied with the owner, and allies are not shown the fee.">{{comma .FeeEstimate}}*</span></td>{{else if .FeeUnknown}}<td class="num-cell" data-sort="-1">{{template "nofee"}}</td>{{else}}<td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>{{end}}
                                 <td class="num-cell" data-sort="{{.QtyPerRun}}">{{if .QtyPerRun}}{{.QtyPerRun}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                                 <td class="num-cell" data-sort="{{.ItemsPerHour}}">{{if .ItemsPerHour}}{{comma .ItemsPerHour}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                                 <td>{{template "owner" .}}</td>
