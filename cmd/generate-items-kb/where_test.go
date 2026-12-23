@@ -852,3 +852,136 @@ func TestRenderWherePagePriceClasses(t *testing.T) {
 		}
 	}
 }
+
+// A personally owned line carries a player ID in owner_faction. It must
+// resolve through seen_players, and a faction owner must never be read as a
+// player even when a player row shares its ID.
+func TestLoadPublicFacilitiesPlayerOwner(t *testing.T) {
+	db := newKnowledgeFixture(t)
+	stmts := []string{
+		`CREATE TABLE seen_players (player_id TEXT PRIMARY KEY, username TEXT, faction_id TEXT, faction_tag TEXT)`,
+		`INSERT INTO seen_players VALUES ('player_hash','VoltFix','fac_known','HEXC')`,
+		`INSERT INTO seen_players VALUES ('loner_hash','Copperwake','fac_gone','GONE')`,
+		`INSERT INTO seen_players VALUES ('fac_known','Impostor','','')`,
+		`INSERT INTO public_facilities VALUES (
+			'confederacy_central_command','f5','refine_steel','Pilot Smelter','production',
+			1, 30, 'player_hash', 1, '{}', 1305967,'')`,
+		`INSERT INTO public_facilities VALUES (
+			'confederacy_central_command','f6','refine_steel','Loner Smelter','production',
+			1, 31, 'loner_hash', 1, '{}', 1305967,'')`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			t.Fatalf("exec %q: %v", s, err)
+		}
+	}
+
+	facs, err := loadPublicFacilities(db)
+	if err != nil {
+		t.Fatalf("loadPublicFacilities: %v", err)
+	}
+	byID := map[string]PublicFacility{}
+	for _, f := range facs {
+		byID[f.FacilityID] = f
+	}
+
+	f5 := byID["f5"]
+	if f5.OwnerName != "" || f5.OwnerPlayer != "VoltFix" || f5.OwnerPlayerTag != "HEXC" || !f5.OwnerPlayerTagLinked {
+		t.Errorf("f5 owner = name %q player %q tag %q linked %v, want player VoltFix [HEXC] linked",
+			f5.OwnerName, f5.OwnerPlayer, f5.OwnerPlayerTag, f5.OwnerPlayerTagLinked)
+	}
+	// The pilot's faction is not in the factions table: keep the tag, no link.
+	f6 := byID["f6"]
+	if f6.OwnerPlayer != "Copperwake" || f6.OwnerPlayerTag != "GONE" || f6.OwnerPlayerTagLinked {
+		t.Errorf("f6 owner = player %q tag %q linked %v, want Copperwake [GONE] unlinked",
+			f6.OwnerPlayer, f6.OwnerPlayerTag, f6.OwnerPlayerTagLinked)
+	}
+	if f1 := byID["f1"]; f1.OwnerName != "Hex Collective" || f1.OwnerPlayer != "" {
+		t.Errorf("f1 owner = name %q player %q, want the faction only", f1.OwnerName, f1.OwnerPlayer)
+	}
+	if f2 := byID["f2"]; f2.OwnerPlayer != "" || f2.OwnerName != "" {
+		t.Errorf("f2 owner = name %q player %q, want unresolved", f2.OwnerName, f2.OwnerPlayer)
+	}
+
+	var buf strings.Builder
+	owners := summarizeOwners(facs)
+	if err := renderWherePage(&buf, wherePageData{Owners: owners}); err != nil {
+		t.Fatalf("renderWherePage: %v", err)
+	}
+	html := buf.String()
+	for _, want := range []string{
+		`VoltFix <a href="../factions/hexc/index.html">[HEXC]</a>`,
+		`Copperwake [GONE]`,
+		`<code title="fac_unknown_hash">fac_unkn</code>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("owner table is missing %q", want)
+		}
+	}
+}
+
+// A line surveyed from a member account carries no fee in details_json and a
+// zero fee column. It must read as "not captured", stay out of fee ranges and
+// price ranking, and never be shown as free.
+func TestFeeUnknownFromMemberView(t *testing.T) {
+	db := newKnowledgeFixture(t)
+	stmts := []string{
+		// Member view: no rental_fee_per_run key.
+		`INSERT INTO public_facilities VALUES (
+			'confederacy_central_command','m1','refine_steel','Own Refinery','production',
+			1, 0, 'fac_known', 1,
+			'{"type":"iron_refinery","production":{"items_per_hour":10,"output_per_run":2}}',
+			1305967,'')`,
+		// A quoted fee of zero is a real, free line.
+		`INSERT INTO public_facilities VALUES (
+			'starfall_salvage_station','m2','refine_steel','Free Refinery','production',
+			1, 0, 'fac_unknown_hash', 1,
+			'{"type":"iron_refinery","production":{"items_per_hour":10,"output_per_run":2,"rental_fee_per_run":0}}',
+			1305967,'')`,
+	}
+	for _, s := range stmts {
+		if _, err := db.Exec(s); err != nil {
+			t.Fatalf("exec %q: %v", s, err)
+		}
+	}
+	facs, err := loadPublicFacilities(db)
+	if err != nil {
+		t.Fatalf("loadPublicFacilities: %v", err)
+	}
+	var m1, m2 *PublicFacility
+	for i := range facs {
+		switch facs[i].FacilityID {
+		case "m1":
+			m1 = &facs[i]
+		case "m2":
+			m2 = &facs[i]
+		}
+	}
+	if !m1.FeeUnknown {
+		t.Error("m1: fee absent from details_json must be FeeUnknown")
+	}
+	if m2.FeeUnknown {
+		t.Error("m2: a quoted fee of 0 is known")
+	}
+	if _, ok := perUnitFee(*m1); ok {
+		t.Error("m1 must not be price-ranked")
+	}
+
+	// Hex owns f1 (40), f3 (5) and m1 (unknown): the range ignores m1.
+	for _, o := range summarizeOwners(facs) {
+		if o.OwnerID == "fac_known" && (o.FeeUnknown || o.FeeMin != 5 || o.FeeMax != 40) {
+			t.Errorf("Hex fee range = %d..%d unknown=%v, want 5..40 known", o.FeeMin, o.FeeMax, o.FeeUnknown)
+		}
+	}
+	only := summarizeOwners([]PublicFacility{*m1})
+	if !only[0].FeeUnknown {
+		t.Error("an owner with no captured fee must have an unknown range")
+	}
+	var buf strings.Builder
+	if err := renderWherePage(&buf, wherePageData{Owners: only}); err != nil {
+		t.Fatalf("renderWherePage: %v", err)
+	}
+	if !strings.Contains(buf.String(), `>n/a</span></td>`) {
+		t.Error("owner row with no captured fee must render n/a, not 0")
+	}
+}

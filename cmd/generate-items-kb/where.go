@@ -37,13 +37,27 @@ type PublicFacility struct {
 	RecipeID string
 	Level    int
 
-	FeePerRun    int
+	FeePerRun int
+	// FeeUnknown marks a line the server quoted no fee for: details_json has
+	// no production.rental_fee_per_run at all. That is the view of an account
+	// allied with the owner (allies use public lines fee-free), so everyone
+	// else still pays a rate we did not capture and FeePerRun's 0 must not be
+	// shown as "free".
+	FeeUnknown   bool
 	QtyPerRun    int // details_json.production.output_per_run
 	ItemsPerHour int // details_json.production.items_per_hour
 
-	OwnerID   string // raw faction hash; always set
-	OwnerName string // empty when the faction does not resolve
+	OwnerID   string // raw owner hash: a faction ID or, for a personally owned line, a player ID
+	OwnerName string // empty when the owner is not a known faction
 	OwnerTag  string
+
+	// Player ownership. The API's owner_id is a player ID when a pilot built
+	// the line personally rather than through a faction, so a hash that misses
+	// the factions table is looked up among sighted players.
+	OwnerPlayer          string // username; empty when the owner is not a sighted player
+	OwnerPlayerTag       string // that player's faction tag at their last sighting
+	OwnerPlayerTagLinked bool   // the tag's faction has a KB page
+	OwnerPlayerPage      bool   // kb/players/<OwnerID>/ exists
 
 	LastSeenTick int
 
@@ -65,9 +79,10 @@ const (
 // compares two lines fairly: a line charging twice as much per run but yielding
 // ten times the goods is the cheaper line.
 //
-// Reports false when the line yields nothing, which cannot be ranked.
+// Reports false when the line yields nothing or its fee was not captured,
+// neither of which can be ranked.
 func perUnitFee(f PublicFacility) (float64, bool) {
-	if f.QtyPerRun <= 0 {
+	if f.QtyPerRun <= 0 || f.FeeUnknown {
 		return 0, false
 	}
 	return float64(f.FeePerRun) / float64(f.QtyPerRun), true
@@ -125,14 +140,21 @@ type facilityDetails struct {
 	Production struct {
 		ItemsPerHour float64 `json:"items_per_hour"`
 		OutputPerRun float64 `json:"output_per_run"`
+		// A pointer so an absent fee (member's view) is told from a quoted one.
+		RentalFeePerRun *float64 `json:"rental_fee_per_run"`
 	} `json:"production"`
 }
 
 // hasPublicFacilities reports whether the knowledge DB has the table at all.
 func hasPublicFacilities(db *sql.DB) (bool, error) {
+	return hasTable(db, "public_facilities")
+}
+
+// hasTable reports whether the database has a table of the given name.
+func hasTable(db *sql.DB, name string) (bool, error) {
 	var n int
 	err := db.QueryRow(
-		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'public_facilities'`,
+		`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, name,
 	).Scan(&n)
 	if err != nil {
 		return false, err
@@ -145,8 +167,10 @@ func hasPublicFacilities(db *sql.DB) (bool, error) {
 //
 // station_id is a bases.id for some stations and a pois.id for others, so the
 // POI join goes through COALESCE(b.poi_id, pf.station_id) to accept either.
-// The faction join is a LEFT JOIN because roughly a third of owner hashes do
-// not resolve; those render as a bare hash rather than a broken link.
+// owner_faction holds the API's owner_id, which is a faction ID for faction
+// lines and a player ID for personally owned ones. Both joins are LEFT JOINs:
+// a hash that is not a faction is looked up in seen_players, and one that is
+// neither renders as a bare hash rather than a broken link.
 func loadPublicFacilities(db *sql.DB) ([]PublicFacility, error) {
 	ok, err := hasPublicFacilities(db)
 	if err != nil {
@@ -156,18 +180,31 @@ func loadPublicFacilities(db *sql.DB) ([]PublicFacility, error) {
 		return nil, errNoPublicFacilities
 	}
 
+	// seen_players is absent from older knowledge DBs; without it the player
+	// columns are empty and unresolved owners fall back to the bare hash.
+	playerCols, playerJoin := `'', '', 0`, ``
+	if ok, err := hasTable(db, "seen_players"); err != nil {
+		return nil, err
+	} else if ok {
+		playerCols = `COALESCE(sp.username, ''), COALESCE(spf.tag, sp.faction_tag, ''), spf.faction_id IS NOT NULL`
+		playerJoin = `
+		LEFT JOIN seen_players sp ON sp.player_id = pf.owner_faction AND f.faction_id IS NULL
+		LEFT JOIN factions spf ON spf.faction_id = sp.faction_id`
+	}
+
 	rows, err := db.Query(`
 		SELECT pf.station_id, pf.facility_id, pf.recipe_id, pf.facility_name,
 		       pf.level, pf.rental_fee_per_run, pf.owner_faction,
 		       pf.details_json, pf.last_seen_tick,
 		       COALESCE(b.name, ''), COALESCE(p.name, ''),
 		       COALESCE(s.id, ''), COALESCE(s.name, ''),
-		       COALESCE(f.name, ''), COALESCE(f.tag, '')
+		       COALESCE(f.name, ''), COALESCE(f.tag, ''),
+		       ` + playerCols + `
 		FROM public_facilities pf
 		LEFT JOIN bases    b ON b.id = pf.station_id
 		LEFT JOIN pois     p ON p.id = COALESCE(b.poi_id, pf.station_id)
 		LEFT JOIN systems  s ON s.id = p.system_id
-		LEFT JOIN factions f ON f.faction_id = pf.owner_faction
+		LEFT JOIN factions f ON f.faction_id = pf.owner_faction` + playerJoin + `
 		WHERE pf.public = 1
 		ORDER BY pf.station_id, pf.facility_id
 	`)
@@ -189,6 +226,7 @@ func loadPublicFacilities(db *sql.DB) ([]PublicFacility, error) {
 			&baseName, &poiName,
 			&f.SystemID, &f.SystemName,
 			&f.OwnerName, &f.OwnerTag,
+			&f.OwnerPlayer, &f.OwnerPlayerTag, &f.OwnerPlayerTagLinked,
 		); err != nil {
 			return nil, err
 		}
@@ -210,6 +248,7 @@ func loadPublicFacilities(db *sql.DB) ([]PublicFacility, error) {
 			f.FacilityType = d.Type
 			f.ItemsPerHour = int(d.Production.ItemsPerHour)
 			f.QtyPerRun = int(d.Production.OutputPerRun)
+			f.FeeUnknown = f.FeePerRun == 0 && d.Production.RentalFeePerRun == nil
 		}
 
 		out = append(out, f)
@@ -251,17 +290,43 @@ type WhereStationGroup struct {
 	SystemID    string
 	SystemName  string
 	Count       int
-	FeeMin      int
-	FeeMax      int
-	Categories  []WhereStationCategory
+	feeRange
+	Categories []WhereStationCategory
+}
+
+// feeRange is the span of captured fees over a set of lines. Lines whose fee
+// was not captured are left out; FeeUnknown is set while none has counted.
+type feeRange struct {
+	FeeMin     int
+	FeeMax     int
+	FeeUnknown bool
+}
+
+func newFeeRange() feeRange { return feeRange{FeeUnknown: true} }
+
+func (r *feeRange) add(f PublicFacility) {
+	switch {
+	case f.FeeUnknown:
+	case r.FeeUnknown:
+		r.FeeMin, r.FeeMax, r.FeeUnknown = f.FeePerRun, f.FeePerRun, false
+	default:
+		r.FeeMin = min(r.FeeMin, f.FeePerRun)
+		r.FeeMax = max(r.FeeMax, f.FeePerRun)
+	}
 }
 
 // WhereOwnerSummary is one row of the owner rollup above the tabs: a faction
 // (or the stations themselves) and how much public industry it runs.
 type WhereOwnerSummary struct {
 	OwnerID   string
-	OwnerName string // empty when the faction does not resolve
+	OwnerName string // empty when the owner is not a known faction
 	OwnerTag  string
+
+	// Player ownership; see PublicFacility.
+	OwnerPlayer          string
+	OwnerPlayerTag       string
+	OwnerPlayerTagLinked bool
+	OwnerPlayerPage      bool
 
 	// StationOwned marks the row for lines the stations run themselves. Those
 	// carry no faction_id, so they aggregate into a single row rather than
@@ -271,8 +336,7 @@ type WhereOwnerSummary struct {
 	Facilities int
 	Stations   int
 	Recipes    int
-	FeeMin     int
-	FeeMax     int
+	feeRange
 }
 
 // summarizeOwners rolls facilities up by owning faction, with station-owned
@@ -291,12 +355,17 @@ func summarizeOwners(facs []PublicFacility) []WhereOwnerSummary {
 		if !ok {
 			a = &acc{
 				row: WhereOwnerSummary{
-					OwnerID:      f.OwnerID,
-					OwnerName:    f.OwnerName,
-					OwnerTag:     f.OwnerTag,
+					OwnerID:   f.OwnerID,
+					OwnerName: f.OwnerName,
+					OwnerTag:  f.OwnerTag,
+
+					OwnerPlayer:          f.OwnerPlayer,
+					OwnerPlayerTag:       f.OwnerPlayerTag,
+					OwnerPlayerTagLinked: f.OwnerPlayerTagLinked,
+					OwnerPlayerPage:      f.OwnerPlayerPage,
+
 					StationOwned: f.OwnerID == "",
-					FeeMin:       f.FeePerRun,
-					FeeMax:       f.FeePerRun,
+					feeRange:     newFeeRange(),
 				},
 				stations: make(map[string]bool),
 				recipes:  make(map[string]bool),
@@ -304,8 +373,7 @@ func summarizeOwners(facs []PublicFacility) []WhereOwnerSummary {
 			byOwner[f.OwnerID] = a
 		}
 		a.row.Facilities++
-		a.row.FeeMin = min(a.row.FeeMin, f.FeePerRun)
-		a.row.FeeMax = max(a.row.FeeMax, f.FeePerRun)
+		a.row.add(f)
 		a.stations[f.StationID] = true
 		a.recipes[f.RecipeID] = true
 	}
@@ -378,6 +446,12 @@ func groupByRecipe(facs []PublicFacility, recipes map[string]*Recipe) []WhereRec
 			if c := compareName(a.StationName, b.StationName); c != 0 {
 				return c
 			}
+			if a.FeeUnknown != b.FeeUnknown {
+				if a.FeeUnknown {
+					return 1 // uncaptured fees after priced lines
+				}
+				return -1
+			}
 			if c := cmp.Compare(a.FeePerRun, b.FeePerRun); c != 0 {
 				return c // cheapest first
 			}
@@ -440,16 +514,14 @@ func groupByStation(facs []PublicFacility, recipes map[string]*Recipe) []WhereSt
 					StationName: f.StationName,
 					SystemID:    f.SystemID,
 					SystemName:  f.SystemName,
-					FeeMin:      f.FeePerRun,
-					FeeMax:      f.FeePerRun,
+					feeRange:    newFeeRange(),
 				},
 				byCat: make(map[string][]WhereStationFacility),
 			}
 			acc[f.StationID] = a
 		}
 		a.g.Count++
-		a.g.FeeMin = min(a.g.FeeMin, f.FeePerRun)
-		a.g.FeeMax = max(a.g.FeeMax, f.FeePerRun)
+		a.g.add(f)
 		a.byCat[r.Category] = append(a.byCat[r.Category], WhereStationFacility{
 			PublicFacility: f,
 			RecipeName:     r.Name,
@@ -563,6 +635,24 @@ func writeWherePage(outDir string, knowledgeDB *sql.DB, recipes map[string]*Reci
 	facs, err := loadPublicFacilities(knowledgeDB)
 	if err != nil {
 		return fmt.Errorf("load public facilities: %w", err)
+	}
+
+	// Link a player owner only when the players generator wrote a page for
+	// them; it drops NPCs and unlisted pilots, and a dead link is worse than
+	// a plain name.
+	playerPage := make(map[string]bool)
+	for i := range facs {
+		f := &facs[i]
+		if f.OwnerPlayer == "" {
+			continue
+		}
+		has, seen := playerPage[f.OwnerID]
+		if !seen {
+			_, statErr := os.Stat(filepath.Join(outDir, "..", "players", f.OwnerID, "index.html"))
+			has = statErr == nil
+			playerPage[f.OwnerID] = has
+		}
+		f.OwnerPlayerPage = has
 	}
 
 	covered := make(map[string]bool, len(facs))
@@ -701,7 +791,13 @@ var denseTableTemplate = `{{define "denseTable"}}
             </table>
 {{end}}`
 
-var whereTemplate = denseTableTemplate + `<!DOCTYPE html>
+var whereTemplate = denseTableTemplate + `{{define "owner" -}}
+{{if .OwnerName}}<a href="../factions/{{lower .OwnerTag}}/index.html">{{.OwnerName}}</a>
+{{- else if .OwnerPlayer}}{{if .OwnerPlayerPage}}<a href="../players/{{.OwnerID}}/index.html">{{.OwnerPlayer}}</a>{{else}}{{.OwnerPlayer}}{{end}}
+{{- if .OwnerPlayerTag}} {{if .OwnerPlayerTagLinked}}<a href="../factions/{{lower .OwnerPlayerTag}}/index.html">[{{.OwnerPlayerTag}}]</a>{{else}}[{{.OwnerPlayerTag}}]{{end}}{{end}} <span class="badge" title="Owned by this pilot personally, not by a faction">Personal</span>
+{{- else if .OwnerID}}<code title="{{.OwnerID}}">{{shortHash .OwnerID}}</code>
+{{- else}}<span class="badge">Station Facility</span>{{end}}
+{{- end}}{{define "nofee"}}<span class="text-muted" title="Fee not captured: our survey saw this line from an account allied with the owner, and allies are not charged. Other pilots pay the owner's public rate.">n/a</span>{{end}}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -778,11 +874,11 @@ var whereTemplate = denseTableTemplate + `<!DOCTYPE html>
                 <tbody>
 {{- range .Owners}}
                     <tr>
-                        <td>{{if .OwnerName}}<a href="../factions/{{lower .OwnerTag}}/index.html">{{.OwnerName}}</a>{{else if .OwnerID}}<code title="{{.OwnerID}}">{{shortHash .OwnerID}}</code>{{else}}<span class="badge">Station Facility</span>{{end}}</td>
+                        <td>{{template "owner" .}}</td>
                         <td class="num-cell" data-sort="{{.Facilities}}">{{comma .Facilities}}</td>
                         <td class="num-cell" data-sort="{{.Stations}}">{{comma .Stations}}</td>
                         <td class="num-cell" data-sort="{{.Recipes}}">{{comma .Recipes}}</td>
-                        <td class="num-cell" data-sort="{{.FeeMin}}">{{if eq .FeeMin .FeeMax}}{{comma .FeeMin}}{{else}}{{comma .FeeMin}}&ndash;{{comma .FeeMax}}{{end}}</td>
+                        <td class="num-cell" data-sort="{{if .FeeUnknown}}-1{{else}}{{.FeeMin}}{{end}}">{{if .FeeUnknown}}{{template "nofee"}}{{else if eq .FeeMin .FeeMax}}{{comma .FeeMin}}{{else}}{{comma .FeeMin}}&ndash;{{comma .FeeMax}}{{end}}</td>
                     </tr>
 {{- end}}
                 </tbody>
@@ -837,10 +933,10 @@ var whereTemplate = denseTableTemplate + `<!DOCTYPE html>
                             <td>{{if .SystemID}}<a href="../systems/{{.SystemID}}/index.html">{{.SystemName}}</a>{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                             <td>{{if .FacilityType}}<a href="../facilities/production/{{.FacilityType}}.html">{{.FacilityName}}</a>{{else}}{{.FacilityName}}{{end}}</td>
                             <td class="num-cell" data-sort="{{.Level}}">{{.Level}}</td>
-                            <td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>
+                            {{if .FeeUnknown}}<td class="num-cell" data-sort="-1">{{template "nofee"}}</td>{{else}}<td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>{{end}}
                             <td class="num-cell" data-sort="{{.QtyPerRun}}">{{if .QtyPerRun}}{{.QtyPerRun}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                             <td class="num-cell" data-sort="{{.ItemsPerHour}}">{{if .ItemsPerHour}}{{comma .ItemsPerHour}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
-                            <td>{{if .OwnerName}}<a href="../factions/{{lower .OwnerTag}}/index.html">{{.OwnerName}}</a>{{else if .OwnerID}}<code title="{{.OwnerID}}">{{shortHash .OwnerID}}</code>{{else}}<span class="badge">Station Facility</span>{{end}}</td>
+                            <td>{{template "owner" .}}</td>
                         </tr>
 {{- end}}
                     </tbody>
@@ -877,7 +973,7 @@ var whereTemplate = denseTableTemplate + `<!DOCTYPE html>
                     {{.StationName}}
                     <span class="badge" style="font-size:0.7em; vertical-align:middle;">{{.Count}} facilit{{if eq .Count 1}}y{{else}}ies{{end}}</span>
                     {{if .SystemID}}<small style="font-size:0.75em; font-weight:normal;">in <a href="../systems/{{.SystemID}}/index.html">{{.SystemName}}</a></small>{{end}}
-                    <small style="font-size:0.75em; font-weight:normal;" class="text-muted">fees {{comma .FeeMin}}&ndash;{{comma .FeeMax}}/run</small>
+                    {{if not .FeeUnknown}}<small style="font-size:0.75em; font-weight:normal;" class="text-muted">fees {{comma .FeeMin}}&ndash;{{comma .FeeMax}}/run</small>{{end}}
                     <a href="#" class="back-top">[top]</a>
                 </h3>
 {{- range .Categories}}
@@ -903,10 +999,10 @@ var whereTemplate = denseTableTemplate + `<!DOCTYPE html>
                                 <td>{{range .Outputs}}{{if .ItemCategory}}<a href="{{itemURL .ItemCategory .ItemID}}">{{.ItemName}}</a>{{else}}{{.ItemName}}{{end}} &times;{{.Quantity}} {{end}}</td>
                                 <td>{{if .FacilityType}}<a href="../facilities/production/{{.FacilityType}}.html">{{.FacilityName}}</a>{{else}}{{.FacilityName}}{{end}}</td>
                                 <td class="num-cell" data-sort="{{.Level}}">{{.Level}}</td>
-                                <td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>
+                                {{if .FeeUnknown}}<td class="num-cell" data-sort="-1">{{template "nofee"}}</td>{{else}}<td class="num-cell{{if .PriceRank}} fee-{{.PriceRank}}{{end}}" data-sort="{{.FeePerRun}}"{{if .PriceRank}} title="{{if eq .PriceRank "best"}}Cheapest{{else}}Costliest{{end}} per unit of output among the lines running this recipe here"{{end}}>{{comma .FeePerRun}}</td>{{end}}
                                 <td class="num-cell" data-sort="{{.QtyPerRun}}">{{if .QtyPerRun}}{{.QtyPerRun}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
                                 <td class="num-cell" data-sort="{{.ItemsPerHour}}">{{if .ItemsPerHour}}{{comma .ItemsPerHour}}{{else}}<span class="text-muted">&mdash;</span>{{end}}</td>
-                                <td>{{if .OwnerName}}<a href="../factions/{{lower .OwnerTag}}/index.html">{{.OwnerName}}</a>{{else if .OwnerID}}<code title="{{.OwnerID}}">{{shortHash .OwnerID}}</code>{{else}}<span class="badge">Station Facility</span>{{end}}</td>
+                                <td>{{template "owner" .}}</td>
                             </tr>
 {{- end}}
                         </tbody>
