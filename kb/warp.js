@@ -33,17 +33,66 @@
     return [CLUSTER_R * Math.cos(ang), CLUSTER_R * Math.sin(ang)];
   }
 
+  // Spectral colours, ported from pkg/systemmap/stars.go so a star looks the
+  // same here as on its system page.
   var SPECTRAL = {
-    O: '#9bb0ff', B: '#aabfff', A: '#cad8ff', F: '#f6f3ff',
-    G: '#fff4e8', K: '#ffc07a', M: '#ff8a4d'
+    O: '#a0c8ff', B: '#c8d8ff', A: '#e8eeff', F: '#fffff0', G: '#fff4a0',
+    K: '#ffcf6e', M: '#ff8060', L: '#cc4020', T: '#882010', Y: '#440a05'
   };
+  var SPECTRAL_ORDER = 'OBAFGKMLTY';
+  var DWARF_COLOR = {
+    DA: '#f0f8ff', DB: '#e8eeff', DC: '#e8e8e8', DO: '#d8e8ff',
+    DQ: '#f0e8d8', DZ: '#e8f0f8', DX: '#e8e8e8'
+  };
+  var UNKNOWN_COLOR = '#c8ccd8';
 
-  // classToColor: Morgan-Keenan class -> CSS color (blackbody-ish).
+  // parseClass splits a Morgan-Keenan class ("G2V", "K2 III", "M2Ib") into
+  // its spectral letter, digit (-1 when absent) and luminosity class, and
+  // names what kind of object it is: star, bh (black hole), ns (neutron
+  // star), wr (Wolf-Rayet), wd (white dwarf) or unknown.
+  function parseClass(cls) {
+    var s = String(cls || '').replace(/\s+/g, '');
+    if (!s) return { letter: '', digit: -1, lum: '', kind: 'unknown' };
+    if (s === 'BH') return { letter: 'BH', digit: -1, lum: '', kind: 'bh' };
+    if (s === 'NS') return { letter: 'NS', digit: -1, lum: '', kind: 'ns' };
+    if (s.charAt(0) === 'W') return { letter: s.slice(0, 2), digit: -1, lum: '', kind: 'wr' };
+    if (s.charAt(0) === 'D') return { letter: s.slice(0, 2), digit: -1, lum: '', kind: 'wd' };
+    var m = s.match(/^([OBAFGKMLTY])(\d)?(?:\.\d)?(Ia|Ib|III|II|IV|VI|V|I)?$/);
+    if (!m) return { letter: '', digit: -1, lum: '', kind: 'unknown' };
+    return { letter: m[1], digit: m[2] === undefined ? -1 : +m[2], lum: m[3] || '', kind: 'star' };
+  }
+
+  function starKind(cls) { return parseClass(cls).kind; }
+
+  // blendHex mixes two #rrggbb colours; f = 0 gives a, f = 1 gives b.
+  function blendHex(a, b, f) {
+    var out = '#';
+    for (var i = 1; i < 7; i += 2) {
+      var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16);
+      var v = Math.round(x + (y - x) * f).toString(16);
+      out += v.length < 2 ? '0' + v : v;
+    }
+    return out;
+  }
+
+  // classToColor: Morgan-Keenan class -> CSS color. The digit slides the
+  // colour toward the neighbouring letter: digit 5 is the pure letter, 0 is
+  // halfway to the hotter one, 9 most of the way to halfway toward the cooler
+  // one, so the sequence runs smoothly through F9, G0, G1.
   function classToColor(cls) {
-    if (!cls) return '#c8ccd8';
-    if (cls === 'BH') return '#15102a';   // black hole
-    if (cls.charAt(0) === 'D') return '#dfe9ff'; // white dwarf
-    return SPECTRAL[cls.charAt(0)] || '#c8ccd8';
+    var c = parseClass(cls);
+    if (c.kind === 'unknown') return UNKNOWN_COLOR;
+    if (c.kind === 'bh') return '#15102a';
+    if (c.kind === 'ns') return '#cfe4ff';
+    if (c.kind === 'wr') return '#aab0ff';
+    if (c.kind === 'wd') return DWARF_COLOR[c.letter] || '#dfe9ff';
+    var base = SPECTRAL[c.letter];
+    var idx = SPECTRAL_ORDER.indexOf(c.letter);
+    if (c.digit < 0 || c.digit === 5 || idx > 6) return base; // brown dwarfs never blend
+    var toward = c.digit < 5 ? idx - 1 : idx + 1;
+    if (toward < 0 || toward >= SPECTRAL_ORDER.length) return base;
+    var f = Math.abs(c.digit - 5) / 5 * 0.5;
+    return blendHex(base, SPECTRAL[SPECTRAL_ORDER.charAt(toward)], f);
   }
 
   // centerColor: the star's hot-center dot. Hot stars (O/B/A and white dwarfs)
@@ -60,20 +109,32 @@
     return '#fff6ec';
   }
 
-  // classToSize: luminosity-class size multiplier (V dwarf .. Ia supergiant).
-  // Giant/supergiant tiers (I/II/III) are exaggerated (doubled) to dramatize
-  // the size gap against dwarfs.
+  // Typical stellar radii in solar radii, ported from pkg/systemmap/stars.go.
+  var DWARF_R = { O: 10, B: 4, A: 1.8, F: 1.3, G: 1.0, K: 0.8, M: 0.45 };
+  var GIANT_R = { O: 15, B: 8, A: 4, F: 6, G: 10, K: 20, M: 60 };
+  var SUPER_R = { O: 20, B: 40, A: 70, F: 100, G: 200, K: 400, M: 700 };
+
+  // classToSize: relative draw size. Stars use the cube root of their typical
+  // true radius, so a red supergiant is about ten times a red dwarf on screen
+  // instead of a thousand. The Sun is 1.
   function classToSize(cls) {
-    if (!cls) return 1;
-    if (cls === 'BH') return 2.4;
-    if (cls.charAt(0) === 'D') return 0.6;
-    var m = cls.match(/(Ia|Ib|III|II|IV|V|I)$/);
-    var lum = m ? m[1] : 'V';
-    if (lum === 'Ia' || lum === 'Ib' || lum === 'I') return 8;
-    if (lum === 'II') return 6;
-    if (lum === 'III') return 4;
-    if (lum === 'IV') return 1.4;
-    return 1;
+    var c = parseClass(cls);
+    if (c.kind === 'unknown') return 1;
+    if (c.kind === 'bh') return 2.4;
+    if (c.kind === 'ns') return 0.3;
+    if (c.kind === 'wd') return 0.45;
+    if (c.kind === 'wr') return 1.3;
+    var r;
+    if (c.lum === 'III') r = GIANT_R[c.letter];
+    else if (c.lum === 'II') r = GIANT_R[c.letter] * 3;
+    else if (c.lum === 'Ib' || c.lum === 'I') r = SUPER_R[c.letter];
+    else if (c.lum === 'Ia') r = SUPER_R[c.letter] * 1.5;
+    else if (c.lum === 'IV') r = DWARF_R[c.letter] * 2;
+    else {
+      r = DWARF_R[c.letter];
+      if (c.letter === 'M' && c.digit >= 0) r = Math.max(0.12, 0.6 - 0.053 * c.digit);
+    }
+    return Math.cbrt(r || 0.1); // L/T/Y brown dwarfs have no table entry
   }
 
   // ---------- scene construction ----------
@@ -519,7 +580,8 @@
     playWarp: playWarp,
     // exposed for inspection/testing:
     hashStr: hashStr, seededHeight: seededHeight,
-    classToColor: classToColor, classToSize: classToSize, buildScene: buildScene
+    classToColor: classToColor, classToSize: classToSize, buildScene: buildScene,
+    parseClass: parseClass, starKind: starKind
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.Warp = api;
