@@ -146,6 +146,7 @@
   var PLANE_TILT = 0.42;
   var BODY_TYPES = { p: 1, a: 1, i: 1, g: 1, n: 1 };
   var PLANET_GU = 2.4;   // radius of a rocky planet's disc, in GU
+  var RING_DOTS_PX = 48;                   // bubble radius (px) below which a belt is one dotted ellipse
   var RING_MIN_PX = 14;  // bubble radius on screen below which rings are skipped
   var PLANET_MIN_PX = 22; // and below which planets are skipped
 
@@ -383,6 +384,21 @@
     var hazeSprites = [], hazeTinted = {};
     for (var hs = 0; hs < 4; hs++) hazeSprites.push(makeHazeSprite(doc, 101 + hs * 7919, false));
     hazeSprites.push(makeHazeSprite(doc, 4242, true));
+    var glowSprites = {};
+    function glowSprite(color) {
+      var c = glowSprites[color];
+      if (c) return c;
+      c = doc.createElement('canvas');
+      c.width = c.height = 64;
+      var g = c.getContext('2d');
+      var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      glowSprites[color] = c;
+      return c;
+    }
     function hazeSprite(idx, color) {
       var key = idx + color, c = hazeTinted[key];
       if (c) return c;
@@ -428,13 +444,31 @@
       var sz = Math.max(1, Math.min(2.4, px * 1.4));
       var base = (body.seed % 6283) / 1000 + t * 0.00004;
       ctx.fillStyle = look.color;
-      ctx.globalAlpha = Math.min(1, level) * fadeAt(forward) * 0.85;
+      var ra = Math.min(1, level) * fadeAt(forward) * 0.85;
+      if (ra < 0.02) return;
+      ctx.globalAlpha = ra;
+      // a distant system's belt is one dotted ellipse, not a dot per rock
+      if (focal * MARGIN / forward < RING_DOTS_PX) {
+        var c0 = project(s.perp, s.z, forward);
+        ctx.strokeStyle = look.color;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([1, 2.2]);
+        ctx.lineDashOffset = -base * body.r * px;
+        ctx.beginPath();
+        ctx.ellipse(c0.x, c0.y, body.r * px, body.r * px * PLANE_TILT, 0, 0, 6.2832);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        return;
+      }
+      ctx.beginPath();                       // one path, one fill: far cheaper than a fill per dot
       for (var q = 0; q < n; q++) {
         var a = base + q * 2.399963;         // golden angle: even, unpatterned
         var rr = body.r * (1 + 0.07 * Math.sin(q * 12.9898 + body.seed % 97));
         var sp = project(s.perp + rr * Math.cos(a), s.z + rr * Math.sin(a) * PLANE_TILT, forward);
-        ctx.fillRect(sp.x - sz / 2, sp.y - sz / 2, sz, sz);
+        ctx.rect(sp.x - sz / 2, sp.y - sz / 2, sz, sz);
       }
+      ctx.fill();
       ctx.globalAlpha = 1;
     }
 
@@ -597,12 +631,10 @@
       // the halo has no hard outer edge (which read as a second circle on big
       // giants). Additive 'lighter' is in effect.
       var glowR = sz * (kind === 'wd' ? 2 : glow ? 6 : 3.6);
-      var grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
-      grad.addColorStop(0, color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
+      // (a cached sprite per colour: building a gradient per star per frame
+      // was the single largest cost of a frame)
       ctx.globalAlpha = alpha * (glow ? 0.9 : 0.7);
-      ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, 6.2832); ctx.fill();
+      ctx.drawImage(glowSprite(color), p.x - glowR, p.y - glowR, glowR * 2, glowR * 2);
       // diffraction spikes on giants and on the star you are flying to
       if (kind === 'star' && (size >= 2.5 || glow) && sz > 1.5) {
         ctx.strokeStyle = color;
@@ -617,6 +649,11 @@
       // colored core
       ctx.fillStyle = color;
       ctx.globalAlpha = Math.min(1, alpha);
+      if (sz < 1.1) {                        // a distant star is a point: no discs to trace
+        ctx.fillRect(p.x - sz, p.y - sz, sz * 2, sz * 2);
+        ctx.globalAlpha = 1;
+        return;
+      }
       ctx.beginPath(); ctx.arc(p.x, p.y, sz, 0, 6.2832); ctx.fill();
       // hot center (white for hot stars, warm-tinted for cool ones)
       ctx.globalAlpha = Math.min(1, alpha);
@@ -694,11 +731,14 @@
       var r = focal * MARGIN / forward;
       if (r < 2) return;
       var fade = Math.max(0, Math.min(1, 1 - forward / far));
-      ctx.fillStyle = 'rgba(208,213,226,' + (0.08 * fade) + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832);
+      if (r >= 5) {                          // the faint fill is invisible on a speck
+        ctx.fillStyle = 'rgba(208,213,226,' + (0.08 * fade) + ')';
+        ctx.fill();
+      }
       ctx.strokeStyle = 'rgba(216,221,234,' + Math.min(1, 0.293 * fade + 0.5 * (flare || 0)) + ')';
       ctx.lineWidth = 1 + 2 * (flare || 0);
-      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.stroke();
+      ctx.stroke();
     }
 
     // ---------- top-down picture-in-picture minimaps ----------
@@ -857,13 +897,15 @@
       var sdt = (dt || 1 / 60) * streak;     // a still frame streaks like a 60 Hz one
       var lean = reduceMotion ? 0 : pass.side * pass.k * 4 * Math.PI / 180;
       roll = seeking ? lean : roll + (lean - roll) * Math.min(1, dt * 4);
+      // settle to exactly level: a canvas left rotated by a hair draws everything slower
+      if (lean === 0 && Math.abs(roll) < 0.002) roll = 0;
 
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#05060d';
       ctx.fillRect(0, 0, W(), H());
       // the world leans toward a close pass; the HUD and maps stay level
       ctx.save();
-      ctx.translate(W() / 2, H() / 2); ctx.rotate(roll); ctx.translate(-W() / 2, -H() / 2);
+      if (roll !== 0) { ctx.translate(W() / 2, H() / 2); ctx.rotate(roll); ctx.translate(-W() / 2, -H() / 2); }
       ctx.globalCompositeOperation = 'lighter';
 
       // ambient field
@@ -978,7 +1020,7 @@
       }
 
       // close pass: the star's light washes across the frame
-      if (pass.k > 0 && !reduceMotion) {
+      if (pass.k > 0.03 && !reduceMotion) {
         ctx.globalCompositeOperation = 'lighter';
         // from the side the star is on, fading across the view
         var wp = project(pass.star.perp, pass.star.z, Math.max(60, Math.abs(pass.star.proj - cam)));
@@ -993,7 +1035,7 @@
         ctx.globalAlpha = 1;
       }
       // inside a cloud the whole view takes its colour
-      if (haze.k > 0) {
+      if (haze.k > 0.02) {
         ctx.globalCompositeOperation = haze.dark ? 'source-over' : 'lighter';
         ctx.globalAlpha = (haze.dark ? 0.4 : 0.25) * Math.min(1, haze.k * 2);
         ctx.fillStyle = haze.dark ? '#020308' : haze.color;
@@ -1001,7 +1043,7 @@
         ctx.globalAlpha = 1;
       }
       // arrival: the destination blooms as the streaks settle
-      if (ph.arrive > 0) {
+      if (ph.arrive > 0.03) {
         var bl = 80 + 260 * ph.arrive;
         var bg = ctx.createRadialGradient(W() / 2, H() / 2, 0, W() / 2, H() / 2, bl);
         bg.addColorStop(0, 'rgba(255,250,235,' + (0.3 * ph.arrive) + ')');
@@ -1053,7 +1095,7 @@
       ctx.restore();                         // level again for the flashes, HUD and maps
 
       // departure: the drive engages with a flash
-      if (ph.depart > 0 && !reduceMotion) {
+      if (ph.depart > 0.5 && !reduceMotion) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.5 * Math.pow(ph.depart, 6);
         ctx.fillStyle = '#dfe9ff';
