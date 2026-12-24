@@ -102,7 +102,7 @@
     if (!cls) return '#fff6ec';
     if (cls === 'BH') return '#000000';
     var c = cls.charAt(0);
-    if (c === 'O' || c === 'B' || c === 'A' || c === 'D') return '#ffffff';
+    if (c === 'O' || c === 'B' || c === 'A' || c === 'D' || c === 'W' || c === 'N') return '#ffffff';
     if (c === 'F' || c === 'G') return '#fff2db';
     if (c === 'K') return '#ffcf95';
     if (c === 'M') return '#ffac74';
@@ -229,6 +229,25 @@
     return { color: BELTS[c] || '#a39c92', count: 90 };
   }
 
+  // lensOffset: how far a black hole pushes the image of a star behind it,
+  // in screen px. (dx, dy) is the star's offset from the hole and rs the
+  // hole's drawn radius; the push is radially outward, strongest at the rim
+  // and gone beyond eight radii.
+  function lensOffset(dx, dy, rs) {
+    var dist = Math.hypot(dx, dy);
+    if (dist > 8 * rs) return [0, 0];
+    var mag = rs * rs * 2.5 / Math.max(dist, rs);
+    if (dist === 0) return [mag, 0];
+    return [dx / dist * mag, dy / dist * mag];
+  }
+
+  // beamAngle: a neutron star's beam rotation at tSeconds. Each one turns at
+  // its own steady rate, a full turn every 0.7 to 1.6 s by seed.
+  function beamAngle(seed, tSeconds) {
+    var period = 0.7 + ((seed >>> 0) % 1000) / 999 * 0.9;
+    return ((seed >>> 0) % 628) / 100 + 6.283185307179586 * tSeconds / period;
+  }
+
   // mulberry32: small seeded PRNG for the haze textures.
   function mulberry32(a) {
     return function () {
@@ -300,7 +319,7 @@
         z: isDest ? 0 : seededHeight(s.id) * (opt.heightSpread || 600),
         color: classToColor(s.class), size: classToSize(s.class),
         center: centerColor(s.class),
-        isDest: isDest, bh: s.class === 'BH',
+        isDest: isDest, bh: s.class === 'BH', kind: starKind(s.class), seed: hashStr(s.id),
         suns: (s.suns && s.suns.length > 1) ? s.suns : null,  // multi-star cluster
         bodies: layoutBodies(s)
       });
@@ -475,6 +494,7 @@
     }
     var startAt = Math.max(0, opts.startAt || 0);  // GU along the route to begin at
     var t = startAt, raf = null, last = 0, arrived = 0, running = false, seeking = false, drawn = false;
+    var clock = 0;                         // seconds of playback, for effects that animate in place
 
     function resize() {
       var dpr = Math.min(global.devicePixelRatio || 1, 2);
@@ -493,11 +513,19 @@
       return { x: W() / 2 + focal * perp / forward, y: H() / 2 - focal * z / forward };
     }
 
-    function drawStar(p, prevP, forward, color, size, glow, bh, center) {
-      var sz = Math.max(0.8, size * focal / forward * 0.85);
+    var STAR_SCALE = 1.6; // px of core radius per unit size at focal distance
+
+    function starPx(size, forward) { return Math.max(0.8, size * focal / forward * STAR_SCALE); }
+
+    // drawStar draws one star by kind: ordinary stars as a glowing core (with
+    // diffraction spikes on giants and the destination), white dwarfs small
+    // and hard, neutron stars with sweeping beams, Wolf-Rayet stars inside a
+    // blown shell, black holes as a dark disc with an accretion ring.
+    function drawStar(p, prevP, forward, color, size, glow, kind, center, seed) {
+      var sz = starPx(size, forward);
       // brighter falloff: gentle curve holds luminosity far longer than linear.
-      var alpha = Math.max(0, Math.min(1, 1.7 * Math.pow(1 - forward / far, 0.4)));
-      if (bh) { drawBlackHole(p, sz, alpha); return; }
+      var alpha = fadeAt(forward);
+      if (kind === 'bh') { drawBlackHole(p, sz, alpha); return; }
       ctx.fillStyle = color;
       ctx.strokeStyle = color;
       if (prevP) { // streak from last frame
@@ -505,16 +533,30 @@
         ctx.lineWidth = Math.max(0.8, sz * 1.1);
         ctx.beginPath(); ctx.moveTo(prevP.x, prevP.y); ctx.lineTo(p.x, p.y); ctx.stroke();
       }
+      var px = focal / forward;
+      if (kind === 'wr') drawShell(p, px, color, alpha, seed);
+      if (kind === 'ns') drawBeams(p, px, color, alpha, seed);
       // wide soft glow on every star: a radial gradient fading to nothing, so
       // the halo has no hard outer edge (which read as a second circle on big
       // giants). Additive 'lighter' is in effect.
-      var glowR = sz * (glow ? 6 : 3.6);
+      var glowR = sz * (kind === 'wd' ? 2 : glow ? 6 : 3.6);
       var grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
       grad.addColorStop(0, color);
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.globalAlpha = alpha * (glow ? 0.9 : 0.7);
       ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, 6.2832); ctx.fill();
+      // diffraction spikes on giants and on the star you are flying to
+      if (kind === 'star' && (size >= 2.5 || glow) && sz > 1.5) {
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha * 0.5;
+        ctx.lineWidth = Math.max(1, sz * 0.12);
+        var len = sz * 6;
+        ctx.beginPath();
+        ctx.moveTo(p.x - len, p.y); ctx.lineTo(p.x + len, p.y);
+        ctx.moveTo(p.x, p.y - len); ctx.lineTo(p.x, p.y + len);
+        ctx.stroke();
+      }
       // colored core
       ctx.fillStyle = color;
       ctx.globalAlpha = Math.min(1, alpha);
@@ -524,6 +566,41 @@
       ctx.fillStyle = center || '#ffffff';
       ctx.beginPath(); ctx.arc(p.x, p.y, sz * 0.45, 0, 6.2832); ctx.fill();
       ctx.globalAlpha = 1;
+    }
+
+    // drawShell: the shell of gas a Wolf-Rayet star has blown off, 45 GU out,
+    // with three brighter arcs at seeded bearings.
+    function drawShell(p, px, color, alpha, seed) {
+      var r = 45 * px;
+      if (r < 3) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1, 3 * px);
+      ctx.globalAlpha = alpha * 0.35;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.stroke();
+      ctx.globalAlpha = alpha * 0.7;
+      ctx.lineWidth = Math.max(1, 5 * px);
+      for (var a = 0; a < 3; a++) {
+        var st = ((seed >>> (a * 5)) % 628) / 100;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, st, st + 0.9); ctx.stroke();
+      }
+    }
+
+    // drawBeams: a neutron star's two opposed beams, 90 GU long, sweeping.
+    function drawBeams(p, px, color, alpha, seed) {
+      var len = 90 * px;
+      if (len < 4) return;
+      var ang = beamAngle(seed, clock), half = Math.max(1, 5 * px);
+      for (var side = 0; side < 2; side++) {
+        var a = ang + side * Math.PI;
+        var ex = p.x + Math.cos(a) * len, ey = p.y + Math.sin(a) * len * 0.6;
+        var nx = -Math.sin(a) * half, ny = Math.cos(a) * half;
+        var g = ctx.createLinearGradient(p.x, p.y, ex, ey);
+        g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.globalAlpha = alpha * 0.8;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ex + nx, ey + ny); ctx.lineTo(ex - nx, ey - ny);
+        ctx.closePath(); ctx.fill();
+      }
     }
 
     // drawBlackHole renders the lone BH-class star: an actual dark event horizon
@@ -545,6 +622,11 @@
       ctx.lineWidth = Math.max(1, r * 0.3);
       ctx.strokeStyle = '#9fc1ff';
       ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, 6.2832); ctx.stroke();
+      // photon ring: a thin bright line hugging the horizon
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#fff4dc';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.08, 0, 6.2832); ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
@@ -705,6 +787,7 @@
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       t += speed * dt;
+      clock += dt;
 
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#05060d';
@@ -749,6 +832,32 @@
       // Pass 2: the stars themselves, additive and bright. Multi-star systems
       // expand into a small cluster, each component drawn by its own class.
       ctx.globalCompositeOperation = 'lighter';
+      // black holes in view, so stars behind them can be bent around them
+      var holes = [];
+      for (var h = 0; h < scene.stars.length; h++) {
+        var sh = scene.stars[h], fh = sh.proj - t;
+        if (fh <= near || fh > far) continue;
+        if (sh.suns) {
+          for (var hc = 0; hc < sh.suns.length; hc++) {
+            if (sh.suns[hc].class !== 'BH') continue;
+            var ho = rosetteOffset(sh.id, hc, sh.suns.length);
+            var hp = project(sh.perp + ho[0], sh.z + ho[1], fh);
+            holes.push({ x: hp.x, y: hp.y, rs: starPx(classToSize('BH'), fh) * 1.6, forward: fh });
+          }
+        } else if (sh.bh) {
+          var hp2 = project(sh.perp, sh.z, fh);
+          holes.push({ x: hp2.x, y: hp2.y, rs: starPx(sh.size, fh) * 1.6, forward: fh });
+        }
+      }
+      function lensed(pt, forward) {
+        for (var q = 0; q < holes.length; q++) {
+          var hole = holes[q];
+          if (forward <= hole.forward + 1) continue;   // only what lies behind
+          var off = lensOffset(pt.x - hole.x, pt.y - hole.y, hole.rs);
+          pt.x += off[0]; pt.y += off[1];
+        }
+        return pt;
+      }
       for (var j = 0; j < scene.stars.length; j++) {
         var s = scene.stars[j];
         var forward = s.proj - t;
@@ -758,14 +867,14 @@
           for (var c = 0; c < s.suns.length; c++) {
             var comp = s.suns[c];
             var off = rosetteOffset(s.id, c, s.suns.length);
-            var pc = project(s.perp + off[0], s.z + off[1], forward);
+            var pc = lensed(project(s.perp + off[0], s.z + off[1], forward), forward);
             drawStar(pc, null, forward, classToColor(comp.class), classToSize(comp.class),
-              headlit, comp.class === 'BH', centerColor(comp.class));
+              headlit, starKind(comp.class), centerColor(comp.class), s.seed + c);
           }
           prev[s.id] = null;
         } else {
-          var p = project(s.perp, s.z, forward);
-          drawStar(p, prev[s.id], forward, s.color, s.size, headlit, s.bh, s.center);
+          var p = lensed(project(s.perp, s.z, forward), forward);
+          drawStar(p, prev[s.id], forward, s.color, s.size, headlit, s.kind, s.center, s.seed);
           prev[s.id] = p;
         }
       }
@@ -878,7 +987,8 @@
     parseClass: parseClass, starKind: starKind,
     layoutBodies: layoutBodies, detailLevel: detailLevel,
     DIORAMA_R: DIORAMA_R, PLANE_TILT: PLANE_TILT,
-    planetLook: planetLook, hazeLook: hazeLook, ringLook: ringLook
+    planetLook: planetLook, hazeLook: hazeLook, ringLook: ringLook,
+    lensOffset: lensOffset, beamAngle: beamAngle
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.Warp = api;

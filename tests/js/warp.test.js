@@ -123,3 +123,24 @@ test('ringLook', () => {
   assert.strictEqual(W.ringLook('a', 'silicate').color, '#c9b48a');
   assert.deepStrictEqual(W.ringLook('i', 'kuiper'), {color: '#cfe8ff', count: 45});
 });
+
+test('lensOffset pushes outward and dies off', () => {
+  const [ox, oy] = W.lensOffset(30, 0, 10);
+  assert.ok(ox > 0 && oy === 0);
+  assert.ok(W.lensOffset(15, 0, 10)[0] > ox);
+  assert.deepStrictEqual(W.lensOffset(81, 0, 10), [0, 0]);
+  assert.ok(Number.isFinite(W.lensOffset(0, 0, 10)[0]));
+  const [dx, dy] = W.lensOffset(-12, 16, 10); // radially outward in any direction
+  assert.ok(dx < 0 && dy > 0 && Math.abs(dx / dy + 12 / 16) < 1e-9);
+});
+
+test('beamAngle is periodic per seed', () => {
+  const a = W.beamAngle(7, 0), b = W.beamAngle(7, 10);
+  assert.ok(Number.isFinite(a) && Number.isFinite(b));
+  assert.notStrictEqual(W.beamAngle(7, 0.2), a);
+  for (const seed of [0, 7, 12345]) {
+    // one full turn takes between 0.7 and 1.6 seconds
+    const turnsIn16 = (W.beamAngle(seed, 1.6) - W.beamAngle(seed, 0)) / (2 * Math.PI);
+    assert.ok(turnsIn16 >= 1 - 1e-9 && turnsIn16 <= 1.6 / 0.7 + 1e-9, String(turnsIn16));
+  }
+});
