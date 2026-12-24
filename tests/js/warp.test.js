@@ -37,3 +37,49 @@ test('size orders by true radius, compressed', () => {
   assert.strictEqual(s(''), 1);
   assert.ok(Number.isFinite(s('zz')) && s('zz') > 0);
 });
+
+const sys = {id: 'x', bodies: [
+  {t: 'p', c: 'terran', x: 1, y: 0}, {t: 'p', c: 'jovian', x: 0, y: 4},
+  {t: 'a', c: 'metallic', x: -16, y: 0}, {t: 'q', c: '', x: 2, y: 2}]};
+
+test('layout: outermost at DIORAMA_R, order and bearing kept, unknown dropped', () => {
+  const b = W.layoutBodies(sys);
+  assert.strictEqual(b.length, 3);
+  assert.strictEqual(W.DIORAMA_R, 85);
+  assert.ok(Math.abs(b[2].r - 85) < 1e-9);
+  assert.ok(b[0].r < b[1].r && b[1].r < b[2].r);
+  assert.ok(Math.abs(b[0].r - 85 * Math.sqrt(1 / 16)) < 1e-9); // sqrt compression
+  assert.ok(Math.abs(b[1].ang - b[0].ang - Math.PI / 2) < 1e-9); // relative bearing kept
+  assert.ok(Math.abs(b[2].dz) <= 85 * W.PLANE_TILT + 1e-9);
+  assert.deepStrictEqual([b[0].t, b[0].c], ['p', 'terran']);
+  assert.ok(Number.isInteger(b[0].seed) && b[0].seed !== b[1].seed);
+});
+
+test('layout is deterministic and survives degenerate input', () => {
+  assert.deepStrictEqual(W.layoutBodies(sys), W.layoutBodies(sys));
+  assert.deepStrictEqual(W.layoutBodies({id: 'n'}), []);
+  for (const bodies of [[{t: 'p', c: '', x: 0, y: 0}], [{t: 'p', c: '', x: 2, y: 0}],
+    [{t: 'p', c: '', x: 2, y: 0}, {t: 'a', c: '', x: 0, y: 2}]]) {
+    const out = W.layoutBodies({id: 'd', bodies});
+    assert.strictEqual(out.length, bodies.length);
+    for (const o of out) {
+      assert.ok(Number.isFinite(o.dperp) && Number.isFinite(o.dz) && Number.isFinite(o.r));
+    }
+  }
+});
+
+test('detailLevel', () => {
+  assert.strictEqual(W.detailLevel(0), 2);
+  assert.strictEqual(W.detailLevel(600), 1.5);
+  assert.strictEqual(W.detailLevel(1000), 1);
+  assert.strictEqual(W.detailLevel(1500), 0.5);
+  assert.strictEqual(W.detailLevel(5000), 0);
+});
+
+test('buildScene attaches bodies and leaves capture alone', () => {
+  const o = {id: 'o', x: 0, y: 0}, d = {id: 'd', x: 1000, y: 0};
+  const sc = W.buildScene(o, d, [o, d, Object.assign({x: 500, y: 50}, sys)], {});
+  assert.strictEqual(sc.endStar, 'x');
+  assert.strictEqual(sc.stars.find(s => s.id === 'x').bodies.length, 3);
+  assert.deepStrictEqual(sc.stars.find(s => s.id === 'd').bodies, []);
+});

@@ -137,6 +137,56 @@
     return Math.cbrt(r || 0.1); // L/T/Y brown dwarfs have no table entry
   }
 
+  // ---------- system dioramas ----------
+
+  // A system's bodies are drawn enlarged inside its 100 GU bubble: at true
+  // scale a whole system is a point. DIORAMA_R is where the outermost body
+  // sits; PLANE_TILT squashes the in-system plane so orbits read as ellipses.
+  var DIORAMA_R = 85;
+  var PLANE_TILT = 0.42;
+  var BODY_TYPES = { p: 1, a: 1, i: 1, g: 1, n: 1 };
+
+  // layoutBodies places a star record's bodies in view space around the star.
+  // Radius is the square root of the body's share of the system's extent, so
+  // inner planets are not crushed against the star; bearing is the body's true
+  // bearing plus a per-system twist. Everything is seeded from the system id,
+  // so a system looks the same on every flight. Unknown body types are dropped.
+  function layoutBodies(star) {
+    var src = (star && star.bodies) || [];
+    var kept = [], dMax = 0, i;
+    for (i = 0; i < src.length; i++) {
+      var b = src[i];
+      if (!b || !BODY_TYPES[b.t]) continue;
+      var d = Math.hypot(+b.x || 0, +b.y || 0);
+      if (d > dMax) dMax = d;
+      kept.push({ b: b, d: d, i: i });
+    }
+    var twist = (hashStr(star.id + ':twist') % 360) * Math.PI / 180;
+    var out = [];
+    for (i = 0; i < kept.length; i++) {
+      var k = kept[i];
+      var r = dMax > 0 ? DIORAMA_R * Math.sqrt(k.d / dMax) : DIORAMA_R / 2;
+      var ang = Math.atan2(+k.b.y || 0, +k.b.x || 0) + twist;
+      out.push({
+        t: k.b.t, c: k.b.c || '', r: r, ang: ang,
+        dperp: r * Math.cos(ang), dz: r * Math.sin(ang) * PLANE_TILT,
+        seed: hashStr(star.id + ':' + k.i)
+      });
+    }
+    return out;
+  }
+
+  // detailLevel says how much of a system to draw from its lateral distance
+  // to the flight line (GU): 2 = everything, 1 = rings and haze, 0 = star only,
+  // with linear fades between so nothing pops.
+  function detailLevel(absPerp) {
+    if (absPerp <= 500) return 2;
+    if (absPerp < 700) return 2 - (absPerp - 500) / 200;
+    if (absPerp <= 1300) return 1;
+    if (absPerp < 1700) return 1 - (absPerp - 1300) / 400;
+    return 0;
+  }
+
   // ---------- scene construction ----------
 
   var MARGIN = 100; // GU bubble radius (interruption test)
@@ -168,7 +218,8 @@
         color: classToColor(s.class), size: classToSize(s.class),
         center: centerColor(s.class),
         isDest: isDest, bh: s.class === 'BH',
-        suns: (s.suns && s.suns.length > 1) ? s.suns : null  // multi-star cluster
+        suns: (s.suns && s.suns.length > 1) ? s.suns : null,  // multi-star cluster
+        bodies: layoutBodies(s)
       });
     }
     var endProj = isFinite(blockedAt) ? blockedAt : routeLen;
@@ -581,7 +632,9 @@
     // exposed for inspection/testing:
     hashStr: hashStr, seededHeight: seededHeight,
     classToColor: classToColor, classToSize: classToSize, buildScene: buildScene,
-    parseClass: parseClass, starKind: starKind
+    parseClass: parseClass, starKind: starKind,
+    layoutBodies: layoutBodies, detailLevel: detailLevel,
+    DIORAMA_R: DIORAMA_R, PLANE_TILT: PLANE_TILT
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.Warp = api;
