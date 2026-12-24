@@ -679,6 +679,7 @@ func loadLastMarketUpdate(path string) string {
 func main() {
 	systemOnly := flag.String("system", "", "regenerate only this system's page (by system ID)")
 	systemsAll := flag.Bool("systems-only", false, "regenerate only the systems section (all system pages + jump routes)")
+	starsOnly := flag.Bool("stars-only", false, "regenerate only the warp star catalog (kb/systems/stars.json and stars.js)")
 	resourcesOnly := flag.Bool("resources-only", false, "regenerate only the resources index page")
 	whereOnly := flag.Bool("where-only", false, "regenerate only the where-to-craft and unlisted-recipes pages (kb/recipes/where.html, unlisted.html)")
 	marketDBPath := flag.String("market-db", "../spacemolt/data/market.db", "market DB for market-aware BoM recipe selection (empty to disable)")
@@ -712,6 +713,12 @@ func main() {
 	// --- Systems-section-only mode (no items/recipes/missions) ---
 	if *systemsAll {
 		generateAllSystems()
+		return
+	}
+
+	// --- Stars-only mode (just the warp star catalog) ---
+	if *starsOnly {
+		generateStarsOnly()
 		return
 	}
 

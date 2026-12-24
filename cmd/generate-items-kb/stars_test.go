@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -217,5 +218,31 @@ func TestStarRecordsUncharted(t *testing.T) {
 	}
 	if byID["sol"].Approx {
 		t.Error("a charted system must not be approximate")
+	}
+}
+
+func TestStarRecordsBodies(t *testing.T) {
+	systems := []*System{{ID: "a", Name: "A", POIs: []SystemPOI{
+		{Type: "sun", Class: "G2V"},
+		{Type: "planet", Class: "jovian", PositionX: 3.104, PositionY: -1.396},
+		{Type: "asteroid_belt", Class: "metallic", PositionX: 5},
+		{Type: "nebula", Class: "", PositionX: -9, PositionY: 2},
+		{Type: "planet", Class: "terran", PositionX: 1, Hidden: true},
+		{Type: "station", PositionX: 1},
+	}}, {ID: "b", Name: "B"}}
+	recs := starRecords(systems)
+	want := []StarBody{{T: "p", C: "jovian", X: 3.1, Y: -1.4}, {T: "a", C: "metallic", X: 5}, {T: "n", X: -9, Y: 2}}
+	if !reflect.DeepEqual(recs[0].Bodies, want) {
+		t.Errorf("bodies = %+v, want %+v", recs[0].Bodies, want)
+	}
+	if recs[1].Bodies != nil {
+		t.Errorf("system with no bodies = %+v, want nil", recs[1].Bodies)
+	}
+	data, err := json.Marshal(recs[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "bodies") {
+		t.Errorf("empty bodies must be omitted: %s", data)
 	}
 }
