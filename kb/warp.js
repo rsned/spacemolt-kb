@@ -145,6 +145,9 @@
   var DIORAMA_R = 85;
   var PLANE_TILT = 0.42;
   var BODY_TYPES = { p: 1, a: 1, i: 1, g: 1, n: 1 };
+  var PLANET_GU = 2.4;   // radius of a rocky planet's disc, in GU
+  var RING_MIN_PX = 14;  // bubble radius on screen below which rings are skipped
+  var PLANET_MIN_PX = 22; // and below which planets are skipped
 
   // layoutBodies places a star record's bodies in view space around the star.
   // Radius is the square root of the body's share of the system's extent, so
@@ -185,6 +188,86 @@
     if (absPerp <= 1300) return 1;
     if (absPerp < 1700) return 1 - (absPerp - 1300) / 400;
     return 0;
+  }
+
+  // planetLook: how a planet class is drawn. size is relative to a rocky
+  // world; banded planets get cloud stripes; glow adds a molten halo.
+  var PLANETS = {
+    scorched: ['#b5653a', 0.9], arid: ['#c9a36a', 1], terran: ['#4f8fd0', 1.1],
+    tundra: ['#a9b8b2', 1], jovian: ['#d9b48a', 2.2, 1], glacial: ['#cfe6f5', 1],
+    ice_world: ['#e4f2ff', 0.95], ice_giant: ['#7fc4d8', 1.7, 1], oceanic: ['#2f6fd6', 1.1],
+    super_terran: ['#5fae7a', 1.35], hothouse: ['#e0c070', 1.05], lava_world: ['#e2502a', 0.95, 0, 1]
+  };
+  function planetLook(c) {
+    var p = PLANETS[c];
+    if (!p) return { color: '#9aa3ad', size: 1, banded: false, glow: false };
+    return { color: p[0], size: p[1], banded: !!p[2], glow: !!p[3] };
+  }
+
+  // hazeLook: how a gas cloud (t 'g') or nebula (t 'n') is drawn. radius is
+  // in GU; nebulae run 150-300 GU by seed and spill past the bubble on
+  // purpose. dark nebulae are drawn as silhouettes; shell marks a supernova
+  // remnant, drawn as a hollow ring of filaments.
+  var HAZE = {
+    emission: '#ff5a7a', reflection: '#6ea8ff', molecular_cloud: '#8a7a9c',
+    atmospheric: '#9fd8c8', stellar_nursery: '#ff8fb8', supernova_remnant: '#7fe0d0',
+    dark: '#05060d'
+  };
+  function hazeLook(t, c, seed) {
+    return {
+      color: HAZE[c] || '#8f9bb8',
+      radius: t === 'n' ? 150 + ((seed >>> 0) % 1000) / 999 * 150 : 30,
+      dark: c === 'dark',
+      shell: c === 'supernova_remnant'
+    };
+  }
+
+  // ringLook: asteroid belts (t 'a') and ice fields (t 'i') as speck rings.
+  var BELTS = { metallic: '#b9bcc4', carbonaceous: '#6b6660', silicate: '#c9b48a' };
+  function ringLook(t, c) {
+    if (t === 'i') return { color: '#cfe8ff', count: 45 };
+    return { color: BELTS[c] || '#a39c92', count: 90 };
+  }
+
+  // mulberry32: small seeded PRNG for the haze textures.
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var x = Math.imul(a ^ (a >>> 15), 1 | a);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // makeHazeSprite paints one white-on-transparent cloud texture: two octaves
+  // of seeded value noise under a radial falloff. shell hollows the middle.
+  function makeHazeSprite(doc, seed, shell) {
+    var N = 128, c = doc.createElement('canvas');
+    c.width = c.height = N;
+    var g = c.getContext('2d'), img = g.createImageData(N, N);
+    var rnd = mulberry32(seed), G = 9, grid = [];
+    for (var i = 0; i < G * G * 2; i++) grid.push(rnd());
+    function noise(x, y, o) {
+      var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+      fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+      function at(ix, iy) { return grid[o + (iy % G) * G + (ix % G)]; }
+      var a = at(xi, yi), b = at(xi + 1, yi), d = at(xi, yi + 1), e = at(xi + 1, yi + 1);
+      return a + (b - a) * fx + (d - a) * fy + (a - b - d + e) * fx * fy;
+    }
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var u = x / N, v = y / N;
+        var n = noise(u * 4, v * 4, 0) * 0.65 + noise(u * 8, v * 8, G * G) * 0.35;
+        var r = Math.hypot(u - 0.5, v - 0.5) * 2;
+        var fall = shell ? Math.max(0, 1 - Math.abs(r - 0.72) / 0.26) : Math.max(0, 1 - r);
+        var al = Math.pow(fall, shell ? 1.2 : 1.6) * (0.25 + 1.1 * n * n);
+        var k = (y * N + x) * 4;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = 255;
+        img.data[k + 3] = Math.max(0, Math.min(255, al * 255));
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return c;
   }
 
   // ---------- scene construction ----------
@@ -259,13 +342,148 @@
 
     var scene = buildScene(opts.origin, opts.dest, opts.stars, opts);
     var prev = {};                         // id -> last screen pos (for streaks)
-    var t = 0, raf = null, last = 0, arrived = 0, running = false;
+
+    // Haze textures: four cloud shapes and one hollow shell, built once and
+    // tinted on demand (cached per shape and colour).
+    var doc = canvas.ownerDocument || global.document;
+    var hazeSprites = [], hazeTinted = {};
+    for (var hs = 0; hs < 4; hs++) hazeSprites.push(makeHazeSprite(doc, 101 + hs * 7919, false));
+    hazeSprites.push(makeHazeSprite(doc, 4242, true));
+    function hazeSprite(idx, color) {
+      var key = idx + color, c = hazeTinted[key];
+      if (c) return c;
+      c = doc.createElement('canvas');
+      c.width = c.height = 128;
+      var g = c.getContext('2d');
+      g.drawImage(hazeSprites[idx], 0, 0);
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = color;
+      g.fillRect(0, 0, 128, 128);
+      hazeTinted[key] = c;
+      return c;
+    }
+
+    function fadeAt(forward) {
+      return Math.max(0, Math.min(1, 1.7 * Math.pow(1 - forward / far, 0.4)));
+    }
+
+    // drawHaze: one gas cloud or nebula. dark selects the silhouette pass.
+    function drawHaze(s, body, forward, level, dark) {
+      var look = hazeLook(body.t, body.c, body.seed);
+      // a dark nebula is drawn twice: a faint dusty rim with the glowing
+      // haze, then its silhouette over the stars
+      var rim = look.dark && !dark;
+      if (look.dark !== dark && !rim) return;
+      var p = project(s.perp + body.dperp, s.z + body.dz, forward);
+      var r = look.radius * focal / forward;
+      if (r < 3 || p.x < -r || p.x > W() + r || p.y < -r || p.y > H() + r) return;
+      r = Math.min(r, W() * 2.5); // inside the cloud the frame tint takes over
+      var idx = look.shell ? 4 : body.seed % 4;
+      if (rim) r *= 1.25;
+      ctx.globalAlpha = Math.min(1, level) * fadeAt(forward) * (dark ? 0.85 : rim ? 0.3 : 0.6);
+      ctx.drawImage(hazeSprite(idx, dark ? '#020308' : rim ? '#6b4a3a' : look.color), p.x - r, p.y - r, r * 2, r * 2);
+      ctx.globalAlpha = 1;
+    }
+
+    // drawRing: an asteroid belt or ice field as specks on the body's orbit.
+    function drawRing(s, body, forward, level) {
+      var look = ringLook(body.t, body.c);
+      var px = focal / forward;              // px per GU at this depth
+      var n = Math.min(look.count, Math.floor(body.r * px * 1.6));
+      if (n < 6) return;
+      var sz = Math.max(1, Math.min(2.4, px * 1.4));
+      var base = (body.seed % 6283) / 1000 + t * 0.00004;
+      ctx.fillStyle = look.color;
+      ctx.globalAlpha = Math.min(1, level) * fadeAt(forward) * 0.85;
+      for (var q = 0; q < n; q++) {
+        var a = base + q * 2.399963;         // golden angle: even, unpatterned
+        var rr = body.r * (1 + 0.07 * Math.sin(q * 12.9898 + body.seed % 97));
+        var sp = project(s.perp + rr * Math.cos(a), s.z + rr * Math.sin(a) * PLANE_TILT, forward);
+        ctx.fillRect(sp.x - sz / 2, sp.y - sz / 2, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // drawPlanet: a solid disc lit from its star, with class colour, optional
+    // cloud bands and a molten glow.
+    function drawPlanet(s, body, forward, level) {
+      var look = planetLook(body.c);
+      var p = project(s.perp + body.dperp, s.z + body.dz, forward);
+      var r = Math.max(1.5, look.size * PLANET_GU * focal / forward);
+      if (p.x < -r || p.x > W() + r || p.y < -r || p.y > H() + r) return;
+      var alpha = Math.min(1, level - 1) * fadeAt(forward);
+      var star = project(s.perp, s.z, forward);
+      var dx = star.x - p.x, dy = star.y - p.y, dl = Math.hypot(dx, dy) || 1;
+      if (look.glow) {
+        ctx.globalCompositeOperation = 'lighter';
+        var gg = ctx.createRadialGradient(p.x, p.y, r * 0.6, p.x, p.y, r * 2.4);
+        gg.addColorStop(0, 'rgba(255,110,40,0.55)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = alpha; ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.4, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = alpha;
+      var lx = p.x + dx / dl * r * 0.55, ly = p.y + dy / dl * r * 0.55;
+      var sh = ctx.createRadialGradient(lx, ly, r * 0.1, lx, ly, r * 1.7);
+      sh.addColorStop(0, look.color); sh.addColorStop(0.55, look.color); sh.addColorStop(1, '#05060d');
+      ctx.fillStyle = r < 3 ? look.color : sh;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.fill();
+      if (look.banded && r > 5) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.clip();
+        ctx.fillStyle = 'rgba(40,24,12,0.28)';
+        for (var bnd = -2; bnd <= 2; bnd += 2) ctx.fillRect(p.x - r, p.y + bnd * r * 0.3 - r * 0.09, r * 2, r * 0.18);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // drawBodies: everything inside one system's bubble, by detail level.
+    // pass 0 = glowing haze, rings and planets; pass 1 = dark nebulae, drawn
+    // after the stars so they blot out what lies behind.
+    function drawBodies(s, forward, pass) {
+      if (!s.bodies.length || focal * MARGIN / forward < 3) return;
+      var level = detailLevel(Math.abs(s.perp));
+      if (level <= 0) return;
+      var i, body;
+      if (pass === 1) {
+        ctx.globalCompositeOperation = 'source-over';
+        for (i = 0; i < s.bodies.length; i++) {
+          body = s.bodies[i];
+          if (body.t === 'g' || body.t === 'n') drawHaze(s, body, forward, level, true);
+        }
+        return;
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      for (i = 0; i < s.bodies.length; i++) {
+        body = s.bodies[i];
+        if (body.t === 'g' || body.t === 'n') drawHaze(s, body, forward, level, false);
+      }
+      var bubblePx = focal * MARGIN / forward;
+      if (bubblePx >= RING_MIN_PX) {
+        for (i = 0; i < s.bodies.length; i++) {
+          body = s.bodies[i];
+          if (body.t === 'a' || body.t === 'i') drawRing(s, body, forward, level);
+        }
+      }
+      if (level > 1 && bubblePx >= PLANET_MIN_PX) {
+        for (i = 0; i < s.bodies.length; i++) {
+          body = s.bodies[i];
+          if (body.t === 'p') drawPlanet(s, body, forward, level);
+        }
+      }
+    }
+    var startAt = Math.max(0, opts.startAt || 0);  // GU along the route to begin at
+    var t = startAt, raf = null, last = 0, arrived = 0, running = false, seeking = false, drawn = false;
 
     function resize() {
       var dpr = Math.min(global.devicePixelRatio || 1, 2);
       var w = canvas.clientWidth || 640, h = canvas.clientHeight || 360;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Resizing clears the canvas; a paused or scrubbed flight has no next
+      // frame coming to repaint it, so redraw the still.
+      if (drawn && !running) still();
     }
 
     function W() { return canvas.clientWidth || 640; }
@@ -482,7 +700,8 @@
     }
 
     function frame(now) {
-      if (!running) return;
+      if (!running && !seeking) return;
+      drawn = true;
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       t += speed * dt;
@@ -519,6 +738,14 @@
         drawBubble(project(sb.perp, sb.z, fb), fb);
       }
 
+      // Pass 1b: each nearby system's contents, enlarged inside its bubble.
+      for (var d1 = 0; d1 < scene.stars.length; d1++) {
+        var sd = scene.stars[d1];
+        var fd = sd.proj - t;
+        if (fd <= near || fd > far) continue;
+        drawBodies(sd, fd, 0);
+      }
+
       // Pass 2: the stars themselves, additive and bright. Multi-star systems
       // expand into a small cluster, each component drawn by its own class.
       ctx.globalCompositeOperation = 'lighter';
@@ -541,6 +768,14 @@
           drawStar(p, prev[s.id], forward, s.color, s.size, headlit, s.bh, s.center);
           prev[s.id] = p;
         }
+      }
+
+      // Pass 2b: dark nebulae, silhouetted over whatever is behind them.
+      for (var d2 = 0; d2 < scene.stars.length; d2++) {
+        var sk = scene.stars[d2];
+        var fk = sk.proj - t;
+        if (fk <= near || fk > far) continue;
+        drawBodies(sk, fk, 1);
       }
 
       // Pass 3: labels for stars close ahead and near the flight line. A dark
@@ -610,19 +845,27 @@
         drawPanel(panelRect('right'), 'RADAR', radarBody);
       }
 
-      raf = global.requestAnimationFrame(frame);
+      if (running) raf = global.requestAnimationFrame(frame);
+    }
+
+    // seek draws one still frame at gu along the route (for scrubbing and
+    // for checking a moment of a flight without playing up to it).
+    function still() { last = 0; seeking = true; frame(0); seeking = false; }
+    function seek(gu) {
+      pause(); t = Math.max(0, gu); arrived = 0; prev = {};
+      still();
     }
 
     function play() { if (!running) { running = true; last = 0; raf = global.requestAnimationFrame(frame); } }
     function pause() { running = false; if (raf) global.cancelAnimationFrame(raf); }
-    function replay() { pause(); t = 0; arrived = 0; prev = {}; play(); }
+    function replay() { pause(); t = startAt; arrived = 0; prev = {}; play(); }
     function setSpeedMul(m) { speed = baseSpeed * m; } // live speed adjust
     function destroy() { pause(); global.removeEventListener('resize', resize); }
 
     resize();
     global.addEventListener('resize', resize);
     return {
-      play: play, pause: pause, replay: replay,
+      play: play, pause: pause, replay: replay, seek: seek,
       setSpeedMul: setSpeedMul, destroy: destroy, scene: scene
     };
   }
@@ -634,7 +877,8 @@
     classToColor: classToColor, classToSize: classToSize, buildScene: buildScene,
     parseClass: parseClass, starKind: starKind,
     layoutBodies: layoutBodies, detailLevel: detailLevel,
-    DIORAMA_R: DIORAMA_R, PLANE_TILT: PLANE_TILT
+    DIORAMA_R: DIORAMA_R, PLANE_TILT: PLANE_TILT,
+    planetLook: planetLook, hazeLook: hazeLook, ringLook: ringLook
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.Warp = api;

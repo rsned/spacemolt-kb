@@ -83,3 +83,43 @@ test('buildScene attaches bodies and leaves capture alone', () => {
   assert.strictEqual(sc.stars.find(s => s.id === 'x').bodies.length, 3);
   assert.deepStrictEqual(sc.stars.find(s => s.id === 'd').bodies, []);
 });
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+test('planetLook', () => {
+  assert.deepStrictEqual(W.planetLook('nope'), {color: '#9aa3ad', size: 1, banded: false, glow: false});
+  const j = W.planetLook('jovian');
+  assert.strictEqual(j.size, 2.2); assert.strictEqual(j.banded, true);
+  assert.strictEqual(W.planetLook('ice_giant').size, 1.7);
+  assert.strictEqual(W.planetLook('ice_giant').banded, true);
+  assert.strictEqual(W.planetLook('lava_world').glow, true);
+  for (const c of ['scorched', 'arid', 'terran', 'tundra', 'jovian', 'glacial', 'ice_world',
+    'ice_giant', 'oceanic', 'super_terran', 'hothouse', 'lava_world', '']) {
+    assert.match(W.planetLook(c).color, HEX, c);
+  }
+  assert.notStrictEqual(W.planetLook('terran').color, W.planetLook('scorched').color);
+});
+
+test('hazeLook', () => {
+  assert.strictEqual(W.hazeLook('g', 'emission', 1).radius, 30);
+  assert.strictEqual(W.hazeLook('g', 'emission', 1).color, '#ff5a7a');
+  assert.strictEqual(W.hazeLook('n', 'dark', 1).dark, true);
+  assert.strictEqual(W.hazeLook('n', 'emission', 1).dark, false);
+  assert.strictEqual(W.hazeLook('n', 'supernova_remnant', 1).shell, true);
+  assert.strictEqual(W.hazeLook('n', 'reflection', 1).color, '#6ea8ff');
+  for (const seed of [0, 1, 77, 4294967295]) {
+    const r = W.hazeLook('n', 'emission', seed).radius;
+    assert.ok(r >= 150 && r <= 300, String(r));
+  }
+  for (const c of ['molecular_cloud', 'atmospheric', 'stellar_nursery', 'dark', '', 'zz']) {
+    assert.match(W.hazeLook('n', c, 3).color, HEX, c);
+  }
+});
+
+test('ringLook', () => {
+  assert.deepStrictEqual(W.ringLook('a', 'metallic'), {color: '#b9bcc4', count: 90});
+  assert.deepStrictEqual(W.ringLook('a', ''), {color: '#a39c92', count: 90});
+  assert.strictEqual(W.ringLook('a', 'carbonaceous').color, '#6b6660');
+  assert.strictEqual(W.ringLook('a', 'silicate').color, '#c9b48a');
+  assert.deepStrictEqual(W.ringLook('i', 'kuiper'), {color: '#cfe8ff', count: 45});
+});
