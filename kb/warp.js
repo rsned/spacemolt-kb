@@ -171,9 +171,12 @@
       var k = kept[i];
       var r = dMax > 0 ? DIORAMA_R * Math.sqrt(k.d / dMax) : DIORAMA_R / 2;
       var ang = Math.atan2(+k.b.y || 0, +k.b.x || 0) + twist;
+      // a supernova remnant is the shell the star itself threw off: it wraps
+      // the star, wherever the survey filed the POI
+      if (k.b.c === 'supernova_remnant') r = 0;
       out.push({
         t: k.b.t, c: k.b.c || '', r: r, ang: ang,
-        dperp: r * Math.cos(ang), dz: r * Math.sin(ang) * PLANE_TILT,
+        dperp: r * Math.cos(ang) || 0, dz: r * Math.sin(ang) * PLANE_TILT || 0, // || 0: no negative zero
         seed: hashStr(star.id + ':' + k.i)
       });
     }

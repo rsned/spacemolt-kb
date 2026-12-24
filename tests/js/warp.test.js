@@ -249,3 +249,14 @@ test('reduced motion holds neutron-star beams still', () => {
   assert.strictEqual(W.beamAngle(7, 3.3, true), W.beamAngle(7, 0, true));
   assert.notStrictEqual(W.beamAngle(7, 3.3), W.beamAngle(7, 0));
 });
+
+test('a supernova remnant shell is centred on the star', () => {
+  const out = W.layoutBodies({id: 'hw', bodies: [
+    {t: 'a', c: 'metallic', x: 2, y: 0}, {t: 'p', c: 'scorched', x: 1, y: 1},
+    {t: 'n', c: 'supernova_remnant', x: 3, y: -2}, {t: 'n', c: 'emission', x: 3, y: -2}]});
+  const snr = out.find((b) => b.c === 'supernova_remnant');
+  assert.strictEqual(snr.dperp, 0);
+  assert.strictEqual(snr.dz, 0);
+  const emi = out.find((b) => b.c === 'emission');
+  assert.ok(Math.hypot(emi.dperp, emi.dz) > 1); // other clouds keep their place
+});
