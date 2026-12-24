@@ -144,3 +144,21 @@ test('beamAngle is periodic per seed', () => {
     assert.ok(turnsIn16 >= 1 - 1e-9 && turnsIn16 <= 1.6 / 0.7 + 1e-9, String(turnsIn16));
   }
 });
+
+test('passIntensity', () => {
+  assert.strictEqual(W.passIntensity(0), 1);
+  assert.strictEqual(W.passIntensity(30), 0.5);
+  assert.strictEqual(W.passIntensity(60), 0);
+  assert.strictEqual(W.passIntensity(500), 0);
+  assert.strictEqual(W.passIntensity(-5), 1);
+});
+
+test('phase', () => {
+  assert.deepStrictEqual(W.phase(0, 3000), {depart: 1, arrive: 0});
+  assert.deepStrictEqual(W.phase(125, 3000), {depart: 0.5, arrive: 0});
+  assert.deepStrictEqual(W.phase(2850, 3000), {depart: 0, arrive: 0.5});
+  assert.deepStrictEqual(W.phase(3000, 3000), {depart: 0, arrive: 1});
+  assert.deepStrictEqual(W.phase(9000, 3000), {depart: 0, arrive: 1});
+  const short = W.phase(100, 200); // route shorter than both ramps
+  assert.ok(short.depart >= 0 && short.depart <= 1 && short.arrive >= 0 && short.arrive <= 1);
+});

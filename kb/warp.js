@@ -248,6 +248,21 @@
     return ((seed >>> 0) % 628) / 100 + 6.283185307179586 * tSeconds / period;
   }
 
+  // passIntensity: how dramatic a close pass is, from how far the flight
+  // line clears the system's bubble (GU): 1 for a graze, 0 at 60 GU or more.
+  function passIntensity(clearanceGU) {
+    return Math.max(0, Math.min(1, 1 - clearanceGU / 60));
+  }
+
+  // phase: where a flight is in its arc. depart is 1 at launch and gone by
+  // 250 GU; arrive rises over the last 300 GU to 1 at the end.
+  function phase(t, endProj) {
+    return {
+      depart: Math.max(0, Math.min(1, 1 - t / 250)),
+      arrive: Math.max(0, Math.min(1, 1 - (endProj - t) / 300))
+    };
+  }
+
   // mulberry32: small seeded PRNG for the haze textures.
   function mulberry32(a) {
     return function () {
@@ -495,6 +510,48 @@
     var startAt = Math.max(0, opts.startAt || 0);  // GU along the route to begin at
     var t = startAt, raf = null, last = 0, arrived = 0, running = false, seeking = false, drawn = false;
     var clock = 0;                         // seconds of playback, for effects that animate in place
+    var roll = 0;                          // camera lean toward a close pass, radians
+    // The camera rides at the ship's position t until the last stretch of a
+    // clean flight, where it eases back to hold ARRIVE_STANDOFF GU short of
+    // the destination, so the flight ends with the whole system in view
+    // instead of inside its star. A blocked flight gets no such courtesy.
+    var ARRIVE_STANDOFF = 260, ARRIVE_EASE = 900;
+    var cam = t;
+    var dust = makeAmbient(120, near, 400, 40); // motes rushing past the camera
+    var mm = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+    var reduceMotion = opts.reduceMotion !== undefined ? !!opts.reduceMotion : !!(mm && mm.matches);
+
+    // closePass finds the most dramatic near miss within 250 GU of the camera
+    // (ahead or behind): its strength, which side it is on and its colour.
+    function closePass() {
+      var best = { k: 0, side: 0, color: '#ffffff', id: null };
+      for (var i = 0; i < scene.stars.length; i++) {
+        var s = scene.stars[i], f = s.proj - cam;
+        if (f < -250 || f > 250 || s.isDest || s.id === scene.endStar) continue;
+        var k = passIntensity(Math.abs(s.perp) - MARGIN) * (1 - Math.abs(f) / 250);
+        if (k > best.k) best = { k: k, side: s.perp < 0 ? -1 : 1, color: s.color, id: s.id, star: s };
+      }
+      return best;
+    }
+
+    // hazeAround: the cloud the camera is inside, if any, and how deep (0..1).
+    function hazeAround() {
+      var best = { k: 0, color: null, dark: false };
+      for (var i = 0; i < scene.stars.length; i++) {
+        var s = scene.stars[i], f = s.proj - cam;
+        if (f < -320 || f > 320 || !s.bodies.length || detailLevel(Math.abs(s.perp)) <= 0) continue;
+        for (var j = 0; j < s.bodies.length; j++) {
+          var b = s.bodies[j];
+          if (b.t !== 'g' && b.t !== 'n') continue;
+          var look = hazeLook(b.t, b.c, b.seed);
+          if (look.shell) continue;          // a remnant is hollow
+          var d = Math.hypot(s.perp + b.dperp, s.z + b.dz, f);
+          var k = 1 - d / look.radius;
+          if (k > best.k) best = { k: k, color: look.color, dark: look.dark };
+        }
+      }
+      return best;
+    }
 
     function resize() {
       var dpr = Math.min(global.devicePixelRatio || 1, 2);
@@ -632,14 +689,15 @@
 
     // drawBubble renders a star's 100 GU capture sphere as a translucent
     // light-gray shell: a faint fill plus a brighter rim so it reads as glass.
-    function drawBubble(p, forward) {
+    // flare (0..1) brightens the rim of a bubble the flight is squeezing past.
+    function drawBubble(p, forward, flare) {
       var r = focal * MARGIN / forward;
       if (r < 2) return;
       var fade = Math.max(0, Math.min(1, 1 - forward / far));
       ctx.fillStyle = 'rgba(208,213,226,' + (0.08 * fade) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.fill();
-      ctx.strokeStyle = 'rgba(216,221,234,' + (0.293 * fade) + ')';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(216,221,234,' + Math.min(1, 0.293 * fade + 0.5 * (flare || 0)) + ')';
+      ctx.lineWidth = 1 + 2 * (flare || 0);
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832); ctx.stroke();
     }
 
@@ -788,10 +846,24 @@
       last = now;
       t += speed * dt;
       clock += dt;
+      var ph = phase(t, scene.endProj);
+      if (scene.blocked) ph.arrive = 0;      // a blocked flight gets no gentle arrival
+      var ease = scene.blocked ? 0 : Math.max(0, Math.min(1, 1 - (scene.endProj - t) / ARRIVE_EASE));
+      cam = t - ARRIVE_STANDOFF * ease * ease;
+      var pass = closePass();
+      var haze = hazeAround();
+      // streaks are longest at launch, long in cruise, and settle on arrival
+      var streak = 1 + 3 * ph.depart + 0.8 * (1 - ph.depart) * (1 - ph.arrive);
+      var sdt = (dt || 1 / 60) * streak;     // a still frame streaks like a 60 Hz one
+      var lean = reduceMotion ? 0 : pass.side * pass.k * 4 * Math.PI / 180;
+      roll = seeking ? lean : roll + (lean - roll) * Math.min(1, dt * 4);
 
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#05060d';
       ctx.fillRect(0, 0, W(), H());
+      // the world leans toward a close pass; the HUD and maps stay level
+      ctx.save();
+      ctx.translate(W() / 2, H() / 2); ctx.rotate(roll); ctx.translate(-W() / 2, -H() / 2);
       ctx.globalCompositeOperation = 'lighter';
 
       // ambient field
@@ -805,10 +877,28 @@
         }
         var ap = project(a.perp, a.z, a.depth);
         if (ap.x < -50 || ap.x > W() + 50 || ap.y < -50 || ap.y > H() + 50) continue;
-        var pa = project(a.perp, a.z, a.depth + speed * dt);
+        var pa = project(a.perp, a.z, a.depth + speed * sdt);
         ctx.strokeStyle = 'rgba(190,205,245,' + Math.max(0, 0.75 - a.depth / far) + ')';
         ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(ap.x, ap.y); ctx.stroke();
+      }
+
+      // dust motes close to the camera, for a sense of pace; thicker in a cloud
+      var motes = haze.k > 0 ? dust.length : dust.length / 2;
+      for (var dm = 0; dm < motes; dm++) {
+        var m = dust[dm];
+        m.depth -= speed * dt;
+        if (m.depth < near) {
+          m.depth += (400 - near);
+          m.perp = (Math.random() * 2 - 1) * 40;
+          m.z = (Math.random() * 2 - 1) * 40;
+        }
+        var mp = project(m.perp, m.z, m.depth);
+        if (mp.x < -50 || mp.x > W() + 50 || mp.y < -50 || mp.y > H() + 50) continue;
+        var mq = project(m.perp, m.z, m.depth + speed * sdt * 1.5);
+        ctx.strokeStyle = 'rgba(235,240,255,' + (0.45 * (1 - m.depth / 400)) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(mq.x, mq.y); ctx.lineTo(mp.x, mp.y); ctx.stroke();
       }
 
       // Pass 1: the 100 GU bubbles, as translucent light-gray spheres behind
@@ -816,15 +906,15 @@
       ctx.globalCompositeOperation = 'source-over';
       for (var b = 0; b < scene.stars.length; b++) {
         var sb = scene.stars[b];
-        var fb = sb.proj - t;
+        var fb = sb.proj - cam;
         if (fb <= near || fb > far) continue;
-        drawBubble(project(sb.perp, sb.z, fb), fb);
+        drawBubble(project(sb.perp, sb.z, fb), fb, sb.id === pass.id ? pass.k : 0);
       }
 
       // Pass 1b: each nearby system's contents, enlarged inside its bubble.
       for (var d1 = 0; d1 < scene.stars.length; d1++) {
         var sd = scene.stars[d1];
-        var fd = sd.proj - t;
+        var fd = sd.proj - cam;
         if (fd <= near || fd > far) continue;
         drawBodies(sd, fd, 0);
       }
@@ -835,7 +925,7 @@
       // black holes in view, so stars behind them can be bent around them
       var holes = [];
       for (var h = 0; h < scene.stars.length; h++) {
-        var sh = scene.stars[h], fh = sh.proj - t;
+        var sh = scene.stars[h], fh = sh.proj - cam;
         if (fh <= near || fh > far) continue;
         if (sh.suns) {
           for (var hc = 0; hc < sh.suns.length; hc++) {
@@ -860,7 +950,7 @@
       }
       for (var j = 0; j < scene.stars.length; j++) {
         var s = scene.stars[j];
-        var forward = s.proj - t;
+        var forward = s.proj - cam;
         if (forward <= near || forward > far) { prev[s.id] = null; continue; }
         var headlit = s.isDest || s.id === scene.endStar;
         if (s.suns) {
@@ -882,9 +972,43 @@
       // Pass 2b: dark nebulae, silhouetted over whatever is behind them.
       for (var d2 = 0; d2 < scene.stars.length; d2++) {
         var sk = scene.stars[d2];
-        var fk = sk.proj - t;
+        var fk = sk.proj - cam;
         if (fk <= near || fk > far) continue;
         drawBodies(sk, fk, 1);
+      }
+
+      // close pass: the star's light washes across the frame
+      if (pass.k > 0 && !reduceMotion) {
+        ctx.globalCompositeOperation = 'lighter';
+        // from the side the star is on, fading across the view
+        var wp = project(pass.star.perp, pass.star.z, Math.max(60, Math.abs(pass.star.proj - cam)));
+        var wx = Math.max(-W() * 0.2, Math.min(W() * 1.2, wp.x));
+        var wy = Math.max(-H() * 0.2, Math.min(H() * 1.2, wp.y));
+        var wg = ctx.createRadialGradient(wx, wy, 0, wx, wy, W() * 0.9);
+        wg.addColorStop(0, pass.color);
+        wg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.55 * pass.k;
+        ctx.fillStyle = wg;
+        ctx.fillRect(-W(), -H(), W() * 3, H() * 3);
+        ctx.globalAlpha = 1;
+      }
+      // inside a cloud the whole view takes its colour
+      if (haze.k > 0) {
+        ctx.globalCompositeOperation = haze.dark ? 'source-over' : 'lighter';
+        ctx.globalAlpha = (haze.dark ? 0.4 : 0.25) * Math.min(1, haze.k * 2);
+        ctx.fillStyle = haze.dark ? '#020308' : haze.color;
+        ctx.fillRect(-W(), -H(), W() * 3, H() * 3);
+        ctx.globalAlpha = 1;
+      }
+      // arrival: the destination blooms as the streaks settle
+      if (ph.arrive > 0) {
+        var bl = 80 + 260 * ph.arrive;
+        var bg = ctx.createRadialGradient(W() / 2, H() / 2, 0, W() / 2, H() / 2, bl);
+        bg.addColorStop(0, 'rgba(255,250,235,' + (0.3 * ph.arrive) + ')');
+        bg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(W() / 2, H() / 2, bl, 0, 6.2832); ctx.fill();
       }
 
       // Pass 3: labels for stars close ahead and near the flight line. A dark
@@ -894,7 +1018,7 @@
       ctx.lineJoin = 'round';
       for (var k = 0; k < scene.stars.length; k++) {
         var sl = scene.stars[k];
-        var fl = sl.proj - t;
+        var fl = sl.proj - cam;
         if (fl <= near || fl > far) continue;
         if (fl < 1100 && Math.abs(sl.perp) < 800) {
           var la = Math.max(0, Math.min(1, 1 - fl / 1100));
@@ -926,11 +1050,24 @@
         }
       }
 
-      // arrival flash when the camera reaches the endpoint star
-      if (t >= scene.endProj - near) {
+      ctx.restore();                         // level again for the flashes, HUD and maps
+
+      // departure: the drive engages with a flash
+      if (ph.depart > 0 && !reduceMotion) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.5 * Math.pow(ph.depart, 6);
+        ctx.fillStyle = '#dfe9ff';
+        ctx.fillRect(0, 0, W(), H());
+        ctx.globalAlpha = 1;
+      }
+
+      // arrival flash when the camera reaches the endpoint star: soft on a
+      // clean arrival, hard when a bubble catches you short
+      if (t >= scene.endProj - (scene.blocked ? near : 0)) {
         arrived += dt;
         var r = arrived * 900;
-        ctx.globalAlpha = Math.max(0, 1 - arrived * 1.2);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.max(0, 1 - arrived * 1.2) * (scene.blocked ? 1 : reduceMotion ? 0.15 : 0.45);
         ctx.fillStyle = scene.blocked ? '#ff7a4d' : '#9fd2ff';
         ctx.beginPath(); ctx.arc(W() / 2, H() / 2, r, 0, 6.2832); ctx.fill();
         ctx.globalAlpha = 1;
@@ -988,7 +1125,8 @@
     layoutBodies: layoutBodies, detailLevel: detailLevel,
     DIORAMA_R: DIORAMA_R, PLANE_TILT: PLANE_TILT,
     planetLook: planetLook, hazeLook: hazeLook, ringLook: ringLook,
-    lensOffset: lensOffset, beamAngle: beamAngle
+    lensOffset: lensOffset, beamAngle: beamAngle,
+    passIntensity: passIntensity, phase: phase
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.Warp = api;
