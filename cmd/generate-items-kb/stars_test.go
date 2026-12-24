@@ -198,3 +198,24 @@ func TestWriteStarsJS(t *testing.T) {
 		t.Errorf("round-trip mismatch: %+v", got)
 	}
 }
+
+func TestStarRecordsUncharted(t *testing.T) {
+	systems := []*System{
+		{ID: "sol", Name: "Sol"},
+		{ID: "rim", Name: "Rim", PositionX: -6000, PositionY: 4000, Uncharted: true, PositionApprox: true},
+		{ID: "lost", Name: "Lost", Uncharted: true, PositionUnknown: true},
+	}
+	byID := map[string]StarRecord{}
+	for _, r := range starRecords(systems) {
+		byID[r.ID] = r
+	}
+	if _, ok := byID["lost"]; ok {
+		t.Error("a system with no position must be left out")
+	}
+	if r, ok := byID["rim"]; !ok || !r.Approx || r.X != -6000 {
+		t.Errorf("rim = %+v, want present and approximate", r)
+	}
+	if byID["sol"].Approx {
+		t.Error("a charted system must not be approximate")
+	}
+}

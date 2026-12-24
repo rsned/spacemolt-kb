@@ -142,7 +142,7 @@
             sorted.forEach(function (s) {
                 var o = document.createElement('option');
                 o.value = s.id;
-                o.textContent = s.name + (s.class ? ' (' + s.class + ')' : '');
+                o.textContent = s.name + (s.class ? ' (' + s.class + ')' : '') + (s.approx ? ' · uncharted' : '');
                 sel.appendChild(o);
             });
         }

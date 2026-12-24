@@ -19,6 +19,9 @@ type StarRecord struct {
 	Y     float64   `json:"y"`
 	Class string    `json:"class"` // Morgan-Keenan class of the headline star; "" when unknown
 	Suns  []SunComp `json:"suns,omitempty"`
+	// Approx marks an uncharted system: its position is a measured or
+	// estimated fix, good to a few units, not one the server reports.
+	Approx bool `json:"approx,omitempty"`
 }
 
 // SunComp is one component star of a multi-star system.
@@ -74,13 +77,15 @@ func sunClass(pois []SystemPOI) string {
 func starRecords(systems []*System) []StarRecord {
 	recs := make([]StarRecord, 0, len(systems))
 	for _, s := range systems {
-		// Uncharted systems have estimated positions at best; keep them out.
-		if s.Uncharted {
+		// Uncharted systems fly like any other once they have a position,
+		// flagged approximate; one with no position at all is left out.
+		if s.PositionUnknown {
 			continue
 		}
 		recs = append(recs, StarRecord{
 			ID: s.ID, Name: s.Name, X: s.PositionX, Y: s.PositionY,
 			Class: sunClass(s.POIs), Suns: sunComponents(s.POIs),
+			Approx: s.Uncharted,
 		})
 	}
 	sort.Slice(recs, func(i, j int) bool { return recs[i].ID < recs[j].ID })

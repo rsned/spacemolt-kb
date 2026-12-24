@@ -88,12 +88,3 @@ func TestLoadFrontierEstimates(t *testing.T) {
 		t.Error("missing file should give nil")
 	}
 }
-
-// Uncharted systems stay out of star records (persisted to the database):
-// their positions are estimates at best.
-func TestUnchartedSkippedByStars(t *testing.T) {
-	sys := []*System{{ID: "sol", Name: "Sol"}, {ID: "bristle", Name: "Bristle", Uncharted: true, PositionApprox: true}}
-	if recs := starRecords(sys); len(recs) != 1 {
-		t.Errorf("star records = %d", len(recs))
-	}
-}

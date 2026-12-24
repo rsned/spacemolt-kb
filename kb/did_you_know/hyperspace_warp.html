@@ -103,14 +103,15 @@
         <p class="text-muted mt-1">A first-person view of flying a Pathfinder Drive route. The camera holds a heading at 10&nbsp;GU/tick; real stars stream past, colored by spectral class, over an ambient warp field. Closest passes streak hardest — and a blocked route ends where you drop out.</p>
 
         <blockquote class="item-desc">
-            Six demonstration flights below. Everything is derived from real system positions and star classes; only the vertical spread of the starfield is synthesized (the galaxy map is two-dimensional).
+            Nine demonstration flights below. Everything is derived from real system positions and star classes; only the vertical spread of the starfield is synthesized (the galaxy map is two-dimensional).
         </blockquote>
 
         <nav class="warp-toc" aria-label="Flights">
             <span class="warp-toc-label">Flights:</span>
             <a href="#squeeze">The Squeeze</a>
             <a href="#long-haul">Clean Long-Haul</a>
-            <a href="#longest">Longest Run</a>
+            <a href="#longest">Longest Charted Run</a>
+            <a href="#frontier">Out to the Frontier</a>
             <a href="#into-the-maw">Into the Maw</a>
             <a href="#grazing-the-maw">Grazing the Maw</a>
             <a href="#grazing-binary">Grazing a Binary</a>
@@ -144,8 +145,18 @@
             <canvas class="warp-canvas" data-from="dustfall" data-to="dawnbreak" data-speed="1300"></canvas>
             <div class="warp-meta">
                 <div>
-                    <h3>The Longest Run — Dustfall → Dawnbreak <span class="warp-tag tag-clear">clear</span></h3>
-                    <p>The longest uninterrupted jump in the galaxy: <strong>11,875&nbsp;GU</strong>, 1,188 ticks (~3¼ hours real time). A marathon flight that still threads every bubble — the tightest squeeze is <strong>Propus</strong> at 2.7&nbsp;GU, 8,656&nbsp;GU in. Flown here at a sped-up pace.</p>
+                    <h3>The Longest Charted Run — Dustfall → Dawnbreak <span class="warp-tag tag-clear">clear</span></h3>
+                    <p>The longest uninterrupted jump between two charted systems, and the overall record until the frontier was found: <strong>11,875&nbsp;GU</strong>, 1,188 ticks (~3¼ hours real time). A marathon flight that still threads every bubble — the tightest squeeze is <strong>Propus</strong> at 2.7&nbsp;GU, 8,656&nbsp;GU in. Flown here at a sped-up pace.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="warp-clip" id="frontier">
+            <canvas class="warp-canvas" data-from="ashford" data-to="faded_corona" data-speed="1300"></canvas>
+            <div class="warp-meta">
+                <div>
+                    <h3>Out to the Frontier — Ashford → Faded Corona <span class="warp-tag tag-clear">clear</span></h3>
+                    <p>The longest uninterrupted jump now known: <strong>12,384&nbsp;GU</strong>, 1,239 ticks (almost 3½ hours real time), ending at the uncharted white dwarf <strong>Faded Corona</strong> on the frontier. The tightest squeeze is <strong>Aldhibah</strong> at 8.6&nbsp;GU, about halfway; near the end the uncharted <strong>Slow Water</strong> slides past 21&nbsp;GU clear. Faded Corona's position is our own fix, good to a few GU, so treat the clearances as approximate. Flown here at a sped-up pace.</p>
                 </div>
             </div>
         </div>
@@ -155,7 +166,7 @@
             <div class="warp-meta">
                 <div>
                     <h3>Into the Maw — TRAPPIST-1 → Alzirr <span class="warp-tag tag-clear">clear</span></h3>
-                    <p>A clear run to the galaxy's only black hole, <strong>The Maw</strong> (1,789&nbsp;GU, 179 ticks). It renders as a dark, lensed void rather than a bright star, and grows dead ahead as you arrive. Tightest pass on the way: <strong>Stillwater</strong> at 49.9&nbsp;GU.</p>
+                    <p>A clear run to the only black hole on the charted map before the frontier, <strong>The Maw</strong> (1,789&nbsp;GU, 179 ticks). It renders as a dark, lensed void rather than a bright star, and grows dead ahead as you arrive. Tightest pass on the way: <strong>Stillwater</strong> at 49.9&nbsp;GU.</p>
                 </div>
             </div>
         </div>
@@ -175,7 +186,7 @@
             <div class="warp-meta">
                 <div>
                     <h3>Grazing a Binary — Redmarsh → Blood Forge <span class="warp-tag tag-tight">1.8 GU graze</span></h3>
-                    <p>4,370&nbsp;GU, 438 ticks. About two-thirds of the way in, the binary <strong>GSC-0036</strong> — an M6V red dwarf paired with <strong>The Furnace</strong> — grazes the corridor at <strong>101.8&nbsp;GU</strong>, just <strong>1.8&nbsp;GU</strong> outside its 100&nbsp;GU bubble. It's the tightest pass on the route; watch the close double star slide by to one side. Then near the end (93%), the trinary black-hole system <strong>The Maw</strong> (Alzirr) drifts past farther out on the same side — a binary and the galaxy's only trinary on one run.</p>
+                    <p>4,370&nbsp;GU, 438 ticks. About two-thirds of the way in, the binary <strong>GSC-0036</strong> — an M6V red dwarf paired with <strong>The Furnace</strong> — grazes the corridor at <strong>101.8&nbsp;GU</strong>, just <strong>1.8&nbsp;GU</strong> outside its 100&nbsp;GU bubble. It's the tightest pass on the route; watch the close double star slide by to one side. Then near the end (93%), the trinary black-hole system <strong>The Maw</strong> (Alzirr) drifts past farther out on the same side — a binary and a trinary on one run.</p>
                 </div>
             </div>
         </div>
@@ -185,7 +196,7 @@
             <div class="warp-meta">
                 <div>
                     <h3>Giant &amp; Dwarf — GSC-0050 → Ironpeak <span class="warp-tag tag-clear">clear</span></h3>
-                    <p>7,608&nbsp;GU, 761 ticks — a stellar size showcase. About a third of the way in, the white dwarf <strong>Relay Station</strong> blinks past small and hot at 175&nbsp;GU; near the end, the galaxy's only red supergiant <strong>First Step</strong> (M2Ia) looms past at 169&nbsp;GU — rendered more than <strong>10× the dwarf's size</strong> with a vast glow. Both graze at nearly the same distance, so it's an honest look at opposite extremes of the stellar scale. Flown here at a sped-up pace.</p>
+                    <p>7,608&nbsp;GU, 761 ticks — a stellar size showcase. About a third of the way in, the white dwarf <strong>Relay Station</strong> blinks past small and hot at 175&nbsp;GU; near the end, the red supergiant <strong>First Step</strong> (M2Ib) looms past at 169&nbsp;GU — rendered more than <strong>10× the dwarf's size</strong> with a vast glow. Both graze at nearly the same distance, so it's an honest look at opposite extremes of the stellar scale. Flown here at a sped-up pace.</p>
                 </div>
             </div>
         </div>
@@ -195,7 +206,7 @@
             <div class="warp-meta">
                 <div>
                     <h3>The Dead End — Grumium → Haven <span class="warp-tag tag-blocked">blocked</span></h3>
-                    <p>The heading toward Haven is blocked. Only 891&nbsp;GU in, you fly straight into the blue giant <strong>Mimosa</strong> and drop out — the flight ends on its flare, never reaching Haven. Grumium is the one fully-enclosed system with no clear escape.</p>
+                    <p>The heading toward Haven is blocked. Only 891&nbsp;GU in, you fly straight into the blue giant <strong>Mimosa</strong> and drop out — the flight ends on its flare, never reaching Haven. Grumium was the first system found to be fully enclosed, with no clear escape on any heading; the frontier has since boxed in seventeen more.</p>
                 </div>
             </div>
         </div>
