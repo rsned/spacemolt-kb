@@ -162,3 +162,90 @@ test('phase', () => {
   const short = W.phase(100, 200); // route shorter than both ramps
   assert.ok(short.depart >= 0 && short.depart <= 1 && short.arrive >= 0 && short.arrive <= 1);
 });
+
+// ---- frame(): whole flights driven against a recording stub canvas ----
+function flight(from, to, extra) {
+  const noop = () => {};
+  const log = {orangeFills: 0, blueFills: 0, maxDepth: 0, depth: 0};
+  function mkctx() {
+    const state = {};
+    return new Proxy(state, {
+      get(t, k) {
+        if (k in t) return t[k];
+        if (k === 'createRadialGradient' || k === 'createLinearGradient') return () => ({addColorStop: noop});
+        if (k === 'measureText') return () => ({width: 50});
+        if (k === 'getImageData' || k === 'createImageData') {
+          return (a, b, w, h) => ({data: new Uint8ClampedArray((w || a) * (h || b) * 4), width: w || a, height: h || b});
+        }
+        if (k === 'save') return () => { log.depth++; log.maxDepth = Math.max(log.maxDepth, log.depth); };
+        if (k === 'restore') return () => { log.depth--; };
+        // only a large disc is a flash; the minimaps use the same colours for dots
+        if (k === 'arc') return (x, y, r) => { t.lastArc = r; };
+        if (k === 'fill') return () => {
+          if (t.lastArc > 80 && t.fillStyle === '#ff7a4d') log.orangeFills++;
+          if (t.lastArc > 80 && t.fillStyle === '#9fd2ff') log.blueFills++;
+        };
+        return noop;
+      },
+      set(t, k, v) { t[k] = v; return true; }
+    });
+  }
+  const doc = {};
+  function mkcanvas() {
+    const ctx = mkctx();
+    return {width: 1100, height: 540, clientWidth: 1100, clientHeight: 540, style: {}, dataset: {},
+      getContext: () => ctx, getBoundingClientRect: () => ({width: 1100, height: 540, left: 0, top: 0}),
+      addEventListener: noop, removeEventListener: noop, ownerDocument: doc};
+  }
+  doc.createElement = mkcanvas;
+  let cb = null;
+  const saved = {raf: global.requestAnimationFrame, caf: global.cancelAnimationFrame,
+    ael: global.addEventListener, rel: global.removeEventListener};
+  global.requestAnimationFrame = (f) => { cb = f; return 1; };
+  global.cancelAnimationFrame = () => { cb = null; };
+  global.addEventListener = noop; global.removeEventListener = noop;
+  const stars = require('../../kb/systems/stars.json');
+  const by = Object.fromEntries(stars.map((s) => [s.id, s]));
+  let arrivedAt = null, ctrl = null;
+  try {
+    ctrl = W.playWarp(mkcanvas(), Object.assign({origin: by[from], dest: by[to], stars: stars, speed: 450,
+      onArrive: (scene) => { arrivedAt = Object.assign({scene: scene}, ctrl.position()); }}, extra || {}));
+    ctrl.play();
+    let now = 1000, n = 0;
+    while (cb && n < 20000) { const f = cb; cb = null; now += 1000 / 60; f(now); n++; }
+    ctrl.destroy();
+  } finally {
+    global.requestAnimationFrame = saved.raf; global.cancelAnimationFrame = saved.caf;
+    global.addEventListener = saved.ael; global.removeEventListener = saved.rel;
+  }
+  return {log: log, arrivedAt: arrivedAt};
+}
+
+test('a clean flight ends holding short of the destination, not past it', () => {
+  const r = flight('alpheratz', 'old_clock');
+  assert.ok(r.arrivedAt, 'onArrive fired');
+  assert.strictEqual(r.arrivedAt.scene.blocked, false);
+  const end = r.arrivedAt.scene.endProj;
+  assert.strictEqual(r.arrivedAt.t, end);               // the ship stops at the star
+  assert.ok(Math.abs((end - r.arrivedAt.cam) - 260) < 1); // the camera holds 260 GU short
+  assert.strictEqual(r.log.depth, 0);                    // save/restore balanced
+});
+
+test('a blocked flight stops at the block and flashes orange', () => {
+  const r = flight('grumium', 'haven');
+  assert.strictEqual(r.arrivedAt.scene.blocked, true);
+  assert.ok(r.arrivedAt.t <= r.arrivedAt.scene.endProj);
+  assert.ok(r.log.orangeFills > 0);
+  assert.strictEqual(r.log.depth, 0);
+});
+
+test('reduced motion draws no arrival flash, clean or blocked', () => {
+  assert.strictEqual(flight('grumium', 'haven', {reduceMotion: true}).log.orangeFills, 0);
+  assert.strictEqual(flight('alpheratz', 'old_clock', {reduceMotion: true}).log.blueFills, 0);
+  assert.ok(flight('alpheratz', 'old_clock').log.blueFills > 0);
+});
+
+test('reduced motion holds neutron-star beams still', () => {
+  assert.strictEqual(W.beamAngle(7, 3.3, true), W.beamAngle(7, 0, true));
+  assert.notStrictEqual(W.beamAngle(7, 3.3), W.beamAngle(7, 0));
+});

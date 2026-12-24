@@ -244,7 +244,9 @@
 
   // beamAngle: a neutron star's beam rotation at tSeconds. Each one turns at
   // its own steady rate, a full turn every 0.7 to 1.6 s by seed.
-  function beamAngle(seed, tSeconds) {
+  // With still set (reduced motion) the beams hold their starting angle.
+  function beamAngle(seed, tSeconds, still) {
+    if (still) tSeconds = 0;
     var period = 0.7 + ((seed >>> 0) % 1000) / 999 * 0.9;
     return ((seed >>> 0) % 628) / 100 + 6.283185307179586 * tSeconds / period;
   }
@@ -683,7 +685,7 @@
     function drawBeams(p, px, color, alpha, seed) {
       var len = 90 * px;
       if (len < 4) return;
-      var ang = beamAngle(seed, clock), half = Math.max(1, 5 * px);
+      var ang = beamAngle(seed, clock, reduceMotion), half = Math.max(1, 5 * px);
       for (var side = 0; side < 2; side++) {
         var a = ang + side * Math.PI;
         var ex = p.x + Math.cos(a) * len, ey = p.y + Math.sin(a) * len * 0.6;
@@ -789,7 +791,7 @@
     }
 
     // fullRouteBody: a galaxy-map-oriented overview of the whole route (equal
-    // scale, +X right and +Y down to match the galaxy map). The route is drawn
+    // scale, +X right and +Y up to match the galaxy map). The route is drawn
     // at its true bearing through the local star field; a 100 GU bubble rings
     // every system, and a ship marker tracks along the route as you fly.
     function fullRouteBody(r) {
@@ -885,6 +887,8 @@
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       t += speed * dt;
+      // the ship stops at the end of the flight; the closing beat plays in place
+      if (t > scene.endProj) t = scene.endProj;
       clock += dt;
       var ph = phase(t, scene.endProj);
       if (scene.blocked) ph.arrive = 0;      // a blocked flight gets no gentle arrival
@@ -893,7 +897,7 @@
       var pass = closePass();
       var haze = hazeAround();
       // streaks are longest at launch, long in cruise, and settle on arrival
-      var streak = 1 + 3 * ph.depart + 0.8 * (1 - ph.depart) * (1 - ph.arrive);
+      var streak = 1 + (reduceMotion ? 0 : 3 * ph.depart) + 0.8 * (1 - ph.depart) * (1 - ph.arrive);
       var sdt = (dt || 1 / 60) * streak;     // a still frame streaks like a 60 Hz one
       var lean = reduceMotion ? 0 : pass.side * pass.k * 4 * Math.PI / 180;
       roll = seeking ? lean : roll + (lean - roll) * Math.min(1, dt * 4);
@@ -1107,12 +1111,14 @@
       // clean arrival, hard when a bubble catches you short
       if (t >= scene.endProj - (scene.blocked ? near : 0)) {
         arrived += dt;
-        var r = arrived * 900;
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = Math.max(0, 1 - arrived * 1.2) * (scene.blocked ? 1 : reduceMotion ? 0.15 : 0.45);
-        ctx.fillStyle = scene.blocked ? '#ff7a4d' : '#9fd2ff';
-        ctx.beginPath(); ctx.arc(W() / 2, H() / 2, r, 0, 6.2832); ctx.fill();
-        ctx.globalAlpha = 1;
+        if (!reduceMotion) {
+          var r = arrived * 900;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.max(0, 1 - arrived * 1.2) * (scene.blocked ? 1 : 0.45);
+          ctx.fillStyle = scene.blocked ? '#ff7a4d' : '#9fd2ff';
+          ctx.beginPath(); ctx.arc(W() / 2, H() / 2, r, 0, 6.2832); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
         if (arrived > 1.1) {
           running = false;
           if (opts.onArrive) opts.onArrive(scene);
@@ -1154,7 +1160,8 @@
     global.addEventListener('resize', resize);
     return {
       play: play, pause: pause, replay: replay, seek: seek,
-      setSpeedMul: setSpeedMul, destroy: destroy, scene: scene
+      setSpeedMul: setSpeedMul, destroy: destroy, scene: scene,
+      position: function () { return { t: t, cam: cam }; }
     };
   }
 
@@ -1172,4 +1179,4 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.Warp = api;
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);
