@@ -117,10 +117,11 @@ steps:
       - {label: Site defenses, value: "an outpost: 12,000 hull · 0 shield · no weapons, at founding", basis: "measured (get_base)"}
       - {label: Phases, value: "4 per site", basis: "measured (station info)"}
       - {label: "Phase 1: Base platform", value: "500 hull plating · 300 reinforced bulkhead · 300 structural frame · 100 cycles · 37,000 cr labor per cycle (3.7M for the phase)", basis: "measured (station info)"}
-      - {label: "Phase 2: Infrastructure", value: "300 circuit board · 60 control node · 150 coolant loop · 2 station reactor · 150 cycles · 6,000 cr labor per cycle (0.9M)", basis: "player-reported (station info)"}
-      - {label: "Phase 3: Gate frame", value: "90 docking ring · 20 Fold Lattice · 220 reinforced frame · 150 cycles · 25,000 cr labor per cycle (3.75M)", basis: "player-reported (station info)"}
-      - {label: "Phase 4", value: "20 Fold Lattice · 10 Gate Regulator · 1 Lane Anchor · 60 quantum control core · 1 quantum entangler · 200 cycles · 18,000 cr labor per cycle (3.6M)", basis: "player-reported (station info); phase name not yet reported"}
-      - {label: Labor per end, value: "about 11.95M cr over 600 cycles (about 7 days); a whole gate about 23.9M", basis: "computed from the phase figures"}
+      - {label: "Phase 2: Infrastructure", value: "300 circuit board · 60 control node · 150 coolant loop · 2 station reactor · 150 cycles · 6,000 cr labor per cycle (0.9M)", basis: "measured (station info): cycles and labor; materials player-reported"}
+      - {label: "Phase 3: Gate frame", value: "90 docking ring · 20 Fold Lattice · 220 reinforced frame · 150 cycles · 25,000 cr labor per cycle (3.75M)", basis: "measured (station info): cycles and labor; materials player-reported"}
+      - {label: "Phase 4: Fold array", value: "20 Fold Lattice · 10 Gate Regulator · 1 Lane Anchor · 60 quantum control core · 1 quantum entangler · 200 cycles · 18,000 cr labor per cycle (3.6M)", basis: "measured (station info): name, cycles and labor; materials player-reported"}
+      - {label: Labor per end, value: "about 11.95M cr over 600 cycles (about 7 days); a whole gate about 23.9M", basis: "computed from the measured phase figures"}
+      - {label: One end built, value: "our first end finished all 4 phases on 2026-12-24, 11 days after founding (including a pause while wrecked); its gate block then read built true, online false, partner_built false, power on", basis: "measured 2026-12-24 (station info)"}
       - {label: One pair at a time, value: "a faction can build only one gate pair at once", basis: "player-reported (build_failed error)"}
       - {label: Under attack, value: "a fresh site in a lawless system was attacked by NPC pirates 1 h 48 min after founding and reported destroyed (base_destroyed); station info afterward still showed the site at phase 1 with its gate block intact", basis: "measured 2026-11-28"}
       - {label: After the attack, value: "outpost wrecked: hull 2,280 of 12,000; repair target 6,000 hull; the Faction Lockbox needs 60 steel plate + 15 circuit board in faction storage at the site; hull 6,000 and repairs done about 9 h 15 min after the first reading, back online (station_repaired push) on the next station repair cycle, under two minutes later", basis: "measured 2026-11-28 (get_base)"}
@@ -205,7 +206,8 @@ steps:
       Regulators and 1 Lane Anchor**; a whole gate twice that.
 
       Labor for the later phases is lower: **6,000**, **25,000** and **18,000 cr per cycle** for
-      phases 2, 3 and 4, which run 150, 150 and 200 cycles (*player-reported*). Phase by phase that
+      phases 2, 3 and 4, which run 150, 150 and 200 cycles (*measured* at our own site). Phase 4
+      is called **Fold array**. Phase by phase that
       is 3.7M, 0.9M, 3.75M and 3.6M: **about 11.95M cr of labor per end** over 600 cycles, about
       seven days if materials never run short, and **about 23.9M cr for the whole gate**, before
       materials and the two 2.5M founding fees. The gate block also carries a `toll` (0
@@ -216,9 +218,16 @@ steps:
       that pair before starting another` (*player-reported*, seen during phases 2 and 3). Pick
       the far system before you pay the 2.5M founding fee: the far end has to be the system you
       named, and no second pair can start until this one is finished.
+
+      **A finished end waits for its partner.** When an end completes phase 4, its `gate` block
+      shows `built: true` but `online: false` until the far end is built too (`partner_built`
+      tells you which side you are waiting on). The finished end already reports upkeep: ours
+      showed `entangler_due_in_cycles: 200` and, with no fuel cells in its storage,
+      `upkeep_short: {"fuel_cell": 5}`, one cycle's worth (*measured*). Stock the finished end's
+      upkeep before the far end completes so the gate can open the moment both are built.
   - title: Running a gate
     facts:
-      - {label: Fuel cells, value: "5 / cycle (432 / day)", basis: "player-reported (one open gate end)"}
+      - {label: Fuel cells, value: "5 / cycle (432 / day)", basis: "player-reported (one open gate end); a built end with empty storage reported upkeep_short fuel_cell 5 (measured)"}
       - {label: Circuit boards, value: "0.5 / cycle (43.2 / day)", basis: "player-reported (one open gate end)"}
       - {label: Coolant loops, value: "0.2 / cycle (17.3 / day)", basis: "player-reported (one open gate end)"}
       - {label: Fold Shims, value: "0.1 / cycle (8.6 / day)", basis: "player-reported (one open gate end)"}
@@ -245,13 +254,12 @@ steps:
 
 ## Not yet measured
 
-- The name of phase 4.
 - Whether a cycle with no materials in storage still charges labor.
 - What the server says, and whether the phase stops, when the treasury cannot pay a cycle's labor.
 - Whether labor is still charged for cycles while a site is wrecked.
 - How long a station repair cycle is.
 - Whether a site's hull can be repaired or raised during construction.
-- Our own measurement of open-gate upkeep (the rates above are player-reported), and what happens when a gate end runs out.
+- Our own measurement of open-gate upkeep (the rates above are player-reported), whether a built end burns upkeep before its partner is built, and what happens when a gate end runs out.
 - What crossing a gate costs, who may cross (the public access setting), and how fast it is.
 - How often an entangler in gate storage turns incoherent.
 - Whether any repeater besides the spire drops a fold knot.
