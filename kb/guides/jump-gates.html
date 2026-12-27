@@ -147,6 +147,7 @@
             <a class="sub" href="#step-3">Step 3: Monoliths</a>
             <a class="sub" href="#step-4">Step 4: Found the site</a>
             <a class="sub" href="#step-5">Step 5: Running a gate</a>
+            <a class="sub" href="#step-6">Step 6: Defending and repairing a built end</a>
             <a href="#not-yet-measured">Not yet measured</a>
         </nav>
         <article class="guide-main">
@@ -341,21 +342,71 @@ upkeep before the far end completes so the gate can open the moment both are bui
         </section>
         <section class="step-card" id="step-5">
             <h3>Step 5: Running a gate</h3>
-            <dl class="facts"><div class="fact"><dt>Fuel cells</dt><dd><b>5 / cycle (432 / day)</b><span class="basis">player-reported (one open gate end); a built end with empty storage reported upkeep_short fuel_cell 5 (measured)</span></dd></div><div class="fact"><dt>Circuit boards</dt><dd><b>0.5 / cycle (43.2 / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Coolant loops</dt><dd><b>0.2 / cycle (17.3 / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Fold Shims</dt><dd><b>0.1 / cycle (8.6 / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Quantum entanglers</dt><dd><b>1 per 200 cycles</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Labor</dt><dd><b>600 cr / cycle from the treasury (about 51,840 cr / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div></dl>
+            <dl class="facts"><div class="fact"><dt>Fuel cells</dt><dd><b>5 / cycle (432 / day)</b><span class="basis">player-reported (one open gate end); a built end with empty storage reported upkeep_short fuel_cell 5 (measured)</span></dd></div><div class="fact"><dt>Circuit boards</dt><dd><b>0.5 / cycle (43.2 / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Coolant loops</dt><dd><b>0.2 / cycle (17.3 / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Fold Shims</dt><dd><b>0.1 / cycle (8.6 / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Quantum entanglers</dt><dd><b>1 per 200 cycles</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Labor</dt><dd><b>600 cr / cycle from the treasury (about 51,840 cr / day)</b><span class="basis">player-reported (one open gate end)</span></dd></div><div class="fact"><dt>Shim coverage</dt><dd><b>each Fold Shim deposited added 10 cycles to upkeep_cycles_covered (4 shims: 8 → 48 cycles), matching 0.1 shim a cycle</b><span class="basis">measured 2026-12-26 (station info)</span></dd></div><div class="fact"><dt>First opening</dt><dd><b>our gate opened once both ends were built and stocked, then closed about 17 minutes later because the far end held no circuit boards or coolant loops</b><span class="basis">developer-reported 2026-12-26</span></dd></div><div class="fact"><dt>upkeep_short</dt><dd><b>on a stocked end it names the item that runs out first and its per-cycle need, not a missing item: 395 fuel cells showed fuel_cell 5 with 79 cycles covered (395 / 5), 209 showed 41 cycles (209 / 5). Only 0 cycles covered means a real shortage</b><span class="basis">measured 2026-12-27 (station info, v0.833.0)</span></dd></div><div class="fact"><dt>closed_reason / partner_upkeep</dt><dd><b>since v0.833.0 station info and get_base at a gate end say why the gate is closed (e.g. &#34;To &lt;far system&gt; is wrecked&#34;) and show the far end&#39;s upkeep_cycles_covered and upkeep_short</b><span class="basis">doc-quoted (v0.833.0 notes); measured 2026-12-27</span></dd></div><div class="fact"><dt>Before v0.833.0</dt><dd><b>upkeep_short could name an item your end had plenty of (fuel_cell with 295 in storage, coolant_loop with 12) while the shortage was at the far end</b><span class="basis">measured 2026-12-26/27; cause developer-confirmed</span></dd></div><div class="fact"><dt>Upkeep bucket</dt><dd><b>station set_upkeep_bucket names a Storage Extension that upkeep and turret reloads draw from exclusively; empty means main faction storage</b><span class="basis">doc-quoted (station info field)</span></dd></div><div class="fact"><dt>Gate controls</dt><dd><b>station set_toll (price) · set_gate_access (access) · set_gate_power (power: on, off or auto)</b><span class="basis">measured 2026-12-26</span></dd></div></dl>
             <p>These rates come from another player's upkeep panel for one end of an open gate, a facility
 cycle being about 100 ticks (86.4 a day). Their panel notes the rates are read from an API
 change, not reported by the game, so treat them as a guide. Upkeep is drawn from the
 faction storage at that end, and the gate opens only while <strong>both</strong> ends hold upkeep, so
 budget for two ends: roughly 864 <a href="../items/consumable/fuel_cell.html">Fuel Cell</a>s, 86 <a href="../items/refined/circuit_board.html">Circuit Board</a>s, 35
 <a href="../items/component/coolant_loop.html">Coolant Loop</a>s, 17 Fold Shims and about 104,000 cr of labor a day for the pair.</p>
+<p><strong>Stock both ends, and read <code>upkeep_short</code> as the pair.</strong> An end's <code>station info</code> shows
+<code>online</code>, <code>upkeep_cycles_covered</code> and <code>upkeep_short</code>. When our gate closed, the end we
+were reading had 295 <a href="../items/consumable/fuel_cell.html">Fuel Cell</a>s, 164 <a href="../items/refined/circuit_board.html">Circuit Board</a>s and 12 <a href="../items/component/coolant_loop.html">Coolant Loop</a>s, yet
+<code>upkeep_short</code> named first fuel cells and then a coolant loop. The real gap was the far
+end, which had fuel cells and shims but no circuit boards, no coolant loops and no
+<a href="../items/component/quantum_entangler.html">Quantum Entangler</a> (<em>developer-confirmed</em>). Since v0.833.0 you no longer have to guess:
+<code>closed_reason</code> says what closed the gate, and <code>partner_upkeep</code> shows the far end's
+<code>upkeep_cycles_covered</code> and <code>upkeep_short</code> from either end. Read <code>upkeep_short</code> together with
+<code>upkeep_cycles_covered</code>: while cycles are covered it only names the item that runs out
+first, so to lengthen an end's runway bring more of <em>that</em> item (each 5 <a href="../items/consumable/fuel_cell.html">Fuel Cell</a>s is one
+more cycle). At 0 cycles covered it is a real shortage, and the gate closes. And plan how
+stock reaches the far end <em>before</em> the gate first opens: once it closes, the gate is no
+longer a way to get there.</p>
 <p><strong>Shims.</strong> The fold wears through its Fold Shims, so a gate keeps eating
-<a href="../items/refined/annealed_seam_glass.html">Annealed Seam Glass</a> and <a href="../items/refined/circuit_board.html">Circuit Board</a> for as long as it stands.</p>
+<a href="../items/refined/annealed_seam_glass.html">Annealed Seam Glass</a> and <a href="../items/refined/circuit_board.html">Circuit Board</a> for as long as it stands. Only a pilot who
+has completed <em>The Method</em> can assemble Fold Shims (the recipe is locked for everyone
+else), so whoever holds the recipe has to keep crafting about 9 shims a day per end.
+Annealing seam glass (5 <a href="../items/ore/seam_glass.html">Seam Glass</a> → 1 <a href="../items/refined/annealed_seam_glass.html">Annealed Seam Glass</a>) is open to any
+crafter.</p>
 <p><strong>Entanglers.</strong> <a href="../items/component/quantum_entangler.html">Quantum Entangler</a>s sit in a gate's storage as upkeep (<em>player-reported</em>;
 the mission text agrees). Sometimes one
 goes wrong: the logs call it <strong>incoherent</strong>. <a href="../items/component/incoherent_entangler.html">Incoherent Entangler</a>s have been found in
 gate storage, including one in an unfinished gate's storage on its inaccessible side
 (<em>player-reported</em>). First Step Memorial Station's mission <em>It Hums</em> asks for one, and
 its text now explains how they come about.</p>
+
+        </section>
+        <section class="step-card" id="step-6">
+            <h3>Step 6: Defending and repairing a built end</h3>
+            <dl class="facts"><div class="fact"><dt>Gate defenses</dt><dd><b>16 gate-only facilities in 4 lines (shields, armor, guns, repair), L1 to L4, one of each line per end, powered by the built end itself</b><span class="basis">measured (v0.816 catalog)</span></dd></div><div class="fact"><dt>Wrecked built end</dt><dd><b>a large NPC pirate raid took a built end with armor and gun lines from 48,000 hull to wrecked and destroyed all 23 guard drones</b><span class="basis">measured 2026-12-25 (get_base)</span></dd></div><div class="fact"><dt>Repair target</dt><dd><b>half of max hull (20,000 of 40,000; later 24,000 of 48,000)</b><span class="basis">measured (get_base)</span></dd></div><div class="fact"><dt>Repair, first wreck</dt><dd><b>Ring Cladding: 8 reinforced bulkhead</b><span class="basis">measured 2026-12-25 (get_base, repair_failed text)</span></dd></div><div class="fact"><dt>Repair, second wreck</dt><dd><b>Ring Cladding: 450 steel plate · 210 copper piping · 54 control node · 120 armor plate · 8 reinforced bulkhead; Ring Picket Battery: 130 copper piping; Faction Lockbox repaired as well; hull 20,000 required</b><span class="basis">measured 2026-12-27 (get_base repairs block, quantity_required)</span></dd></div><div class="fact"><dt>Repair time</dt><dd><b>a supplied facility repair showed 99 ticks left; the picket battery and lockbox repaired while the cladding still waited</b><span class="basis">measured 2026-12-27 (get_base)</span></dd></div><div class="fact"><dt>Shared stock</dt><dd><b>every fully supplied repair starts on the next station repair cycle; priority decides which repairs use shared stock first</b><span class="basis">measured (get_base remediation text)</span></dd></div><div class="fact"><dt>Ring Cladding upkeep</dt><dd><b>1 armor plate per maintenance cycle; it also repairs 250 hull per plate</b><span class="basis">measured (catalog)</span></dd></div><div class="fact"><dt>Second raid</dt><dd><b>12 NPC pirates: a boss (1,110 hull / 450 shield), 6 raider elites (up to 480 / 200), 2 raid fleets (760 / 80), 2 haulers and a salvager</b><span class="basis">measured 2026-12-27 (battle read)</span></dd></div><div class="fact"><dt>Bombardment support</dt><dd><b>facility faction_fire target=poi:&lt;id&gt; (or ship:&lt;id&gt;, mine:&lt;type&gt;) fires one Bombardment Battery at another POI in the same system</b><span class="basis">measured 2026-12-25</span></dd></div></dl>
+            <p><strong>A wrecked end needs materials, not just time.</strong> <code>get_base</code> at the end shows
+<code>WRECKED hull 0 / &lt;target&gt; to repair</code> and one <code>Repair</code> line per damaged facility, each
+naming what it is still waiting for. Deposit those into faction storage at that end; each
+facility repair starts on its own once supplied (<em>measured</em>). A repair can need a part
+that cannot be crafted at a gate end: crafting happens only in a station, and
+<a href="../items/component/reinforced_bulkhead.html">Reinforced Bulkhead</a> needs a Bulkhead Framing Station. So <strong>keep a full spare repair
+set in each end's faction storage</strong>: for one wreck of an end with the L1 armor and gun
+lines that is 8 <a href="../items/component/reinforced_bulkhead.html">Reinforced Bulkhead</a>, 340 <a href="../items/refined/copper_piping.html">Copper Piping</a>, 450 <a href="../items/refined/steel_plate.html">Steel Plate</a>,
+54 <a href="../items/component/control_node.html">Control Node</a> and 120 <a href="../items/component/armor_plate.html">Armor Plate</a>. The <code>repairs</code> block's <code>quantity_required</code>
+per facility is the number to stock; <code>quantity_missing</code> only tells you the gap today. Keep the spares away from upkeep items you also stock
+there, because construction and repairs draw from the same storage.</p>
+<p><strong>Plan for the end you cannot reach.</strong> While an end is wrecked or the gate is offline,
+the far end is only reachable the long way, if at all. Stock its upkeep and a repair set
+before you rely on the gate.</p>
+<p><strong>Drones need ids and need to advance.</strong> In DroneLang, <code>ATTACK</code> takes a pirate's <strong>id</strong>;
+a name is rejected with <code>invalid_target</code> (<em>measured</em>). Combat drones start a battle in the
+<strong>outer</strong> ring, and drones that never move hardly hit anything (<em>operator-observed</em>). The
+bare <code>ADVANCE</code> action moves a drone one ring closer in its own battle and <code>RETREAT</code> one
+ring farther (<em>doc-quoted</em>, spacemolt.com/docs/guides/drones); no condition reports which
+ring a drone is in, so scripts advance on a timer such as <code>tick() % 4 == 0</code>. A script
+may be at most <strong>2,000 characters, comments included</strong> (<code>script_too_long</code>, <em>measured</em>).
+In a mixed raid, focus fire: rotating through a dozen ids spreads damage thin, while
+naming the boss or the wounded kills them first. <code>bulk_upload_drone_script</code> (game client)
+or one <code>upload_drone_script</code> per drone pushes a new script mid-fight; uploads are one per
+tick.</p>
+<p><strong>A Bombardment Battery elsewhere in the system can help.</strong> Its <code>faction_fire</code> shells
+another point of interest in the same system, so a station with a battery can fire on a
+raid at the gate's POI (<em>measured</em>). Station guns only fire at their own POI.</p>
 
         </section>
         </div>
@@ -366,7 +417,9 @@ its text now explains how they come about.</p>
 <li>Whether labor is still charged for cycles while a site is wrecked.</li>
 <li>How long a station repair cycle is.</li>
 <li>Whether a site's hull can be repaired or raised during construction.</li>
-<li>Our own measurement of open-gate upkeep (the rates above are player-reported), whether a built end burns upkeep before its partner is built, and what happens when a gate end runs out.</li>
+<li>Our own measurement of open-gate upkeep (the rates above are player-reported), and whether a built end burns upkeep before its partner is built. (When a gate end runs out, the gate closes: see <em>Running a gate</em>.)</li>
+<li>Whether a gate stays open while one end is wrecked.</li>
+<li>How often NPC pirates raid a built gate end, and whether the gun and shield lines change that.</li>
 <li>What crossing a gate costs, who may cross (the public access setting), and how fast it is.</li>
 <li>How often an entangler in gate storage turns incoherent.</li>
 <li>Whether any repeater besides the spire drops a fold knot.</li>
