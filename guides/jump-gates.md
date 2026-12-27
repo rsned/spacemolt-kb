@@ -285,6 +285,8 @@ steps:
       - {label: Repair time, value: "a supplied facility repair showed 99 ticks left; the picket battery and lockbox repaired while the cladding still waited", basis: "measured 2026-12-27 (get_base)"}
       - {label: Shared stock, value: "every fully supplied repair starts on the next station repair cycle; priority decides which repairs use shared stock first", basis: "measured (get_base remediation text)"}
       - {label: Ring Cladding upkeep, value: "1 armor plate per maintenance cycle; it also repairs 250 hull per plate", basis: "measured (catalog)"}
+      - {label: Hull recovery, value: "after facility repairs finish, the wrecked end regains hull on its own at about 400 per cycle (≈1,480 / hour): Ring Cladding self_repair_rate 150 plus 250 from the 1 armor plate it burns each cycle", basis: "measured 2026-12-27 (get_base hull 16,490 → 17,120 in 25.5 min; armor 200 → 195 in 93 min)"}
+      - {label: Recovery without armor, value: "about 150 hull per cycle (self-repair only), roughly 2.7× slower", basis: "derived from self_repair_rate (catalog)"}
       - {label: Second raid, value: "12 NPC pirates: a boss (1,110 hull / 450 shield), 6 raider elites (up to 480 / 200), 2 raid fleets (760 / 80), 2 haulers and a salvager", basis: "measured 2026-12-27 (battle read)"}
       - {label: Bombardment support, value: "facility faction_fire target=poi:<id> (or ship:<id>, mine:<type>) fires one Bombardment Battery at another POI in the same system", basis: "measured 2026-12-25"}
     notes: |
@@ -299,6 +301,14 @@ steps:
       54 [[control_node]] and 120 [[armor_plate]]. The `repairs` block's `quantity_required`
       per facility is the number to stock; `quantity_missing` only tells you the gap today. Keep the spares away from upkeep items you also stock
       there, because construction and repairs draw from the same storage.
+
+      **Hull comes back on its own, faster with armor.** Once every facility repair is done,
+      `repairs.remediation` says hull crews continue automatically and no materials are needed,
+      but the end stays wrecked (and the gate closed) until hull reaches `hull_required`. The
+      Ring Cladding drives the recovery: 150 hull of self-repair per cycle plus 250 for each
+      [[armor_plate]] it burns, one a cycle, so about 400 a cycle while armor lasts (*measured*).
+      From 0 to a 24,000 target that is about 60 cycles (17 hours) and 60 plates; with no armor
+      in storage it is about 160 cycles. Keep armor at each end beyond the repair set.
 
       **Plan for the end you cannot reach.** While an end is wrecked or the gate is offline,
       the far end is only reachable the long way, if at all. Stock its upkeep and a repair set
