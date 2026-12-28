@@ -222,12 +222,14 @@ them. `TestEnergyWallFitsAreLegal` checks slots, CPU and power.
 
 ## Known gaps
 
-- **Retaliation damage (Nebula Storm Barrier) has never been seen in a log**,
-  and it roughly doubles the numbers for the Nebula capital ships. The page marks them
-  with ‡. One fight against a ship carrying a Storm Barrier would settle it: check
-  whether the 15 damage comes back once per volley or once per gun, and whether the
-  EM half-damage rule and the 20% damage penalty apply. Then set `shock` to
-  `measured` in the rules file and the marks go away.
+- Retaliation damage (Nebula Storm Barrier) was first seen in battle cd62dec9
+  (December 2026): eight barriers sent 120 EM damage back once per volley that
+  hit, whatever the volley's damage type. `TestReplayShockLog` holds the
+  simulator to those 199 hits. If the `shock` rule ever goes back to
+  `documented`, the page marks the hulls that carry it with ‡ again.
+- **Splash damage is not simulated.** Battle be447408 shows a Null Cannon
+  (`aoe_radius_2`) volley also hitting every other enemy for roughly two-thirds
+  of what landed on its target, but three volleys are too few to fit a rule.
 - Pilot skill is zero except on the High-End ships. `tactics` works in a fit file,
   but no published fit uses it.
 - Mobile stations are not rated, and drones are not simulated.

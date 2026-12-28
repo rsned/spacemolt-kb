@@ -22,7 +22,7 @@ const passPct = 95
 // more than it is.
 const neverChecked = `
 Never checked here, so judge these from patch notes and the server docs:
-  empire bonuses, crit chance and caps, hull repair, retaliation damage, reloads,
+  empire bonuses, crit chance and caps, hull repair, reloads,
   and how many quiet ticks shields need (only that they stay off until then)`
 
 // rulesFor loads path, or the newest rules file when path is empty.
@@ -49,7 +49,8 @@ func checkLogs(r *combatsim.Rules, cat *combatsim.Catalog, logs []string, showMi
 	}
 	fmt.Printf("\nAll logs: %d of %d within 1 point (%.1f%%)\n", total.Within1, total.Covered, pct(total.Within1, total.Covered))
 	fmt.Printf("Total damage: predicted %d, logged %d\n", total.PredictedTotal, total.LoggedTotal)
-	fmt.Printf("Reflected hits exact: %d of %d\n\nDamage by what was involved (percentages come from the log, so this does not test stacking):\n", total.Reflected[0], total.Reflected[1])
+	fmt.Printf("Reflected hits exact: %d of %d\nRetaliation hits exact: %d of %d\n\nDamage by what was involved (percentages come from the log, so this does not test stacking):\n",
+		total.Reflected[0], total.Reflected[1], total.Shocked[0], total.Shocked[1])
 	for _, k := range slices.Sorted(maps.Keys(total.ByMechanic)) {
 		v := total.ByMechanic[k]
 		fmt.Printf("  %-22s %4d of %4d\n", k, v[0], v[1])

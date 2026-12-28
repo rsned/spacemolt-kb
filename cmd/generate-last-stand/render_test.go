@@ -129,6 +129,9 @@ func TestRenderPage(t *testing.T) {
 // retaliation damage nobody has seen in a log must say so.
 func TestToughestMarksUntestedRule(t *testing.T) {
 	r, cat := testRules(t, "2026-12-17")
+	shock := r.Mechanics[combatsim.MechShock]
+	shock.Status = combatsim.StatusDocumented // as it was before battle cd62dec9
+	r.Mechanics[combatsim.MechShock] = shock
 	m, _, err := BuildMatrix(cat, r, []string{"hegemon", opusMagnaID, "shard"}, quick)
 	if err != nil {
 		t.Fatal(err)
@@ -141,7 +144,6 @@ func TestToughestMarksUntestedRule(t *testing.T) {
 		t.Errorf("without retaliation N=%d, with %d; want fewer", a, b)
 	}
 
-	shock := r.Mechanics[combatsim.MechShock]
 	shock.Status = combatsim.StatusMeasured
 	r.Mechanics[combatsim.MechShock] = shock
 	if m, _, err = BuildMatrix(cat, r, []string{"hegemon"}, quick); err != nil {

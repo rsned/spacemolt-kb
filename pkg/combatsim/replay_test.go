@@ -53,3 +53,18 @@ func TestReplayCurrentLogs(t *testing.T) {
 		t.Errorf("%.1f%% of volleys within 1 point, want %.0f%%", rate*100, replayPassRate*100)
 	}
 }
+
+// Battle cd62dec9: a Stockade with eight Nebula Storm Barriers and no guns
+// against 80 arena ships. Every volley that hit it drew one 120-point EM hit
+// back, whatever the volley's damage type.
+func TestReplayShockLog(t *testing.T) {
+	r := mustRules(t, "2026-12-17")
+	rep, err := ReplayLog(filepath.Join("..", "..", "data", "battles", "arena", "cd62dec98645159a813ea54308df0846.raw.json"), mustCatalog(t, r.CatalogID), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("retaliation hits exact: %d of %d; excluded: %v", rep.Shocked[0], rep.Shocked[1], rep.Excluded)
+	if rep.Shocked[1] != 199 || rep.Shocked[0] < rep.Shocked[1]*95/100 {
+		t.Errorf("retaliation hits: %d of %d exact, want 95%% of 199", rep.Shocked[0], rep.Shocked[1])
+	}
+}

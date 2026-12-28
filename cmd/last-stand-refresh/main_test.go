@@ -110,7 +110,7 @@ func TestCheckLogs(t *testing.T) {
 		t.Fatal(err)
 	}
 	logs, err := filepath.Glob("../../data/battles/arena/*.raw.json")
-	if err != nil || len(logs) != 5 {
+	if err != nil || len(logs) != 6 {
 		t.Fatalf("arena logs: %v %v", logs, err)
 	}
 	if err := checkLogs(r, cat, logs, 0); err != nil {

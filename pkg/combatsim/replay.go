@@ -13,7 +13,9 @@ type ReplayReport struct {
 	// Total damage over the covered volleys; shows bias that Within1 hides.
 	PredictedTotal, LoggedTotal int
 	// Reflected hits are checked apart from gunfire: {exact, checked}.
-	Reflected  [2]int
+	Reflected [2]int
+	// Shocked counts retaliation hits (shock_attackers) the same way.
+	Shocked    [2]int
 	ByMechanic map[string][2]int // mechanic -> {within 1, covered}
 	Excluded   map[string]int    // reason -> volleys
 	Misses     []string
@@ -48,6 +50,7 @@ func (p *ReplayReport) Add(o *ReplayReport) {
 	p.PredictedTotal += o.PredictedTotal
 	p.LoggedTotal += o.LoggedTotal
 	p.Reflected = [2]int{p.Reflected[0] + o.Reflected[0], p.Reflected[1] + o.Reflected[1]}
+	p.Shocked = [2]int{p.Shocked[0] + o.Shocked[0], p.Shocked[1] + o.Shocked[1]}
 	for k, v := range o.ByMechanic {
 		p.ByMechanic[k] = [2]int{p.ByMechanic[k][0] + v[0], p.ByMechanic[k][1] + v[1]}
 	}
@@ -219,12 +222,17 @@ func (rp *replayer) fitted(s *logSnapshot) *Combatant {
 func (rp *replayer) skip(reason string) { rp.rep.Excluded[reason]++ }
 
 // reflection checks a weaponless EM hit logged straight after the volley it
-// answers, when the volley's target carries a reflecting module.
+// answers, when the volley's target carries a reflecting or retaliating
+// module. A ship with only retaliation is counted under Shocked.
 func (rp *replayer) reflection(volley, back *logAttack, state map[string]*logSnapshot, fits map[string]*Combatant) {
 	def, att, at := fits[volley.TargetID], fits[back.TargetID], state[back.TargetID]
 	if len(back.Weapons) > 0 || back.DamageType != "em" || back.TargetID != volley.AttackerID ||
-		def == nil || def.ReflectPct == 0 || att == nil || at == nil {
+		def == nil || (def.ReflectPct == 0 && def.ShockDamage == 0) || att == nil || at == nil {
 		return
+	}
+	count := &rp.rep.Reflected
+	if def.ReflectPct == 0 {
+		count = &rp.rep.Shocked
 	}
 	energy := 0
 	for _, w := range volley.Weapons {
@@ -236,9 +244,9 @@ func (rp *replayer) reflection(volley, back *logAttack, state map[string]*logSna
 	c := *att
 	c.ShieldSkillPct = back.ShieldResist
 	got := rp.r.Backlash(def, energy, Target{Shield: at.Shield, Hull: at.Hull, C: &c})
-	rp.rep.Reflected[1]++
+	count[1]++
 	if got.Shield == back.ShieldDamage && got.Hull == back.HullDamage {
-		rp.rep.Reflected[0]++
+		count[0]++
 	}
 }
 
