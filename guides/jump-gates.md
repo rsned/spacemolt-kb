@@ -7,6 +7,58 @@ intro: |
   Regulators** keep it from drifting. Players build them. The first gate in the galaxy was
   built by another player (*player-reported*), and more are under construction now.
 
+  ### What a whole gate takes
+
+  A gate is two ends, and each end needs the same things, so the pair is double one end.
+  These totals are worked out from the phase figures in *Found the site* and the recipes in
+  *The parts*; each figure's basis is given there.
+
+  **Credits**
+
+  | | Per end | Pair |
+  |---|---|---|
+  | Site founding fee | 2,500,000 | 5,000,000 |
+  | Phase 1 labor (100 cycles at 37,000) | 3,700,000 | 7,400,000 |
+  | Phase 2 labor (150 cycles at 6,000) | 900,000 | 1,800,000 |
+  | Phase 3 labor (150 cycles at 25,000) | 3,750,000 | 7,500,000 |
+  | Phase 4 labor (200 cycles at 18,000) | 3,600,000 | 7,200,000 |
+  | **Total** | **14,450,000** | **28,900,000** |
+
+  Labor is paid from the faction treasury every cycle. One end builds in 600 cycles, about
+  seven days if materials never run short. An open gate then costs upkeep at both ends (see
+  *Running a gate*).
+
+  **Materials deposited at the sites**
+
+  | Phase | Item | Per end | Pair |
+  |---|---|---|---|
+  | 1 Base platform | [[hull_plating]] | 500 | 1,000 |
+  | | [[reinforced_bulkhead]] | 300 | 600 |
+  | | [[structural_frame]] | 300 | 600 |
+  | 2 Infrastructure | [[circuit_board]] | 300 | 600 |
+  | | [[control_node]] | 60 | 120 |
+  | | [[coolant_loop]] | 150 | 300 |
+  | | [[station_reactor]] | 2 | 4 |
+  | 3 Gate frame | [[docking_ring]] | 90 | 180 |
+  | | [[reinforced_frame]] | 220 | 440 |
+  | | Fold Lattice | 20 | 40 |
+  | 4 Fold array | Fold Lattice | 20 | 40 |
+  | | Gate Regulator | 10 | 20 |
+  | | Lane Anchor | 1 | 2 |
+  | | [[quantum_control_core]] | 60 | 120 |
+  | | [[quantum_entangler]] | 1 | 2 |
+
+  **What the three gate parts break down to**
+
+  | Part | Pair needs | Recipe for one | Inputs for the pair |
+  |---|---|---|---|
+  | Fold Lattice | 80 | 10 seam glass · 2 echo cell · 10 phase matrix | 800 [[seam_glass]] · 160 echo cells · 800 [[phase_matrix]] |
+  | Gate Regulator | 20 | 4 echo cell · 10 solarian composite · 5 prismatic lens | 80 echo cells · 200 [[solarian_composite]] · 100 [[prismatic_lens]] |
+  | Lane Anchor | 2 | 50 seam glass · 1 fold knot · 10 mirror facet · 40 darksteel plating | 100 [[seam_glass]] · 2 [[fold_knot]] · 20 mirror facets · 80 [[darksteel_plating]] |
+
+  So the scarce inputs for one gate are **900 seam glass, 240 echo cells, 20 mirror facets
+  and 2 fold knots**.
+
   The recipes are not in the public catalog yet. The numbers below come from our own recipe
   capture after finishing the chain that grants them. As elsewhere in the KB, our own
   observations are labelled *measured*, other players' reports *player-reported*, and the
@@ -21,6 +73,19 @@ intro: |
   > ⚠ **A gate costs money for as long as it stands.** Building it pays labor from your
   > faction treasury every facility cycle, and an open gate needs upkeep at both ends. Budget
   > for it the way you would for a station (see the [station guide](player-stations.html)).
+  >
+  > **Upkeep per gate end, per day** (*player-reported* rates, about 86 cycles a day): 432 fuel
+  > cells, 43 circuit boards, 17 coolant loops, 9 Fold Shims and about 52,000 cr of labor,
+  > plus one quantum entangler every 200 cycles (a little over two days). A **30-day reserve
+  > for one end** is about 12,960 fuel cells, 1,296 circuit boards, 518 coolant loops, 259
+  > Fold Shims and 13 entanglers; double it for the gate. If either end runs short of any one
+  > item, even by a single fuel cell, the whole gate goes offline (*measured*).
+  >
+  > ⚠ **Fold Shims are seam glass.** Each shim takes 2 annealed seam glass, and each of those
+  > is 5 seam glass through an annealing kiln: **10 seam glass per shim**, about 86 a day per
+  > end, or roughly **2,590 seam glass per end for 30 days** (5,180 for the gate). That is far
+  > more seam glass than the gate parts themselves take, and it never stops. See *Running a
+  > gate*.
 steps:
   - title: Earn the recipes
     facts:
@@ -65,6 +130,12 @@ steps:
       prismatic lens (computed from the recipes above and the phase lists).
       - **Fold Shim:** the wear part. The fold wears through its shims, so a standing gate needs
         a steady supply of [[annealed_seam_glass]] and [[circuit_board]].
+
+      > ⚠ **Seam glass for shims.** [[annealed_seam_glass]] is not hand-made: a Seam Glass
+      > Annealing Kiln turns 5 [[seam_glass]] into 1 (public recipe catalog). So one Fold Shim is 10 seam
+      > glass and 2 circuit boards, and no echo cells. At the *player-reported* wear of 0.1
+      > shim per cycle, one gate end uses about 86 seam glass a day: 2,590 for a 30-day reserve
+      > of 259 shims, 5,180 for both ends. Building the whole gate took about 900.
 
       The common inputs ([[darksteel_plating]], [[phase_matrix]], [[solarian_composite]],
       [[prismatic_lens]], [[circuit_board]]) are ordinary refined goods. The hard ones are
@@ -117,9 +188,9 @@ steps:
       - {label: Site defenses, value: "an outpost: 12,000 hull · 0 shield · no weapons, at founding", basis: "measured (get_base)"}
       - {label: Phases, value: "4 per site", basis: "measured (station info)"}
       - {label: "Phase 1: Base platform", value: "500 hull plating · 300 reinforced bulkhead · 300 structural frame · 100 cycles · 37,000 cr labor per cycle (3.7M for the phase)", basis: "measured (station info)"}
-      - {label: "Phase 2: Infrastructure", value: "300 circuit board · 60 control node · 150 coolant loop · 2 station reactor · 150 cycles · 6,000 cr labor per cycle (0.9M)", basis: "measured (station info): cycles and labor; materials player-reported"}
-      - {label: "Phase 3: Gate frame", value: "90 docking ring · 20 Fold Lattice · 220 reinforced frame · 150 cycles · 25,000 cr labor per cycle (3.75M)", basis: "measured (station info): cycles and labor; materials player-reported"}
-      - {label: "Phase 4: Fold array", value: "20 Fold Lattice · 10 Gate Regulator · 1 Lane Anchor · 60 quantum control core · 1 quantum entangler · 200 cycles · 18,000 cr labor per cycle (3.6M)", basis: "measured (station info): name, cycles and labor; materials player-reported"}
+      - {label: "Phase 2: Infrastructure", value: "300 circuit board · 60 control node · 150 coolant loop · 2 station reactor · 150 cycles · 6,000 cr labor per cycle (0.9M)", basis: "measured (station info at our own site)"}
+      - {label: "Phase 3: Gate frame", value: "90 docking ring · 20 Fold Lattice · 220 reinforced frame · 150 cycles · 25,000 cr labor per cycle (3.75M)", basis: "measured (station info at our own site)"}
+      - {label: "Phase 4: Fold array", value: "20 Fold Lattice · 10 Gate Regulator · 1 Lane Anchor · 60 quantum control core · 1 quantum entangler · 200 cycles · 18,000 cr labor per cycle (3.6M)", basis: "measured (station info at our own site)"}
       - {label: Labor per end, value: "about 11.95M cr over 600 cycles (about 7 days); a whole gate about 23.9M", basis: "computed from the measured phase figures"}
       - {label: One end built, value: "our first end finished all 4 phases on 2026-12-24, 11 days after founding (including a pause while wrecked); its gate block then read built true, online false, partner_built false, power on", basis: "measured 2026-12-24 (station info)"}
       - {label: One pair at a time, value: "a faction can build only one gate pair at once", basis: "player-reported (build_failed error)"}
@@ -201,8 +272,8 @@ steps:
       [[coolant_loop]] and 2 [[station_reactor]]. **Phase 3, Gate frame,** takes 90
       [[docking_ring]], 20 **Fold Lattice** and 220 [[reinforced_frame]]. **Phase 4** takes the
       gate parts: 20 more **Fold Lattice**, 10 **Gate Regulator**, the end's one **Lane Anchor**,
-      60 [[quantum_control_core]] and 1 [[quantum_entangler]] (*player-reported*, from
-      `station info` at another builder's site). So each end takes **40 Fold Lattice, 10 Gate
+      60 [[quantum_control_core]] and 1 [[quantum_entangler]] (*measured* on our own build; first
+      seen as a player report from `station info` at another builder's site). So each end takes **40 Fold Lattice, 10 Gate
       Regulators and 1 Lane Anchor**; a whole gate twice that.
 
       Labor for the later phases is lower: **6,000**, **25,000** and **18,000 cr per cycle** for
