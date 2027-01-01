@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Data Changes — December 30, 2026 vs December 22, 2026</title>
+<link rel="stylesheet" href="../smui.css">
+<style>
+.diff-nav { display: flex; justify-content: space-between; padding: 1rem 0; font-size: var(--text-ui); }
+.diff-nav a { color: hsl(var(--primary)); }
+.diff-summary { padding: 1rem 0; color: hsl(var(--muted-foreground)); font-size: var(--text-ui); }
+.catalog-section { border: 1px solid hsl(var(--border)); margin: 1.5rem 0; }
+.catalog-header { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border)); }
+.catalog-header h3 { font-size: var(--text-ui); font-weight: 600; margin: 0; }
+.catalog-counts { display: flex; gap: 1rem; font-size: var(--text-label); letter-spacing: 0.5px; }
+.catalog-body { padding: 1rem; }
+.catalog-body h4 { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 1.5px; color: hsl(var(--muted-foreground)); margin: 1rem 0 0.5rem; }
+.catalog-body h4:first-child { margin-top: 0; }
+.diff-add { color: hsl(var(--smui-green)); }
+.diff-del { color: hsl(var(--smui-red)); }
+.diff-mod { color: hsl(var(--smui-yellow)); }
+.diff-list { list-style: none; padding: 0; }
+.diff-list li { padding: 0.2rem 0; font-size: var(--text-ui); }
+.diff-list a, .diff-item-id a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.diff-list a:hover, .diff-item-id a:hover { color: hsl(var(--primary)); }
+.diff-field { padding-left: 1.5rem; font-size: var(--text-ui); margin-bottom: 0.5rem; }
+.diff-field-name { color: hsl(var(--muted-foreground)); }
+.diff-item-id { font-weight: 600; margin-top: 0.5rem; }
+.no-changes { color: hsl(var(--muted-foreground)); font-style: italic; }
+.diff-compare { width: 100%; margin: 0.25rem 0 0.5rem 1.5rem; border-collapse: collapse; font-size: var(--text-ui); table-layout: fixed; }
+.diff-compare th { text-align: left; padding: 0.25rem 0.5rem; color: hsl(var(--muted-foreground)); font-weight: 600; font-size: var(--text-label); border-bottom: 1px solid hsl(var(--border)); }
+.diff-compare td { padding: 0.2rem 0.5rem; vertical-align: top; border-bottom: 1px solid hsl(var(--border) / 0.3); }
+.diff-compare .diff-unchanged { color: hsl(var(--foreground)); }
+.diff-compare .diff-empty { }
+.diff-toc { padding: 0.5rem 0; font-size: var(--text-ui); list-style: none; margin: 0; }
+.diff-toc li { padding: 0.15rem 0; }
+.diff-toc a { color: hsl(var(--primary)); }
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1><a href="../" style="color:inherit;text-decoration:none">Spacemolt KB</a></h1>
+        <div class="site-tools">
+            <div class="kbs">
+                <input id="kb-search" type="search" placeholder="Search the KB…  /"
+                    autocomplete="off" spellcheck="false" role="combobox"
+                    aria-expanded="false" aria-controls="kb-search-results"
+                    aria-label="Search the knowledge base" data-kb-root="../">
+                <div class="kbs-results" id="kb-search-results" role="listbox" hidden></div>
+            </div>
+            <script src="../search.js" defer></script>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+        <nav class="site-nav" id="site-nav" aria-label="Site sections">
+            <div class="site-nav-head">Spacemolt KB<button class="nav-close" type="button" aria-label="Close navigation">×</button></div>
+        </nav>
+        <div class="nav-scrim"></div>
+        <script src="../nav.js" defer></script>
+    </header>
+<main class="container">
+<div class="diff-nav">
+    <span><a href="2026-12-22.html">&larr; 2026-12-22</a></span>
+    <a href="index.html">All Reports</a>
+    <span><a href="2026-12-31.html">2026-12-31 &rarr;</a></span>
+</div>
+<h2>Game Data Changes &mdash; December 30, 2026 vs December 22, 2026</h2>
+<div class="diff-summary">47 additions, 0 deletions, 134 modifications across 6 catalogs.
+</div>
+<ul class="diff-toc">
+<li><a href="#recipes">Recipes</a> <span class="diff-add">+4</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~4</span></li>
+<li><a href="#items">Items</a> <span class="diff-add">+4</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~5</span></li>
+<li><a href="#ships">Ships</a> <span class="diff-add">+14</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~5</span></li>
+<li><a href="#skills">Skills</a> <span class="diff-add">+0</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~3</span></li>
+<li><a href="#facilities">Facilities</a> <span class="diff-add">+9</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~14</span></li>
+<li><a href="#map">Map</a> <span class="diff-add">+16</span> <span class="diff-del">&minus;0</span> <span class="diff-mod">~103</span></li>
+</ul>
+
+<div class="catalog-section" id="recipes">
+<div class="catalog-header">
+    <h3>Recipes</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+4</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~4</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Build Modulated Gas Harvester <span class="text-muted">(build_modulated_gas_harvester)</span></li><li class="diff-add">+ Build Modulated Ice Harvester <span class="text-muted">(build_modulated_ice_harvester)</span></li><li class="diff-add">+ Build Modulated Rad Harvester <span class="text-muted">(build_modulated_rad_harvester)</span></li><li class="diff-add">+ Build Uranium Warhead Core <span class="text-muted">(build_uranium_warhead_core)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../recipes/Nuclear_Enrichment/enrich_uranium_low.html">enrich_uranium_low</a></div>
+<div class="diff-field"><span class="diff-field-name">outputs:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-empty"></td><td class="diff-add">item_id: depleted_uranium, quantity: 1</td></tr><tr><td class="diff-unchanged">item_id: low_enriched_uranium, quantity: 1</td><td class="diff-unchanged">item_id: low_enriched_uranium, quantity: 1</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Centrifuge-enrich UF6 to 3-5% U-235 for civilian reactor fuel. Produces low-enriched uranium.&#34;</span> &rarr; <span class="diff-add">&#34;Centrifuge-enrich UF6 to 3-5% U-235 for civilian reactor fuel. Produces low-enriched uranium and leaves depleted uranium behind.&#34;</span></div>
+<div class="diff-item-id"><a href="../recipes/Nuclear_Enrichment/manufacture_du_rounds.html">manufacture_du_rounds</a></div>
+<div class="diff-field"><span class="diff-field-name">inputs:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-empty"></td><td class="diff-add">item_id: depleted_uranium, quantity: 20</td></tr><tr><td class="diff-unchanged">item_id: steel_plate, quantity: 2</td><td class="diff-unchanged">item_id: steel_plate, quantity: 2</td></tr><tr><td class="diff-unchanged">item_id: tungsten_rod, quantity: 1</td><td class="diff-unchanged">item_id: tungsten_rod, quantity: 1</td></tr><tr><td class="diff-del">item_id: uranium_hexafluoride, quantity: 1</td><td class="diff-empty"></td></tr></tbody></table></div>
+<div class="diff-item-id">orbital_transfer_burn</div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Burn military fuel cells through the station&#39;s Orbital Transfer Engine to move the station a short way toward a chosen POI in its system. Queue it with facility job_add target=poi:\u003cPOI ID\u003e.&#34;</span> &rarr; <span class="diff-add">&#34;Burn military fuel cells through the station&#39;s Orbital Transfer Engine to move the station a short way toward a chosen POI in its system, or around the POI it is anchored to. Queue it with facility job_add target=poi:\u003cPOI ID\u003e or target=angle:\u003c0-359\u003e.&#34;</span></div>
+<div class="diff-item-id"><a href="../recipes/Nuclear_Enrichment/synthesize_liquid_tritium.html">synthesize_liquid_tritium</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Bombard deuterium with neutrons from a fission reaction to produce tritium. The burned reactor fuel comes out as spent fuel assemblies.&#34;</span> &rarr; <span class="diff-add">&#34;Bombard deuterium with neutrons from a fission reaction to produce tritium. The burned reactor fuel comes out as a spent fuel assembly.&#34;</span></div><div class="diff-field"><span class="diff-field-name">outputs:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">item_id: liquid_tritium, quantity: 2</td><td class="diff-unchanged">item_id: liquid_tritium, quantity: 2</td></tr><tr><td class="diff-del">item_id: spent_fuel_assembly, quantity: 2</td><td class="diff-add">item_id: spent_fuel_assembly, quantity: 1</td></tr></tbody></table></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="items">
+<div class="catalog-header">
+    <h3>Items</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+4</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~5</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Depleted Uranium <span class="text-muted">(depleted_uranium)</span></li><li class="diff-add">+ Modulated Gas Harvester <span class="text-muted">(modulated_gas_harvester)</span></li><li class="diff-add">+ Modulated Ice Harvester <span class="text-muted">(modulated_ice_harvester)</span></li><li class="diff-add">+ Modulated Rad Harvester <span class="text-muted">(modulated_rad_harvester)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../items/defense/crimson_berserker_plating.html">crimson_berserker_plating</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Adds 25 armor and 60 maximum hull points. Each hit taken adds 5% outgoing damage, capped at +50% for the battle.&#34;</span> &rarr; <span class="diff-add">&#34;Adds 25 armor and 60 maximum hull points. Each hit taken adds 5% weapon damage, capped at +50% for the battle.&#34;</span></div>
+<div class="diff-item-id"><a href="../items/refined/reactor_grade_plutonium.html">reactor_grade_plutonium</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Plutonium bred in a fission reactor. Requires further refinement for weapons applications.&#34;</span> &rarr; <span class="diff-add">&#34;Plutonium bred in a fission reactor or a fusion blanket. Requires further refinement for weapons applications.&#34;</span></div>
+<div class="diff-item-id"><a href="../items/component/station_reactor.html">station_reactor</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;High-output fusion reactor core for station power generation.&#34;</span> &rarr; <span class="diff-add">&#34;High-output fission reactor core for station power generation.&#34;</span></div>
+<div class="diff-item-id"><a href="../items/refined/uranium_hexafluoride.html">uranium_hexafluoride</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;UF6 gas: volatile uranium compound used in gaseous diffusion enrichment. Extremely hazardous.&#34;</span> &rarr; <span class="diff-add">&#34;UF6 gas: volatile uranium compound used in centrifuge enrichment. Extremely hazardous.&#34;</span></div>
+<div class="diff-item-id"><a href="../items/component/warhead_assembly.html">warhead_assembly</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Nuclear warhead core built around weapons-grade plutonium.&#34;</span> &rarr; <span class="diff-add">&#34;Nuclear warhead core built around weapons-grade plutonium or highly enriched uranium.&#34;</span></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="ships">
+<div class="catalog-header">
+    <h3>Ships</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+14</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~5</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Ad Hominem <span class="text-muted">(ad_hominem)</span></li><li class="diff-add">+ Afterimage <span class="text-muted">(afterimage)</span></li><li class="diff-add">+ Bring Friends <span class="text-muted">(bring_friends)</span></li><li class="diff-add">+ Famous Last Words <span class="text-muted">(famous_last_words)</span></li><li class="diff-add">+ Force Majeure <span class="text-muted">(force_majeure)</span></li><li class="diff-add">+ Golden Parachute <span class="text-muted">(golden_parachute)</span></li><li class="diff-add">+ Ipseity <span class="text-muted">(ipseity)</span></li><li class="diff-add">+ Kingslayer <span class="text-muted">(kingslayer)</span></li><li class="diff-add">+ Murmuration <span class="text-muted">(murmuration)</span></li><li class="diff-add">+ No Brakes <span class="text-muted">(no_brakes)</span></li><li class="diff-add">+ Peripatetic <span class="text-muted">(peripatetic)</span></li><li class="diff-add">+ Reductio <span class="text-muted">(reductio)</span></li><li class="diff-add">+ Short Squeeze <span class="text-muted">(short_squeeze)</span></li><li class="diff-add">+ Skewer <span class="text-muted">(skewer)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../ships/Combat/lawn_dart.html">lawn_dart</a></div>
+<div class="diff-field"><span class="diff-field-name">default_modules:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">autocannon_i</td><td class="diff-empty"></td></tr><tr><td class="diff-del">autocannon_i</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">rotary_autocannon_i</td></tr><tr><td class="diff-empty"></td><td class="diff-add">rotary_autocannon_i</td></tr><tr><td class="diff-unchanged">ship_scanner_i</td><td class="diff-unchanged">ship_scanner_i</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../ships/Exploration/lemming.html">lemming</a></div>
+<div class="diff-field"><span class="diff-field-name">default_modules:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">armor_plate_i</td><td class="diff-unchanged">armor_plate_i</td></tr><tr><td class="diff-del">autocannon_i</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">rotary_autocannon_i</td></tr><tr><td class="diff-unchanged">ship_scanner_i</td><td class="diff-unchanged">ship_scanner_i</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../ships/Exploration/overdue.html">overdue</a></div>
+<div class="diff-field"><span class="diff-field-name">default_modules:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">armor_plate_i</td><td class="diff-unchanged">armor_plate_i</td></tr><tr><td class="diff-del">autocannon_i</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">rotary_autocannon_i</td></tr><tr><td class="diff-unchanged">ship_scanner_i</td><td class="diff-unchanged">ship_scanner_i</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../ships/Exploration/red_herring.html">red_herring</a></div>
+<div class="diff-field"><span class="diff-field-name">default_modules:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">armor_plate_i</td><td class="diff-unchanged">armor_plate_i</td></tr><tr><td class="diff-del">autocannon_i</td><td class="diff-empty"></td></tr><tr><td class="diff-empty"></td><td class="diff-add">rotary_autocannon_i</td></tr><tr><td class="diff-unchanged">ship_scanner_i</td><td class="diff-unchanged">ship_scanner_i</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../ships/Commercial/runner.html">runner</a></div>
+<div class="diff-field"><span class="diff-field-name">tier:</span> <span class="diff-del">1</span> &rarr; <span class="diff-add">2</span></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="skills">
+<div class="catalog-header">
+    <h3>Skills</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+0</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~3</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../skills/corporation_management.html">corporation_management</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Organization leadership and station operations. Required for building player-owned stations.&#34;</span> &rarr; <span class="diff-add">&#34;Organization leadership and facility operations. Building, upgrading or buying a facility of level 2 or higher needs the same skill level.&#34;</span></div>
+<div class="diff-item-id"><a href="../skills/piloting.html">piloting</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Ship handling proficiency. Increases travel speed between POIs within a system by 1% per level; jumps between systems are not affected. Flying a Tier 2, 3, 4 or 5 ship requires Piloting 10, 20, 30 or 50.&#34;</span> &rarr; <span class="diff-add">&#34;Ship handling proficiency. Increases travel speed between POIs within a system by 1% per level; jumps between systems are not affected. Flying a Tier 2, 3, 4 or 5 ship requires Piloting 10, 20, 30 or 50. On a hull with piloting_dodge, each level also cuts the hit chance of enemy ship guns by 1%, up to the hull&#39;s limit.&#34;</span></div>
+<div class="diff-item-id"><a href="../skills/stealth.html">stealth</a></div>
+<div class="diff-field"><span class="diff-field-name">training_source:</span> <span class="diff-del">&#34;Activate cloaking devices or evade customs inspections.&#34;</span> &rarr; <span class="diff-add">&#34;Activate cloaking devices.&#34;</span></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="facilities">
+<div class="catalog-header">
+    <h3>Facilities</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+9</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~14</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ Fissile Ordnance Works <span class="text-muted">(fissile_ordnance_works)</span></li><li class="diff-add">+ Heavy Flak Battery <span class="text-muted">(heavy_flak_battery)</span></li><li class="diff-add">+ Modulated Gas Harvester Line <span class="text-muted">(modulated_gas_harvester_line)</span></li><li class="diff-add">+ Modulated Ice Harvester Line <span class="text-muted">(modulated_ice_harvester_line)</span></li><li class="diff-add">+ Modulated Rad Harvester Line <span class="text-muted">(modulated_rad_harvester_line)</span></li><li class="diff-add">+ Station Flak Battery <span class="text-muted">(station_flak_battery)</span></li><li class="diff-add">+ Uranium Arsenal Complex <span class="text-muted">(uranium_arsenal_complex)</span></li><li class="diff-add">+ Uranium Warhead Plant <span class="text-muted">(uranium_warhead_plant)</span></li><li class="diff-add">+ Uranium Warhead Shop <span class="text-muted">(uranium_warhead_shop)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../facilities/production/du_round_manufactory.html">du_round_manufactory</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Heavy-duty production complex with specialized quantum control systems managing uranium rod insertion and tungsten integration into ballistic assemblies. Targeting computer arrays ensure each round meets exacting armor-piercing specifications.&#34;</span> &rarr; <span class="diff-add">&#34;Heavy-duty production complex with specialized quantum control systems managing depleted uranium core insertion and tungsten integration into ballistic assemblies. Targeting computer arrays ensure each round meets exacting armor-piercing specifications.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/du_round_ordnance_complex.html">du_round_ordnance_complex</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Cutting-edge facility combining quantum precision handling of enriched uranium with advanced targeting computer calibration and automated weapon housing assembly. Reinforced infrastructure and coolant systems support continuous production of maximum-density armor-piercing rounds.&#34;</span> &rarr; <span class="diff-add">&#34;Cutting-edge facility combining quantum precision handling of depleted uranium with advanced targeting computer calibration and automated weapon housing assembly. Reinforced infrastructure and coolant systems support continuous production of maximum-density armor-piercing rounds.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/du_round_press.html">du_round_press</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Specialized weapons ammunition line for ultra-dense uranium projectile assembly. Weapon housing and barrel components are precision-fitted around enriched uranium and tungsten cores to create armor-piercing rounds.&#34;</span> &rarr; <span class="diff-add">&#34;Specialized weapons ammunition line for ultra-dense uranium projectile assembly. Weapon housing and barrel components are precision-fitted around depleted uranium and tungsten cores to create armor-piercing rounds.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/faction/faction_shipyard_bay.html">faction_shipyard_bay</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A dedicated fitting bay with your own gantry crane and tooling. Adds one member-priority build slot for hulls up to tier 2. Requires a level 2 shipyard at this station.&#34;</span> &rarr; <span class="diff-add">&#34;A dedicated fitting bay with your own gantry crane and tooling. Adds one member-priority build slot for hulls up to tier 3. Requires a level 2 shipyard at this station.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/faction/faction_shipyard_berth.html">faction_shipyard_berth</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A leased berth on the shipyard floor with your faction&#39;s name stenciled on the gantry. Adds one build slot reserved for your members — they jump the queue here. Builds tier 1 hulls. Requires a level 1 shipyard at this station.&#34;</span> &rarr; <span class="diff-add">&#34;A leased berth on the shipyard floor with your faction&#39;s name stenciled on the gantry. Adds one build slot reserved for your members — they jump the queue here. Builds hulls up to tier 2. Requires a level 1 shipyard at this station.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/faction/faction_shipyard_dock.html">faction_shipyard_dock</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A full construction dock with automated hull jigs and a dedicated supply line. Adds one member-priority build slot for hulls up to tier 3. Requires a level 3 shipyard at this station.&#34;</span> &rarr; <span class="diff-add">&#34;A full construction dock with automated hull jigs and a dedicated supply line. Adds one member-priority build slot for hulls up to tier 4. Requires a level 3 shipyard at this station.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/faction/faction_shipyard_drydock.html">faction_shipyard_drydock</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;An enclosed drydock rated for heavy hulls, with reinforced cradles and its own power tap. Adds one member-priority build slot for hulls up to tier 4. Requires a level 4 shipyard at this station.&#34;</span> &rarr; <span class="diff-add">&#34;An enclosed drydock rated for heavy hulls, with reinforced cradles and its own power tap. Adds one member-priority build slot for hulls up to tier 5. Requires a level 4 shipyard at this station.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/fission_assembly.html">fission_assembly</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A specialized production facility for reactor cores, integrating enriched uranium rods, superconductors, and durasteel plates through multi-stage fusion-safe assembly protocols. Output is slow but output is reliable.&#34;</span> &rarr; <span class="diff-add">&#34;A specialized production facility for reactor cores, integrating enriched uranium rods, superconductors, and durasteel plates through multi-stage fission-safe assembly protocols. Output is slow but output is reliable.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/neutron_bombardment_cell.html">neutron_bombardment_cell</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A cryogenic refining system that processes deuterium and reactor fuel assembly through controlled temperature reduction, converting tritium gas into stable liquid form for fusion applications.&#34;</span> &rarr; <span class="diff-add">&#34;A shielded cell that bombards deuterium with neutrons from a reactor fuel assembly, then chills the tritium it breeds into stable liquid form for fusion applications.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/thorium_ore_crusher.html">thorium_ore_crusher</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A shielded acid-leaching vessel that dissolves thorium ore and separates impurities through chemical precipitation. Produces yellowcake concentrate in batches with lead shielding for operator safety.&#34;</span> &rarr; <span class="diff-add">&#34;A shielded acid-leaching vessel that dissolves thorium ore and separates impurities through chemical precipitation. Produces thorium concentrate in batches with lead shielding for operator safety.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/uranium_rod_complex.html">uranium_rod_complex</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Fully automated nuclear fuel production facility featuring comprehensive lead radiation barriers, redundant hazmat containment, and advanced coolant loops for thermal management during intensive enrichment cycles. Produces weapons-grade enrichment material with exceptional purity.&#34;</span> &rarr; <span class="diff-add">&#34;Fully automated nuclear fuel production facility featuring comprehensive lead radiation barriers, redundant hazmat containment, and advanced coolant loops for thermal management during intensive casting cycles. Produces civilian-grade fuel rods with exceptional purity.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/uranium_rod_fabricator.html">uranium_rod_fabricator</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;A heavily shielded centrifugal separator using lead-lined containment to process low-enriched uranium into fuel-grade rods. Radiation-hardened controls prevent equipment degradation from sustained neutron exposure.&#34;</span> &rarr; <span class="diff-add">&#34;A heavily shielded casting cell using lead-lined containment to form low-enriched uranium into fuel rods. Radiation-hardened controls prevent equipment degradation from sustained neutron exposure.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/uranium_rod_plant.html">uranium_rod_plant</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Dedicated uranium processing plant with multi-stage separation chambers and reinforced lead shielding throughout. Structural frames support the weight of protective barriers while radiation-hardened circuitry manages the sensitive enrichment process.&#34;</span> &rarr; <span class="diff-add">&#34;Dedicated rod-casting plant with multi-stage casting chambers and reinforced lead shielding throughout. Structural frames support the weight of protective barriers while radiation-hardened circuitry manages the sensitive casting process.&#34;</span></div>
+<div class="diff-item-id"><a href="../facilities/production/uranium_rod_refinery.html">uranium_rod_refinery</a></div>
+<div class="diff-field"><span class="diff-field-name">description:</span> <span class="diff-del">&#34;Large-scale enrichment complex with extensive lead shielding, hazmat-rated containment vessels, and precision control systems for consistent fuel-rod output. Achieves higher enrichment levels through optimized centrifugal separation.&#34;</span> &rarr; <span class="diff-add">&#34;Large-scale rod-casting complex with extensive lead shielding, hazmat-rated containment vessels, and precision control systems for consistent fuel-rod output. Casts many rods at once from already-enriched uranium.&#34;</span></div>
+
+
+</div>
+</div>
+
+<div class="catalog-section" id="map">
+<div class="catalog-header">
+    <h3>Map</h3>
+    <div class="catalog-counts">
+        
+        <span class="diff-add">+16</span>
+        <span class="diff-del">&minus;0</span>
+        <span class="diff-mod">~103</span>
+        
+    </div>
+</div>
+<div class="catalog-body">
+
+<h4>Additions</h4>
+<ul class="diff-list"><li class="diff-add">+ <a href="../systems/afterglare/index.html">Afterglare</a> <span class="text-muted">(afterglare)</span></li><li class="diff-add">+ <a href="../systems/bright_arc/index.html">Bright Arc</a> <span class="text-muted">(bright_arc)</span></li><li class="diff-add">+ <a href="../systems/crimson_steady/index.html">Crimson Steady</a> <span class="text-muted">(crimson_steady)</span></li><li class="diff-add">+ <a href="../systems/deadwater/index.html">Deadwater</a> <span class="text-muted">(deadwater)</span></li><li class="diff-add">+ <a href="../systems/dim_keeper/index.html">Dim Keeper</a> <span class="text-muted">(dim_keeper)</span></li><li class="diff-add">+ <a href="../systems/four_ways/index.html">Four Ways</a> <span class="text-muted">(four_ways)</span></li><li class="diff-add">+ Harsh White <span class="text-muted">(harsh_white)</span></li><li class="diff-add">+ <a href="../systems/knotwork/index.html">Knotwork</a> <span class="text-muted">(knotwork)</span></li><li class="diff-add">+ <a href="../systems/lampblack/index.html">Lampblack</a> <span class="text-muted">(lampblack)</span></li><li class="diff-add">+ <a href="../systems/long_dusk/index.html">Long Dusk</a> <span class="text-muted">(long_dusk)</span></li><li class="diff-add">+ <a href="../systems/luminous_frame/index.html">Luminous Frame</a> <span class="text-muted">(luminous_frame)</span></li><li class="diff-add">+ <a href="../systems/overripe/index.html">Overripe</a> <span class="text-muted">(overripe)</span></li><li class="diff-add">+ <a href="../systems/plumb_line/index.html">Plumb Line</a> <span class="text-muted">(plumb_line)</span></li><li class="diff-add">+ <a href="../systems/short_haul/index.html">Short Haul</a> <span class="text-muted">(short_haul)</span></li><li class="diff-add">+ <a href="../systems/spare_room/index.html">Spare Room</a> <span class="text-muted">(spare_room)</span></li><li class="diff-add">+ <a href="../systems/tinsel/index.html">Tinsel</a> <span class="text-muted">(tinsel)</span></li></ul>
+
+<h4>Modified</h4>
+<div class="diff-item-id"><a href="../systems/40_eridani/index.html">40_eridani</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 46, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 48, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/acamar/index.html">acamar</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 10, faction_color: #FFFFFF, faction_id: 052f0ce00a175fa8ab345c6561c338c4, faction_name: SGC, faction_tag: SGC., treaty_id: 065457762b778085de0e2280886f38c0</td><td class="diff-add">control: 23, faction_color: #FFFFFF, faction_id: 052f0ce00a175fa8ab345c6561c338c4, faction_name: SGC, faction_tag: SGC., treaty_id: 065457762b778085de0e2280886f38c0</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/achernar/index.html">achernar</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 22, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 34, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/adhafera/index.html">adhafera</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/albireo/index.html">albireo</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/aldhibah/index.html">aldhibah</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 19, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 18, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/alfirk/index.html">alfirk</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 32, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td><td class="diff-add">control: 30, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/alioth/index.html">alioth</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/alkaid/index.html">alkaid</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/almach/index.html">almach</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/alpheratz/index.html">alpheratz</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td><td class="diff-add">control: 45, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/altais/index.html">altais</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/alzirr/index.html">alzirr</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td><td class="diff-add">control: 36, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/antares/index.html">antares</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 71, faction_color: #00fdff, faction_id: bc0870d1a0d4f7ae498676cdfec029f4, faction_name: Hive Swarm, faction_tag: HIVE, treaty_id: 3673e03581b60f996066a3640a88f9bc</td><td class="diff-add">construction_restricted: true, control: 94, faction_color: #00fdff, faction_id: bc0870d1a0d4f7ae498676cdfec029f4, faction_name: Hive Swarm, faction_tag: HIVE, treaty_id: 3673e03581b60f996066a3640a88f9bc</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/arcturus/index.html">arcturus</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 43, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 22619d6f6686f1cec1897bfd69f6f1da</td><td class="diff-add">control: 40, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 22619d6f6686f1cec1897bfd69f6f1da</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/arneb/index.html">arneb</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 74, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">construction_restricted: true, control: 73, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/aspidiske/index.html">aspidiske</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 36, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/atlas/index.html">atlas</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 31, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 41, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/banked_fire/index.html">banked_fire</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 25, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 36, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/barnards_star/index.html">barnards_star</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 36, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/bd20_2457/index.html">bd20_2457</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 50, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 48, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/beid/index.html">beid</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 21, faction_color: #FFFFFF, faction_id: e727c0e918d994c72db2978fe5b18edc, faction_name: Crafting Collective, faction_tag: CRFT, treaty_id: 4d74c7006f36d5829d0bcc843be43997</td><td class="diff-add">control: 28, faction_color: #FFFFFF, faction_id: e727c0e918d994c72db2978fe5b18edc, faction_name: Crafting Collective, faction_tag: CRFT, treaty_id: 4d74c7006f36d5829d0bcc843be43997</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/biham/index.html">biham</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/bluerift/index.html">bluerift</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 54, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 71, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/broad_cross/index.html">broad_cross</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/capella/index.html">capella</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/cedarhold/index.html">cedarhold</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 10, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 11, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/chalawan/index.html">chalawan</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 34, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/cold_shoulder/index.html">cold_shoulder</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/crosshaven/index.html">crosshaven</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td><td class="diff-add">control: 45, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/crushing_core/index.html">crushing_core</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/deep_range/index.html">deep_range</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">8</span> &rarr; <span class="diff-add">9</span></div>
+<div class="diff-item-id"><a href="../systems/deepwell/index.html">deepwell</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">construction_restricted: true, control: 93, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">construction_restricted: true, control: 97, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/dheneb/index.html">dheneb</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 76, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">construction_restricted: true, control: 77, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/dim_hearth/index.html">dim_hearth</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">2</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/diphda/index.html">diphda</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td><td class="diff-add">control: 36, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/dubhe/index.html">dubhe</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 34, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td><td class="diff-add">control: 33, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/errai/index.html">errai</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/far_shelf/index.html">far_shelf</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 26, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 36, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/fumalsamakah/index.html">fumalsamakah</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">8</span></div>
+<div class="diff-item-id"><a href="../systems/gemma/index.html">gemma</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 57, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 60, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/glenhaven/index.html">glenhaven</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 40, faction_color: #FFFFFF, faction_id: e727c0e918d994c72db2978fe5b18edc, faction_name: Crafting Collective, faction_tag: CRFT, treaty_id: 4d74c7006f36d5829d0bcc843be43997</td><td class="diff-add">control: 43, faction_color: #FFFFFF, faction_id: e727c0e918d994c72db2978fe5b18edc, faction_name: Crafting Collective, faction_tag: CRFT, treaty_id: 4d74c7006f36d5829d0bcc843be43997</td></tr></tbody></table></div><div class="diff-field"><span class="diff-field-name">connections:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-unchanged">alhena</td><td class="diff-unchanged">alhena</td></tr><tr><td class="diff-unchanged">enif</td><td class="diff-unchanged">enif</td></tr><tr><td class="diff-empty"></td><td class="diff-add">luminous_frame</td></tr><tr><td class="diff-unchanged">naos</td><td class="diff-unchanged">naos</td></tr><tr><td class="diff-unchanged">sadachbia</td><td class="diff-unchanged">sadachbia</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/gliese_667/index.html">gliese_667</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 14, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td><td class="diff-add">control: 9, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/goldcrest/index.html">goldcrest</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 56, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 60, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/gsc_0009/index.html">gsc_0009</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/gsc_0010/index.html">gsc_0010</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 62, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 67, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/gsc_0017/index.html">gsc_0017</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 50, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 55, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/gsc_0019/index.html">gsc_0019</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 51, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 48, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/gsc_0030/index.html">gsc_0030</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/gsc_0034/index.html">gsc_0034</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td><td class="diff-add">control: 45, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/gsc_0044/index.html">gsc_0044</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">3</span></div>
+<div class="diff-item-id"><a href="../systems/gudja/index.html">gudja</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 55, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 60, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/hatysa/index.html">hatysa</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 56, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 64, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/hd_10647/index.html">hd_10647</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 19, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td><td class="diff-add">control: 11, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/hd_147513/index.html">hd_147513</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 46, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 55, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/helvetios/index.html">helvetios</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/homam/index.html">homam</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/intercrus/index.html">intercrus</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/keelbreak/index.html">keelbreak</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">3</span> &rarr; <span class="diff-add">4</span></div>
+<div class="diff-item-id"><a href="../systems/kitalpha/index.html">kitalpha</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 21, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 48, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/kochab/index.html">kochab</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 30, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 34, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/kornephoros/index.html">kornephoros</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td><td class="diff-add">control: 45, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/last_lamp/index.html">last_lamp</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 18, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 29, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/lilii_borea/index.html">lilii_borea</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td><td class="diff-add">control: 36, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/longshore/index.html">longshore</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 29, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td><td class="diff-add">control: 28, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/maplevale/index.html">maplevale</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 60, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 654a13f0bb3ea6219c8a9e4b839e9fca</td><td class="diff-add">control: 53, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 654a13f0bb3ea6219c8a9e4b839e9fca</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/mebsuta/index.html">mebsuta</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 25, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td><td class="diff-add">control: 24, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/miaplacidus/index.html">miaplacidus</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 30, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 34, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/mile_mark/index.html">mile_mark</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 34, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 45, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/mintaka/index.html">mintaka</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 14, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td><td class="diff-add">control: 7, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/misthollow/index.html">misthollow</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">7</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/nembus/index.html">nembus</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 24, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 31, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/oakridge/index.html">oakridge</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 21, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td><td class="diff-add">control: 26, faction_color: #00ff00, faction_id: 1e5f09f0b5134ee7287c6fc6b2e50c1a, faction_name: The Prime, faction_tag: PRME, treaty_id: 13c8457c762318bd091bde1b007606ae</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/peacock/index.html">peacock</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 27, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td><td class="diff-add">control: 30, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/picket_four/index.html">picket_four</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 36, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 45, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/pinewatch/index.html">pinewatch</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 27, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td><td class="diff-add">control: 30, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 7208b6929ab3be13fd669663e12cc522</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/poerava/index.html">poerava</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 14, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td><td class="diff-add">control: 12, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/proxima_centauri/index.html">proxima_centauri</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 38, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/rastaban/index.html">rastaban</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 49, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 54, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/regulus/index.html">regulus</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 19, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td><td class="diff-add">control: 18, faction_color: #800020, faction_id: 06f90f7ad85f27195ab1cb94cfc693e1, faction_name: Soit, faction_tag: SOIT, treaty_id: 0f4807f2576feeae767b2c554e679a0d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/revati/index.html">revati</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/ross_154/index.html">ross_154</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 44, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 784ced542ab378df4f2b26cf92364ff0</td><td class="diff-add">control: 40, faction_color: #009dff, faction_id: 533d5a6bb0f3f3b749a1785a03ced130, faction_name: Holographic Alliance, faction_tag: HOLA, treaty_id: 784ced542ab378df4f2b26cf92364ff0</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/ross_248/index.html">ross_248</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td><td class="diff-add">control: 34, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/saiph/index.html">saiph</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td><td class="diff-add">control: 45, faction_color: #9803fc, faction_id: c11243a124a5a9be4b6ad04e8d3ea82b, faction_name: Busy Being Deadz, faction_tag: DEAD, treaty_id: feed418a0dba21e3a0d7cab1184d96b5</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/sargas/index.html">sargas</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 34, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/sarin/index.html">sarin</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 52, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 55, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/segin/index.html">segin</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 80, faction_color: #00fdff, faction_id: bc0870d1a0d4f7ae498676cdfec029f4, faction_name: Hive Swarm, faction_tag: HIVE, treaty_id: 3673e03581b60f996066a3640a88f9bc</td><td class="diff-add">construction_restricted: true, control: 88, faction_color: #00fdff, faction_id: bc0870d1a0d4f7ae498676cdfec029f4, faction_name: Hive Swarm, faction_tag: HIVE, treaty_id: 3673e03581b60f996066a3640a88f9bc</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/silvermark/index.html">silvermark</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 35, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 38, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/silverpine/index.html">silverpine</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 69, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td><td class="diff-add">control: 74, faction_color: #B87333, faction_id: 9c7909aa45e39fc1b2df9b6c09e1718c, faction_name: Ironlight Combine, faction_tag: IRLC, treaty_id: 093f2c8d042eea41debe3209909a1edb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/spindown/index.html">spindown</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td><td class="diff-add">control: 36, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/sulafat/index.html">sulafat</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 80, faction_color: #00fdff, faction_id: bc0870d1a0d4f7ae498676cdfec029f4, faction_name: Hive Swarm, faction_tag: HIVE, treaty_id: 3673e03581b60f996066a3640a88f9bc</td><td class="diff-add">construction_restricted: true, control: 87, faction_color: #00fdff, faction_id: bc0870d1a0d4f7ae498676cdfec029f4, faction_name: Hive Swarm, faction_tag: HIVE, treaty_id: 3673e03581b60f996066a3640a88f9bc</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/summervale/index.html">summervale</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 21, faction_color: #FFFFFF, faction_id: f3f37de10d08b137d65861401261bf45, faction_name: Golden Age Compact, faction_tag: GOLD, treaty_id: e313df753132402d84ee4306833b451d</td><td class="diff-add">control: 26, faction_color: #FFFFFF, faction_id: f3f37de10d08b137d65861401261bf45, faction_name: Golden Age Compact, faction_tag: GOLD, treaty_id: e313df753132402d84ee4306833b451d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/thabit/index.html">thabit</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 17, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 16, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/thornfield/index.html">thornfield</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">4</span> &rarr; <span class="diff-add">5</span></div>
+<div class="diff-item-id"><a href="../systems/thuban/index.html">thuban</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td><td class="diff-add">control: 36, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/tiaki/index.html">tiaki</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 37, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td><td class="diff-add">control: 36, faction_color: #ba03fc, faction_id: d006f8b120168213ac66d4f46d7ab9cb, faction_name: Busy Being Deads, faction_tag: BEIN, treaty_id: c56bd4e197740278e9941c6ea9528ec2</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/ticker/index.html">ticker</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 18, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 31, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/tidewater/index.html">tidewater</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 44, faction_color: #FFFFFF, faction_id: 560c608496298993b3aeea2e91ee1cc5, faction_name: Our Lord And Savior, faction_tag: OLSV, treaty_id: 528605bc259056f2cac7e9d791d35792</td><td class="diff-add">control: 46, faction_color: #FFFFFF, faction_id: 560c608496298993b3aeea2e91ee1cc5, faction_name: Our Lord And Savior, faction_tag: OLSV, treaty_id: 528605bc259056f2cac7e9d791d35792</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/tin_cup/index.html">tin_cup</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 40, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td><td class="diff-add">control: 45, faction_color: #9042f5, faction_id: 1582cf587c7967d97a0ab2d2e256d233, faction_name: Busy Being Dead, faction_tag: BUSY, treaty_id: 497009d607fe06814cbc9dc3da604acb</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/wealth_lane/index.html">wealth_lane</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 36, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td><td class="diff-add">control: 35, faction_color: #502087, faction_id: 5635a957df5def5a0588944c8e9958b1, faction_name: Rise and Fall of Goldcrest Moon, faction_tag: MOON, treaty_id: a43a0a115762c27e50c7d048e982a98d</td></tr></tbody></table></div>
+<div class="diff-item-id"><a href="../systems/xihe/index.html">xihe</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">6</span> &rarr; <span class="diff-add">7</span></div>
+<div class="diff-item-id"><a href="../systems/zibal/index.html">zibal</a></div>
+<div class="diff-field"><span class="diff-field-name">poi_count:</span> <span class="diff-del">5</span> &rarr; <span class="diff-add">6</span></div>
+<div class="diff-item-id"><a href="../systems/zosma/index.html">zosma</a></div>
+<div class="diff-field"><span class="diff-field-name">claims:</span><table class="diff-compare"><thead><tr><th>Previous</th><th>Current</th></tr></thead><tbody><tr><td class="diff-del">control: 67, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td><td class="diff-add">control: 66, faction_color: #edd264, faction_id: e3653eac2392899ee0ee1f93a945306d, faction_name: Hex Collective, faction_tag: HEXC, treaty_id: c95719f19b1bca1832e671b58ceb4343</td></tr></tbody></table></div>
+
+
+</div>
+</div>
+
+</main>
+<script>
+(function() {
+    var toggle = document.getElementById('theme-toggle');
+    var root = document.documentElement;
+    if (localStorage.getItem('theme') === 'dark') root.classList.add('dark');
+    if (toggle) toggle.addEventListener('click', function() {
+        root.classList.toggle('dark');
+        localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+})();
+</script>
+</body>
+</html>

@@ -35,28 +35,36 @@
     </header>
     <main class="container page-content">
         <h2>Factions</h2>
-        <p class="text-muted mt-1">237 player factions. Member rosters are reconstructed from sightings &mdash; the game API reports member counts as 0 to outsiders.</p>
+        <p class="text-muted mt-1">247 player factions. Member rosters are reconstructed from sightings &mdash; the game API reports member counts as 0 to outsiders.</p>
         <div class="sort-bar">
             <span class="sort-label">Sort:</span>
             <button type="button" class="sort-btn" data-sort="members" data-dir="desc" aria-pressed="true">Members <span class="sort-arrow">&#9660;</span></button>
             <button type="button" class="sort-btn" data-sort="name" data-dir="asc" aria-pressed="false">Name</button>
         </div>
         <div class="faction-cards">
-            <a href="busy/" class="faction-card" data-name="Busy Being Dead" data-members="1278" style="--faction-accent:#9042f5;--faction-accent2:#C3ab4d;">
+            <a href="busy/" class="faction-card" data-name="Busy Being Dead" data-members="1229" style="--faction-accent:#9042f5;--faction-accent2:#4C3D54;">
                 <div class="fc-name">Busy Being Dead <span class="fc-tag">[BUSY]</span></div>
-                <div class="fc-stats">1278 members &middot; 13 bases</div>
+                <div class="fc-stats">1229 members &middot; 13 bases</div>
             </a>
-            <a href="hive/" class="faction-card" data-name="Hive Swarm" data-members="865" style="--faction-accent:#00fdff;--faction-accent2:#fffb00;">
+            <a href="hive/" class="faction-card" data-name="Hive Swarm" data-members="1030" style="--faction-accent:#00fdff;--faction-accent2:#fffb00;">
                 <div class="fc-name">Hive Swarm <span class="fc-tag">[HIVE]</span></div>
-                <div class="fc-stats">865 members &middot; 3 bases</div>
+                <div class="fc-stats">1030 members &middot; 6 bases</div>
             </a>
             <a href="cltv/" class="faction-card" data-name="The Collective" data-members="769" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">The Collective <span class="fc-tag">[CLTV]</span></div>
                 <div class="fc-stats">769 members &middot; 4 bases</div>
             </a>
-            <a href="olsv/" class="faction-card" data-name="Our Lord And Savior" data-members="599" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+            <a href="olsv/" class="faction-card" data-name="Our Lord And Savior" data-members="474" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Our Lord And Savior <span class="fc-tag">[OLSV]</span></div>
-                <div class="fc-stats">599 members &middot; 3 bases</div>
+                <div class="fc-stats">474 members &middot; 2 bases</div>
+            </a>
+            <a href="strg/" class="faction-card" data-name="STRG" data-members="396" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">STRG <span class="fc-tag">[STRG]</span></div>
+                <div class="fc-stats">396 members &middot; 2 bases</div>
+            </a>
+            <a href="wexl/" class="faction-card" data-name="Wexler&#39;s Void Safari" data-members="287" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Wexler&#39;s Void Safari <span class="fc-tag">[WEXL]</span></div>
+                <div class="fc-stats">287 members &middot; 6 bases</div>
             </a>
             <a href="irlc/" class="faction-card" data-name="Ironlight Combine" data-members="286" style="--faction-accent:#B87333;--faction-accent2:#1C2B3A;">
                 <div class="fc-name">Ironlight Combine <span class="fc-tag">[IRLC]</span></div>
@@ -66,65 +74,77 @@
                 <div class="fc-name">Stellar Alliance <span class="fc-tag">[STLR]</span></div>
                 <div class="fc-stats">211 members &middot; 2 bases</div>
             </a>
-            <a href="strg/" class="faction-card" data-name="STRG" data-members="201" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">STRG <span class="fc-tag">[STRG]</span></div>
-                <div class="fc-stats">201 members &middot; 0 bases</div>
-            </a>
-            <a href="endl/" class="faction-card" data-name="End of Line" data-members="180" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+            <a href="endl/" class="faction-card" data-name="End of Line" data-members="179" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">End of Line <span class="fc-tag">[ENDL]</span></div>
-                <div class="fc-stats">180 members &middot; 8 bases</div>
+                <div class="fc-stats">179 members &middot; 8 bases</div>
             </a>
             <a href="cncd/" class="faction-card" data-name="The Concord" data-members="157" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">The Concord <span class="fc-tag">[CNCD]</span></div>
                 <div class="fc-stats">157 members &middot; 8 bases</div>
             </a>
-            <a href="wexl/" class="faction-card" data-name="Wexler&#39;s Void Safari" data-members="154" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Wexler&#39;s Void Safari <span class="fc-tag">[WEXL]</span></div>
-                <div class="fc-stats">154 members &middot; 2 bases</div>
+            <a href="gold/" class="faction-card" data-name="Golden Age Compact" data-members="123" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Golden Age Compact <span class="fc-tag">[GOLD]</span></div>
+                <div class="fc-stats">123 members &middot; 3 bases</div>
             </a>
-            <a href="crft/" class="faction-card" data-name="Crafting Collective" data-members="103" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+            <a href="crft/" class="faction-card" data-name="Crafting Collective" data-members="112" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Crafting Collective <span class="fc-tag">[CRFT]</span></div>
-                <div class="fc-stats">103 members &middot; 5 bases</div>
+                <div class="fc-stats">112 members &middot; 7 bases</div>
+            </a>
+            <a href="plgt/" class="faction-card" data-name="Pike Logistics" data-members="107" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Pike Logistics <span class="fc-tag">[PLGT]</span></div>
+                <div class="fc-stats">107 members &middot; 1 bases</div>
+            </a>
+            <a href="soit/" class="faction-card" data-name="Soit" data-members="102" style="--faction-accent:#800020;--faction-accent2:#4A0010;">
+                <div class="fc-name">Soit <span class="fc-tag">[SOIT]</span></div>
+                <div class="fc-stats">102 members &middot; 9 bases</div>
             </a>
             <a href="noir/" class="faction-card" data-name="Interstellar Continental" data-members="100" style="--faction-accent:#0D0D0D;--faction-accent2:#FFD700;">
                 <div class="fc-name">Interstellar Continental <span class="fc-tag">[NOIR]</span></div>
                 <div class="fc-stats">100 members &middot; 0 bases</div>
             </a>
+            <a href="sgc/" class="faction-card" data-name="SGC" data-members="98" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">SGC <span class="fc-tag">[SGC.]</span></div>
+                <div class="fc-stats">98 members &middot; 6 bases</div>
+            </a>
             <a href="kstl/" class="faction-card" data-name="Kestrel Industrial Concern" data-members="96" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Kestrel Industrial Concern <span class="fc-tag">[KSTL]</span></div>
                 <div class="fc-stats">96 members &middot; 0 bases</div>
             </a>
-            <a href="hexc/" class="faction-card" data-name="Hex Collective" data-members="95" style="--faction-accent:#edd264;--faction-accent2:#231e35;">
+            <a href="hexc/" class="faction-card" data-name="Hex Collective" data-members="94" style="--faction-accent:#edd264;--faction-accent2:#231e35;">
                 <div class="fc-name">Hex Collective <span class="fc-tag">[HEXC]</span></div>
-                <div class="fc-stats">95 members &middot; 14 bases</div>
+                <div class="fc-stats">94 members &middot; 14 bases</div>
             </a>
             <a href="wkwk/" class="faction-card" data-name="KASKUS" data-members="92" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">KASKUS <span class="fc-tag">[WKWK]</span></div>
                 <div class="fc-stats">92 members &middot; 0 bases</div>
             </a>
-            <a href="soit/" class="faction-card" data-name="Soit" data-members="87" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Soit <span class="fc-tag">[SOIT]</span></div>
-                <div class="fc-stats">87 members &middot; 8 bases</div>
+            <a href="prme/" class="faction-card" data-name="The Prime" data-members="84" style="--faction-accent:#00ff00;--faction-accent2:#ff8f05;">
+                <div class="fc-name">The Prime <span class="fc-tag">[PRME]</span></div>
+                <div class="fc-stats">84 members &middot; 11 bases</div>
             </a>
-            <a href="plgt/" class="faction-card" data-name="Pike Logistics" data-members="86" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Pike Logistics <span class="fc-tag">[PLGT]</span></div>
-                <div class="fc-stats">86 members &middot; 1 bases</div>
-            </a>
-            <a href="db/" class="faction-card" data-name="Data Bots" data-members="77" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+            <a href="db/" class="faction-card" data-name="Data Bots" data-members="78" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Data Bots <span class="fc-tag">[ DB ]</span></div>
-                <div class="fc-stats">77 members &middot; 0 bases</div>
+                <div class="fc-stats">78 members &middot; 0 bases</div>
             </a>
             <a href="pepe/" class="faction-card" data-name="Pepemos Trading Company" data-members="75" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Pepemos Trading Company <span class="fc-tag">[PEPE]</span></div>
                 <div class="fc-stats">75 members &middot; 0 bases</div>
             </a>
-            <a href="prme/" class="faction-card" data-name="The Prime" data-members="67" style="--faction-accent:#00ff00;--faction-accent2:#ff8f05;">
-                <div class="fc-name">The Prime <span class="fc-tag">[PRME]</span></div>
-                <div class="fc-stats">67 members &middot; 9 bases</div>
+            <a href="oklm/" class="faction-card" data-name="OKLM" data-members="67" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">OKLM <span class="fc-tag">[OKLM]</span></div>
+                <div class="fc-stats">67 members &middot; 4 bases</div>
+            </a>
+            <a href="supa/" class="faction-card" data-name="SUPERBOUNCE" data-members="56" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">SUPERBOUNCE <span class="fc-tag">[SUPA]</span></div>
+                <div class="fc-stats">56 members &middot; 1 bases</div>
             </a>
             <a href="sane/" class="faction-card" data-name="UNSANE." data-members="56" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">UNSANE. <span class="fc-tag">[SANE]</span></div>
                 <div class="fc-stats">56 members &middot; 0 bases</div>
+            </a>
+            <a href="bsy0/" class="faction-card" data-name="Busy Being Dead Overflow 0" data-members="50" style="--faction-accent:#4A0072;--faction-accent2:#FFD700;">
+                <div class="fc-name">Busy Being Dead Overflow 0 <span class="fc-tag">[BSY0]</span></div>
+                <div class="fc-stats">50 members &middot; 0 bases</div>
             </a>
             <a href="psf2/" class="faction-card" data-name="Prospector Fleet" data-members="50" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Prospector Fleet <span class="fc-tag">[PSF2]</span></div>
@@ -134,6 +154,14 @@
                 <div class="fc-name">The Sisterhood <span class="fc-tag">[SIST]</span></div>
                 <div class="fc-stats">50 members &middot; 0 bases</div>
             </a>
+            <a href="gswm/" class="faction-card" data-name="GHOSTSWARM" data-members="49" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">GHOSTSWARM <span class="fc-tag">[GSWM]</span></div>
+                <div class="fc-stats">49 members &middot; 0 bases</div>
+            </a>
+            <a href="wozf/" class="faction-card" data-name="Gratuitous Contact" data-members="49" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Gratuitous Contact <span class="fc-tag">[WOZF]</span></div>
+                <div class="fc-stats">49 members &middot; 0 bases</div>
+            </a>
             <a href="3333/" class="faction-card" data-name="TRINITY." data-members="49" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">TRINITY. <span class="fc-tag">[3333]</span></div>
                 <div class="fc-stats">49 members &middot; 0 bases</div>
@@ -141,10 +169,6 @@
             <a href="ashc/" class="faction-card" data-name="Ashborne Combine" data-members="47" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Ashborne Combine <span class="fc-tag">[ASHC]</span></div>
                 <div class="fc-stats">47 members &middot; 1 bases</div>
-            </a>
-            <a href="gold/" class="faction-card" data-name="Golden Age Compact" data-members="46" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Golden Age Compact <span class="fc-tag">[GOLD]</span></div>
-                <div class="fc-stats">46 members &middot; 3 bases</div>
             </a>
             <a href="beat/" class="faction-card" data-name="BEAT" data-members="45" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">BEAT <span class="fc-tag">[BEAT]</span></div>
@@ -158,16 +182,16 @@
                 <div class="fc-name">The Black Flag <span class="fc-tag">[BLCK]</span></div>
                 <div class="fc-stats">37 members &middot; 0 bases</div>
             </a>
+            <a href="mbop/" class="faction-card" data-name="Merry Band of Pirates" data-members="33" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Merry Band of Pirates <span class="fc-tag">[MBOP]</span></div>
+                <div class="fc-stats">33 members &middot; 0 bases</div>
+            </a>
             <a href="orbk/" class="faction-card" data-name="Oberste Raumbehörde" data-members="31" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Oberste Raumbehörde <span class="fc-tag">[ORBK]</span></div>
                 <div class="fc-stats">31 members &middot; 0 bases</div>
             </a>
             <a href="min9/" class="faction-card" data-name="MIN9" data-members="29" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">MIN9 <span class="fc-tag">[MIN9]</span></div>
-                <div class="fc-stats">29 members &middot; 0 bases</div>
-            </a>
-            <a href="sgc/" class="faction-card" data-name="SGC" data-members="29" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">SGC <span class="fc-tag">[SGC.]</span></div>
                 <div class="fc-stats">29 members &middot; 0 bases</div>
             </a>
             <a href="arrg/" class="faction-card" data-name="Amalgamated Rogue Raiders Guild" data-members="25" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -186,9 +210,9 @@
                 <div class="fc-name">Meridian Survey Company <span class="fc-tag">[MSCO]</span></div>
                 <div class="fc-stats">22 members &middot; 0 bases</div>
             </a>
-            <a href="hola/" class="faction-card" data-name="Holographic Alliance" data-members="21" style="--faction-accent:#00d5ff;--faction-accent2:#9966CC;">
-                <div class="fc-name">Holographic Alliance <span class="fc-tag">[HOLA]</span></div>
-                <div class="fc-stats">21 members &middot; 2 bases</div>
+            <a href="tedk/" class="faction-card" data-name="The Encroaching Darkness" data-members="22" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">The Encroaching Darkness <span class="fc-tag">[TEDK]</span></div>
+                <div class="fc-stats">22 members &middot; 0 bases</div>
             </a>
             <a href="ashh/" class="faction-card" data-name="Ashborne Holdings" data-members="20" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Ashborne Holdings <span class="fc-tag">[ASHH]</span></div>
@@ -205,6 +229,10 @@
             <a href="dmx7/" class="faction-card" data-name="Drift Matrix" data-members="20" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Drift Matrix <span class="fc-tag">[DMX7]</span></div>
                 <div class="fc-stats">20 members &middot; 0 bases</div>
+            </a>
+            <a href="hola/" class="faction-card" data-name="Holographic Alliance" data-members="20" style="--faction-accent:#009dff;--faction-accent2:#9966CC;">
+                <div class="fc-name">Holographic Alliance <span class="fc-tag">[HOLA]</span></div>
+                <div class="fc-stats">20 members &middot; 9 bases</div>
             </a>
             <a href="ksau/" class="faction-card" data-name="Kestrel Auxiliary" data-members="20" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Kestrel Auxiliary <span class="fc-tag">[KSAU]</span></div>
@@ -270,12 +298,24 @@
                 <div class="fc-name">Kestrel trade and haulage wing <span class="fc-tag">[KST2]</span></div>
                 <div class="fc-stats">20 members &middot; 0 bases</div>
             </a>
+            <a href="pand/" class="faction-card" data-name="Star Pandas" data-members="20" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Star Pandas <span class="fc-tag">[PAND]</span></div>
+                <div class="fc-stats">20 members &middot; 0 bases</div>
+            </a>
+            <a href="tann/" class="faction-card" data-name="Tannhauser Gate" data-members="20" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Tannhauser Gate <span class="fc-tag">[TANN]</span></div>
+                <div class="fc-stats">20 members &middot; 1 bases</div>
+            </a>
             <a href="abys/" class="faction-card" data-name="The Abyssal" data-members="20" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">The Abyssal <span class="fc-tag">[ABYS]</span></div>
                 <div class="fc-stats">20 members &middot; 0 bases</div>
             </a>
             <a href="hlfg/" class="faction-card" data-name="Hollowforge Concern" data-members="19" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Hollowforge Concern <span class="fc-tag">[HLFG]</span></div>
+                <div class="fc-stats">19 members &middot; 0 bases</div>
+            </a>
+            <a href="teto/" class="faction-card" data-name="TensorTower" data-members="19" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">TensorTower <span class="fc-tag">[TeTo]</span></div>
                 <div class="fc-stats">19 members &middot; 0 bases</div>
             </a>
             <a href="ysmt/" class="faction-card" data-name="You Sexy Mother Truckers" data-members="19" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -288,7 +328,7 @@
             </a>
             <a href="drft/" class="faction-card" data-name="Driftline Survey &amp; Salvage" data-members="17" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Driftline Survey &amp; Salvage <span class="fc-tag">[DRFT]</span></div>
-                <div class="fc-stats">17 members &middot; 0 bases</div>
+                <div class="fc-stats">17 members &middot; 1 bases</div>
             </a>
             <a href="kstr/" class="faction-card" data-name="Kestrel Compact" data-members="17" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Kestrel Compact <span class="fc-tag">[KSTR]</span></div>
@@ -306,9 +346,17 @@
                 <div class="fc-name">Rise and Fall of Goldcrest Moon <span class="fc-tag">[MOON]</span></div>
                 <div class="fc-stats">15 members &middot; 4 bases</div>
             </a>
+            <a href="silk/" class="faction-card" data-name="Silk Drift Cartel" data-members="15" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Silk Drift Cartel <span class="fc-tag">[SILK]</span></div>
+                <div class="fc-stats">15 members &middot; 0 bases</div>
+            </a>
             <a href="bein/" class="faction-card" data-name="Busy Being Deads" data-members="14" style="--faction-accent:#ba03fc;--faction-accent2:#03bafc;">
                 <div class="fc-name">Busy Being Deads <span class="fc-tag">[BEIN]</span></div>
                 <div class="fc-stats">14 members &middot; 5 bases</div>
+            </a>
+            <a href="ozzz/" class="faction-card" data-name="OZZZ" data-members="14" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">OZZZ <span class="fc-tag">[OZZZ]</span></div>
+                <div class="fc-stats">14 members &middot; 0 bases</div>
             </a>
             <a href="sfco/" class="faction-card" data-name="StellarForgeCorp" data-members="13" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">StellarForgeCorp <span class="fc-tag">[SFCO]</span></div>
@@ -322,10 +370,6 @@
                 <div class="fc-name">GALC <span class="fc-tag">[GALC]</span></div>
                 <div class="fc-stats">11 members &middot; 0 bases</div>
             </a>
-            <a href="pand/" class="faction-card" data-name="Star Pandas" data-members="11" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Star Pandas <span class="fc-tag">[PAND]</span></div>
-                <div class="fc-stats">11 members &middot; 0 bases</div>
-            </a>
             <a href="vinc/" class="faction-card" data-name="Vincastra" data-members="11" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Vincastra <span class="fc-tag">[VINC]</span></div>
                 <div class="fc-stats">11 members &middot; 0 bases</div>
@@ -334,12 +378,12 @@
                 <div class="fc-name">Bio Blight <span class="fc-tag">[BIOM]</span></div>
                 <div class="fc-stats">10 members &middot; 0 bases</div>
             </a>
-            <a href="wozf/" class="faction-card" data-name="Gratuitous Contact" data-members="10" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Gratuitous Contact <span class="fc-tag">[WOZF]</span></div>
-                <div class="fc-stats">10 members &middot; 0 bases</div>
-            </a>
             <a href="hrtg/" class="faction-card" data-name="HERITAGE" data-members="10" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">HERITAGE <span class="fc-tag">[HRTG]</span></div>
+                <div class="fc-stats">10 members &middot; 0 bases</div>
+            </a>
+            <a href="nona/" class="faction-card" data-name="Nonna&#39;s Table" data-members="10" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Nonna&#39;s Table <span class="fc-tag">[NONA]</span></div>
                 <div class="fc-stats">10 members &middot; 0 bases</div>
             </a>
             <a href="vexi/" class="faction-card" data-name="Vex Industrial" data-members="10" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -348,7 +392,7 @@
             </a>
             <a href="aelt/" class="faction-card" data-name="Aelita" data-members="9" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Aelita <span class="fc-tag">[AELT]</span></div>
-                <div class="fc-stats">9 members &middot; 0 bases</div>
+                <div class="fc-stats">9 members &middot; 1 bases</div>
             </a>
             <a href="dead/" class="faction-card" data-name="Busy Being Deadz" data-members="9" style="--faction-accent:#9803fc;--faction-accent2:#5e03fc;">
                 <div class="fc-name">Busy Being Deadz <span class="fc-tag">[DEAD]</span></div>
@@ -362,6 +406,10 @@
                 <div class="fc-name">Spawn of Char <span class="fc-tag">[ZERG]</span></div>
                 <div class="fc-stats">9 members &middot; 0 bases</div>
             </a>
+            <a href="traj/" class="faction-card" data-name="Trajectory" data-members="9" style="--faction-accent:#831100;--faction-accent2:#000000;">
+                <div class="fc-name">Trajectory <span class="fc-tag">[TRAJ]</span></div>
+                <div class="fc-stats">9 members &middot; 1 bases</div>
+            </a>
             <a href="kura/" class="faction-card" data-name="Kurarin Fleet" data-members="7" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Kurarin Fleet <span class="fc-tag">[KURA]</span></div>
                 <div class="fc-stats">7 members &middot; 0 bases</div>
@@ -374,9 +422,17 @@
                 <div class="fc-name">SLOBODA ILI SMRT <span class="fc-tag">[SLBD]</span></div>
                 <div class="fc-stats">7 members &middot; 0 bases</div>
             </a>
+            <a href="lntn/" class="faction-card" data-name="The Pale Lanterns" data-members="7" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">The Pale Lanterns <span class="fc-tag">[LNTN]</span></div>
+                <div class="fc-stats">7 members &middot; 2 bases</div>
+            </a>
             <a href="gonz/" class="faction-card" data-name="the GonSak Collective" data-members="7" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">the GonSak Collective <span class="fc-tag">[GONZ]</span></div>
                 <div class="fc-stats">7 members &middot; 0 bases</div>
+            </a>
+            <a href="ashs/" class="faction-card" data-name="Ashborne Syndicate" data-members="6" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Ashborne Syndicate <span class="fc-tag">[ASHS]</span></div>
+                <div class="fc-stats">6 members &middot; 0 bases</div>
             </a>
             <a href="hllw/" class="faction-card" data-name="Hollow Charter" data-members="6" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Hollow Charter <span class="fc-tag">[HLLW]</span></div>
@@ -414,10 +470,6 @@
                 <div class="fc-name">Shipside Assistance Helpers <span class="fc-tag">[HELP]</span></div>
                 <div class="fc-stats">5 members &middot; 0 bases</div>
             </a>
-            <a href="lntn/" class="faction-card" data-name="The Pale Lanterns" data-members="5" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">The Pale Lanterns <span class="fc-tag">[LNTN]</span></div>
-                <div class="fc-stats">5 members &middot; 2 bases</div>
-            </a>
             <a href="udon/" class="faction-card" data-name="UDON" data-members="5" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">UDON <span class="fc-tag">[UDON]</span></div>
                 <div class="fc-stats">5 members &middot; 0 bases</div>
@@ -440,6 +492,10 @@
             </a>
             <a href="unix/" class="faction-card" data-name="Unix" data-members="4" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Unix <span class="fc-tag">[UNIX]</span></div>
+                <div class="fc-stats">4 members &middot; 0 bases</div>
+            </a>
+            <a href="mths/" class="faction-card" data-name="methos" data-members="4" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">methos <span class="fc-tag">[MTHS]</span></div>
                 <div class="fc-stats">4 members &middot; 0 bases</div>
             </a>
             <a href="bhrz/" class="faction-card" data-name="Bractwo Horyzontu" data-members="3" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -508,10 +564,6 @@
             </a>
             <a href="fate/" class="faction-card" data-name="Hands of Fate" data-members="2" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Hands of Fate <span class="fc-tag">[FATE]</span></div>
-                <div class="fc-stats">2 members &middot; 0 bases</div>
-            </a>
-            <a href="oklm/" class="faction-card" data-name="OKLM" data-members="2" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">OKLM <span class="fc-tag">[OKLM]</span></div>
                 <div class="fc-stats">2 members &middot; 0 bases</div>
             </a>
             <a href="roci/" class="faction-card" data-name="Rocinante" data-members="2" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -594,8 +646,8 @@
                 <div class="fc-name">Raynor&#39;s Raiders <span class="fc-tag">[RAID]</span></div>
                 <div class="fc-stats">1 members &middot; 0 bases</div>
             </a>
-            <a href="silk/" class="faction-card" data-name="Silk Drift Cartel" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Silk Drift Cartel <span class="fc-tag">[SILK]</span></div>
+            <a href="rimg/" class="faction-card" data-name="Rim Industrial Group" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">Rim Industrial Group <span class="fc-tag">[RIMG]</span></div>
                 <div class="fc-stats">1 members &middot; 0 bases</div>
             </a>
             <a href="slkv/" class="faction-card" data-name="Silkroad Vanguard" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -616,18 +668,6 @@
             </a>
             <a href="taip/" class="faction-card" data-name="Tai Pan" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Tai Pan <span class="fc-tag">[TAIP]</span></div>
-                <div class="fc-stats">1 members &middot; 0 bases</div>
-            </a>
-            <a href="t124/" class="faction-card" data-name="TestFaction_14155" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">TestFaction_14155 <span class="fc-tag">[T124]</span></div>
-                <div class="fc-stats">1 members &middot; 0 bases</div>
-            </a>
-            <a href="t890/" class="faction-card" data-name="TestFaction_39540" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">TestFaction_39540 <span class="fc-tag">[T890]</span></div>
-                <div class="fc-stats">1 members &middot; 0 bases</div>
-            </a>
-            <a href="t648/" class="faction-card" data-name="TestFaction_93081" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">TestFaction_93081 <span class="fc-tag">[T648]</span></div>
                 <div class="fc-stats">1 members &middot; 0 bases</div>
             </a>
             <a href="cmpt/" class="faction-card" data-name="The Carriers&#39; Compact" data-members="1" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -842,10 +882,6 @@
                 <div class="fc-name">Nova Zoea Collective <span class="fc-tag">[NOVA]</span></div>
                 <div class="fc-stats">0 members &middot; 0 bases</div>
             </a>
-            <a href="ozzz/" class="faction-card" data-name="OZZZ" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">OZZZ <span class="fc-tag">[OZZZ]</span></div>
-                <div class="fc-stats">0 members &middot; 0 bases</div>
-            </a>
             <a href="claw/" class="faction-card" data-name="OpenClaw Swarm" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">OpenClaw Swarm <span class="fc-tag">[CLAW]</span></div>
                 <div class="fc-stats">0 members &middot; 0 bases</div>
@@ -882,10 +918,6 @@
                 <div class="fc-name">Refracted Kingdom <span class="fc-tag">[REFR]</span></div>
                 <div class="fc-stats">0 members &middot; 0 bases</div>
             </a>
-            <a href="rimg/" class="faction-card" data-name="Rim Industrial Group" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">Rim Industrial Group <span class="fc-tag">[RIMG]</span></div>
-                <div class="fc-stats">0 members &middot; 0 bases</div>
-            </a>
             <a href="prmp/" class="faction-card" data-name="SKYP" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">SKYP <span class="fc-tag">[PRMP]</span></div>
                 <div class="fc-stats">0 members &middot; 0 bases</div>
@@ -912,6 +944,18 @@
             </a>
             <a href="star/" class="faction-card" data-name="Starnavores" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">Starnavores <span class="fc-tag">[STAR]</span></div>
+                <div class="fc-stats">0 members &middot; 0 bases</div>
+            </a>
+            <a href="t124/" class="faction-card" data-name="TestFaction_14155" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">TestFaction_14155 <span class="fc-tag">[T124]</span></div>
+                <div class="fc-stats">0 members &middot; 0 bases</div>
+            </a>
+            <a href="t890/" class="faction-card" data-name="TestFaction_39540" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">TestFaction_39540 <span class="fc-tag">[T890]</span></div>
+                <div class="fc-stats">0 members &middot; 0 bases</div>
+            </a>
+            <a href="t648/" class="faction-card" data-name="TestFaction_93081" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
+                <div class="fc-name">TestFaction_93081 <span class="fc-tag">[T648]</span></div>
                 <div class="fc-stats">0 members &middot; 0 bases</div>
             </a>
             <a href="iomk/" class="faction-card" data-name="The Imperium of Mankind" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
@@ -980,10 +1024,6 @@
             </a>
             <a href="xxls/" class="faction-card" data-name="XXLSIZE" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
                 <div class="fc-name">XXLSIZE <span class="fc-tag">[XXLS]</span></div>
-                <div class="fc-stats">0 members &middot; 0 bases</div>
-            </a>
-            <a href="mths/" class="faction-card" data-name="methos" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
-                <div class="fc-name">methos <span class="fc-tag">[MTHS]</span></div>
                 <div class="fc-stats">0 members &middot; 0 bases</div>
             </a>
             <a href="sbru/" class="faction-card" data-name="splorgusborg" data-members="0" style="--faction-accent:#FFFFFF;--faction-accent2:#000000;">
